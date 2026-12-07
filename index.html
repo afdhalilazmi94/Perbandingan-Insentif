@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Insentif Collection PIC</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- SheetJS (xlsx) CDN for Client-Side Excel/CSV Parsing & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Chart.js CDN for Interactive Donut Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DUAL THEME STYLING: SOFT SUNRISE (LIGHT) & STARRY SKY (DARK)
+       ========================================================================= */
+    :root {
+      --bg-page: #faf7f4;
+      --bg-sunrise: linear-gradient(135deg, #fff5ec 0%, #fcefe9 45%, #f4f7fb 100%);
+      --card-bg: #ffffff;
+      --card-border: #ece7e1;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --table-stripe: #f8fafc;
+      --table-hover: #eff6ff;
+      --table-border: #e2e8f0;
+    }
+
+    html.dark {
+      --bg-page: #090e1a;
+      --bg-sunrise: linear-gradient(135deg, #0d1528 0%, #111b33 50%, #0b1120 100%);
+      --card-bg: rgba(18, 27, 46, 0.88);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --table-stripe: rgba(30, 41, 59, 0.55);
+      --table-hover: rgba(59, 130, 246, 0.18);
+      --table-border: rgba(148, 163, 184, 0.15);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Soft Sunrise Header Accent in Light Mode */
+    .sunrise-header {
+      background: var(--bg-sunrise);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    /* Subtle Starry Sky Background in Dark Mode */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 42%, rgba(191, 219, 254, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 46% 12%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 63% 29%, rgba(165, 180, 252, 0.6), transparent),
+        radial-gradient(1.5px 1.5px at 78% 16%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 91% 38%, rgba(191, 219, 254, 0.45), transparent),
+        radial-gradient(1.2px 1.2px at 19% 74%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 54% 81%, rgba(191, 219, 254, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 84% 72%, rgba(255, 255, 255, 0.55), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    html.dark .starfield {
+      opacity: 1;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.9; }
+    }
+
+    .elevated-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(8px);
+    }
+
+    html.dark .elevated-card {
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Power BI Matrix Table Styling */
+    .pbi-table-wrap {
+      max-height: 620px;
+      overflow: auto;
+      position: relative;
+      border-radius: 0.75rem;
+      border: 1px solid var(--table-border);
+    }
+
+    .pbi-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pbi-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: #111827;
+      color: #f8fafc;
+      font-weight: 700;
+      padding: 0.65rem 0.65rem;
+      white-space: nowrap;
+      border-bottom: 2px solid #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .pbi-table thead th:hover {
+      background-color: #1f2937;
+    }
+
+    .pbi-table thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 30;
+      text-align: left;
+    }
+
+    .pbi-table tbody td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--table-border);
+      white-space: nowrap;
+    }
+
+    .pbi-table tbody tr:nth-child(even) td:not(:first-child) {
+      background-color: var(--table-stripe);
+    }
+
+    .pbi-table tbody tr:hover td:not(:first-child) {
+      background-color: var(--table-hover);
+    }
+
+    /* Solid dark first column matching Power BI reference */
+    .pbi-table tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: #1f2937;
+      color: #ffffff;
+      font-weight: 700;
+      border-right: 1px solid #374151;
+      border-bottom: 1px solid #374151;
+      cursor: pointer;
+    }
+
+    .pbi-table tbody tr:hover td:first-child {
+      background-color: #2563eb;
+    }
+
+    /* Sticky Dark Total Footer Row */
+    .pbi-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background-color: #111827;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.65rem 0.65rem;
+      white-space: nowrap;
+      border-top: 2px solid #475569;
+    }
+
+    .pbi-table tfoot td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 30;
+      text-align: left;
+    }
+
+    /* Custom Thin Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen relative">
+  <!-- Starry Sky Layer (visible in Dark Mode) -->
+  <div class="starfield" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================================
+       TOP HEADER BAR
+       ========================================================================= -->
+  <header class="sunrise-header sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            Dashboard Insentif Collection PIC
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Client-Side DAX Engine (MSTLKP, CRPARTIAL, DENDA, HRD, RS, LISBOOK)
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleUpload" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Upload Data</span>
+        </button>
+
+        <button id="btnLoadDemo" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>Muat Data Demo</span>
+        </button>
+
+        <button id="btnExportExcel" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Export Excel</span>
+        </button>
+
+        <button id="btnThemeToggle" type="button" title="Ganti Tema (Soft Sunrise / Starry Sky)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm transition active:scale-[0.98]">
+          <span id="themeIconSun" class="hidden">☀️</span>
+          <span id="themeIconMoon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Starry Sky</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTAINER
+       ========================================================================= -->
+  <main class="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+
+    <!-- =======================================================================
+         COLLAPSIBLE DATA UPLOAD PANEL
+         ======================================================================= -->
+    <section id="uploadPanel" class="hidden elevated-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">Upload Sumber Data Excel / CSV (100% Client-Side)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Seret & lepas beberapa file sekaligus. Sistem mendeteksi otomatis berdasarkan nama file atau nama sheet. Data tidak pernah dikirim ke server.
+          </p>
+        </div>
+        <button id="btnCloseUpload" type="button"
+          class="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Tutup Panel
+        </button>
+      </div>
+
+      <!-- Multi-File Drag & Drop Zone -->
+      <div id="dropZone"
+        class="border-2 border-dashed border-blue-300 dark:border-blue-700/70 rounded-xl p-5 text-center cursor-pointer bg-blue-50/40 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition">
+        <input id="multiFileInput" type="file" multiple accept=".xlsx,.xls,.csv" class="hidden" />
+        <div class="flex flex-col items-center gap-1.5">
+          <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <p class="text-sm font-semibold">Klik atau seret file Excel (.xlsx, .xls) / CSV ke sini</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Mendukung: DSET_LKP, DSET_CRPARTIAL, DSET_DENDA, DSET_HRD, DSET_RS, DSET_LISBOOK, DSET_LISBAN
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Async Progress Bar -->
+      <div id="uploadProgressWrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold">
+          <span id="uploadProgressText">Memproses file...</span>
+          <span id="uploadProgressPct">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 7 Individual Dataset Status Cards -->
+      <div id="datasetCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TOP SLICER BAR (6 POWER BI-STYLE FILTER CARDS)
+         ======================================================================= -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="dataModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            ● Mode Data Demo
+          </span>
+          <!-- Active Donut Cross-Filter Chip -->
+          <div id="crossFilterChip" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+            <span>Filter Chart: <strong id="crossFilterLabel"></strong></span>
+            <button id="btnClearCrossFilter" type="button" class="ml-1 hover:text-red-500 font-bold" title="Hapus filter chart">✕</button>
+          </div>
+        </div>
+
+        <button id="btnResetFilters" type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Reset Filter
+        </button>
+      </div>
+
+      <!-- 6 Slicer Cards: Horizontal scroll on mobile, 6-col grid on desktop -->
+      <div class="flex lg:grid lg:grid-cols-6 gap-2.5 overflow-x-auto pb-1">
+        <!-- 1. STATUS ASSIGN -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[165px] lg:min-w-0 flex-1">
+          <label for="slicerStatusAssign" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            STATUS ASSIGN
+          </label>
+          <select id="slicerStatusAssign" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- 2. CYCLE_AWAL -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[165px] lg:min-w-0 flex-1">
+          <label for="slicerCycleAwal" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            CYCLE_AWAL
+          </label>
+          <select id="slicerCycleAwal" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- 3. NAMA_WILAYAH -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[180px] lg:min-w-0 flex-1">
+          <label for="slicerWilayah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            NAMA_WILAYAH
+          </label>
+          <select id="slicerWilayah" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- 4. VALIDASI PIC INSENTIF -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[180px] lg:min-w-0 flex-1">
+          <label for="slicerValidasiPic" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            VALIDASI PIC INSENTIF
+          </label>
+          <select id="slicerValidasiPic" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- 5. JABATAN_PIC_INSENTIF -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[200px] lg:min-w-0 flex-1">
+          <label for="slicerJabatan" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            JABATAN_PIC_INSENTIF
+          </label>
+          <select id="slicerJabatan" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- 6. NAMA_CABANG -->
+        <div class="elevated-card rounded-xl p-2.5 min-w-[180px] lg:min-w-0 flex-1">
+          <label for="slicerCabang" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            NAMA_CABANG
+          </label>
+          <select id="slicerCabang" class="w-full text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MAIN 2-COLUMN CONTENT GRID (65% MATRIX TABLE | 35% DONUT CHART)
+         ======================================================================= -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT PANEL: MATRIX TABLE (~65% = 8/12 cols) -->
+      <div class="xl:col-span-8 elevated-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Rekap Insentif per PIC</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Klik baris <span class="font-semibold text-blue-600 dark:text-blue-400">PIC_INSENTIF</span> untuk melihat detail kontrak &amp; perhitungan partial.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Toggle Show PIC Name -->
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none">
+              <input id="chkShowPicName" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span>Tampilkan Nama PIC</span>
+            </label>
+
+            <!-- Quick Search -->
+            <div class="relative">
+              <input id="searchPicInput" type="text" placeholder="Cari ID / Nama PIC..."
+                class="w-48 sm:w-56 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matrix Table Container -->
+        <div class="pbi-table-wrap">
+          <table class="pbi-table" id="matrixTable">
+            <thead>
+              <tr>
+                <th data-sort="picId" class="text-left">PIC_INSENTIF <span class="sort-ind"></span></th>
+                <th data-sort="totalAcLtPartial" class="text-right">TOTAL AC LT PARTIAL <span class="sort-ind"></span></th>
+                <th data-sort="bebanAwal" class="text-right">BEBAN_AWAL <span class="sort-ind"></span></th>
+                <th data-sort="bbnSls" class="text-right">BBN_SLS <span class="sort-ind"></span></th>
+                <th data-sort="actSls" class="text-right">% ACT SLS <span class="sort-ind"></span></th>
+                <th data-sort="achPerf" class="text-right">% ACH_PERF <span class="sort-ind"></span></th>
+                <th data-sort="totalInsentifPartial" class="text-right">TOTAL INSENTIF PARTIAL <span class="sort-ind">▼</span></th>
+                <th data-sort="pendapatanDenda" class="text-right">PENDAPATAN DENDA <span class="sort-ind"></span></th>
+                <th data-sort="insentifDenda" class="text-right">INSENTIF DENDA <span class="sort-ind"></span></th>
+                <th data-sort="insentifAll" class="text-right">INSENTIF ALL <span class="sort-ind"></span></th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody">
+              <!-- Populated dynamically -->
+            </tbody>
+            <tfoot id="matrixFoot">
+              <!-- Populated dynamically -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: DONUT CHART + KPI MINI-CARDS (~35% = 4/12 cols) -->
+      <div class="xl:col-span-4 space-y-4">
+        <div class="elevated-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="text-center">
+            <h2 class="text-base font-extrabold tracking-wide text-blue-600 dark:text-blue-400">CHART PIC</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">by CHART PERCENTAGE</p>
+          </div>
+
+          <!-- Interactive Custom Legend -->
+          <div id="donutLegend" class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Donut Chart Canvas with Centered Total PIC -->
+          <div class="relative h-[290px] w-full flex items-center justify-center">
+            <canvas id="picDonutChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span id="donutCenterCount" class="text-3xl sm:text-4xl font-extrabold tracking-tight">0</span>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total PIC</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
+            Klik potongan donut atau legenda untuk menyaring tabel PIC berdasarkan kategori <strong>% ACH_PERF</strong>.
+          </p>
+        </div>
+
+        <!-- 4 Compact KPI Summary Mini-Cards -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="elevated-card rounded-xl p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total PIC</p>
+            <p id="kpiTotalPic" class="text-lg font-extrabold mt-0.5 text-blue-600 dark:text-blue-400">0</p>
+          </div>
+          <div class="elevated-card rounded-xl p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Insentif Partial</p>
+            <p id="kpiInsentifPartial" class="text-base sm:text-lg font-extrabold mt-0.5 truncate">0</p>
+          </div>
+          <div class="elevated-card rounded-xl p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Insentif Denda</p>
+            <p id="kpiInsentifDenda" class="text-base sm:text-lg font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400 truncate">0</p>
+          </div>
+          <div class="elevated-card rounded-xl p-3">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Grand Total Insentif All</p>
+            <p id="kpiInsentifAll" class="text-base sm:text-lg font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400 truncate">0</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PIC CONTRACT DRILLDOWN MODAL
+       ========================================================================= -->
+  <div id="drilldownModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm">
+    <div class="elevated-card rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-900/80">
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold">Detail Kontrak PIC</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button id="btnCloseModal" type="button"
+          class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="Tutup modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- PIC Metadata & Formula Breakdown -->
+        <div id="modalMetaGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Contracts & Partial Payment Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="px-3 py-2 text-left">No Kontrak</th>
+                <th class="px-3 py-2 text-left">Tipe Kontrak</th>
+                <th class="px-3 py-2 text-left">Stat AMBC Exc RS</th>
+                <th class="px-3 py-2 text-center">Tgl Bayar</th>
+                <th class="px-3 py-2 text-center">Duedate Awal</th>
+                <th class="px-3 py-2 text-center">TIPE LT PARTIAL</th>
+                <th class="px-3 py-2 text-right">Pinjaman KKH</th>
+                <th class="px-3 py-2 text-right">AC TOTAL PARTIAL</th>
+                <th class="px-3 py-2 text-right">AC LT PARTIAL</th>
+              </tr>
+            </thead>
+            <tbody id="modalContractBody" class="divide-y divide-slate-200 dark:divide-slate-700">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CLIENT-SIDE DAX ENGINE & DASHBOARD LOGIC
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================================
+      // 1. CONSTANTS & STATE
+      // =======================================================================
+      const LOMBOK_SUMBAWA = new Set([
+        'LOMBOK-1', 'LOMBOK-2', 'LOMBOK-3', 'LOMBOK-4',
+        'SUMBAWA-1', 'SUMBAWA-2', 'SUMBAWA-3'
+      ]);
+
+      const LT_RATES = {
+        'LT 1': 0.0260,
+        'LT 2': 0.0250,
+        'LT 3': 0.0150,
+        'LT 4': 0.0125,
+        'LT 5': 0.0100,
+      };
+
+      const CHART_BUCKETS = [
+        { key: '> 96%',     label: '> 96%',     color: '#2F80ED' },
+        { key: '94% - 96%', label: '94% - 96%', color: '#6DBE83' },
+        { key: '92% - 94%', label: '92% - 94%', color: '#F4C553' },
+        { key: '< 92%',     label: '< 92%',     color: '#DC394B' },
+      ];
+
+      const DATASET_META = [
+        { key: 'MSTLKP',         label: 'MSTLKP',         required: true,  note: 'Data utama kontrak & PIC' },
+        { key: 'DSET_CRPARTIAL', label: 'DSET_CRPARTIAL', required: true,  note: 'Pembayaran partial & AC LT' },
+        { key: 'MST_RS',         label: 'MST_RS',         required: false, note: 'Pengecualian kontrak RS' },
+        { key: 'MST_LISBOOK',    label: 'MST_LISBOOK',    required: false, note: 'Potongan Pinjaman KKH' },
+        { key: 'MSTDENDA',       label: 'MSTDENDA',       required: false, note: 'Pendapatan & Insentif Denda' },
+        { key: 'MSTHRD',         label: 'MSTHRD',         required: false, note: 'Validasi PIC Insentif (Y/N)' },
+        { key: 'MSTLISBAN',      label: 'MSTLISBAN',      required: false, note: 'Referensi AC Total Lisban' },
+      ];
+
+      const state = {
+        isDemo: true,
+        raw: {
+          MSTLKP: [],
+          DSET_CRPARTIAL: [],
+          MST_RS: [],
+          MST_LISBOOK: [],
+          MSTDENDA: [],
+          MSTHRD: [],
+          MSTLISBAN: [],
+        },
+        // Computed tables & maps
+        lkpRows: [],
+        crPartialByContract: new Map(),
+        dendaMap: new Map(),
+        hrdLoaded: false,
+        // Current aggregated PIC summary
+        picRows: [],
+        filteredPicRows: [],
+        totals: {},
+        // Slicers & UI state
+        filters: {
+          statusAssign: 'Y',
+          cycleAwal: 'C0',
+          wilayah: 'ALL',
+          validasiPic: 'Y',
+          jabatan: 'CREDIT MARKETING OFFICER',
+          cabang: 'ALL',
+          chartBucket: null,
+          search: '',
+        },
+        sort: {
+          col: 'totalInsentifPartial',
+          dir: 'desc',
+        },
+        showPicName: false,
+        donutChart: null,
+      };
+
+      // =======================================================================
+      // 2. FORMATTING, NORMALIZATION & DATE HELPERS
+      // =======================================================================
+      const fmtInt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+      const fmtPct = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      function formatNumber(val) {
+        if (val == null || Number.isNaN(val)) return '0';
+        return fmtInt.format(Math.round(val));
+      }
+
+      function formatPercent(val) {
+        if (val == null || Number.isNaN(val)) return '0,00%';
+        return fmtPct.format(val * 100) + '%';
+      }
+
+      function normalizeId(val) {
+        if (val === null || val === undefined) return '';
+        let s = String(val).trim();
+        if (s.endsWith('.0')) s = s.slice(0, -2);
+        return s;
+      }
+
+      function normalizeText(val) {
+        if (val === null || val === undefined) return '';
+        return String(val).replace(/\u00A0/g, ' ').trim();
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined || val === '') return 0;
+        if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+        const cleaned = String(val).replace(/[^\d.-]/g, '');
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      /**
+       * Robust Excel/CSV date parser -> UTC day-integer (Math.floor(utcMs / 86400000))
+       * Returns null if blank or invalid.
+       */
+      function parseDateToDayInt(val) {
+        if (val === null || val === undefined || val === '' || val === 0 || val === '0') return null;
+
+        if (val instanceof Date && !Number.isNaN(val.getTime())) {
+          const utcMs = Date.UTC(val.getFullYear(), val.getMonth(), val.getDate());
+          return Math.floor(utcMs / 86400000);
+        }
+
+        // Excel serial date number (e.g., 46300)
+        if (typeof val === 'number' && Number.isFinite(val) && val > 1000) {
+          const utcMs = Math.round((val - 25569) * 86400000);
+          return Math.floor(utcMs / 86400000);
+        }
+
+        const s = String(val).trim();
+        if (!s || s === '0') return null;
+
+        // Numeric string serial date
+        if (/^\d{5}(\.\d+)?$/.test(s)) {
+          const serial = parseFloat(s);
+          const utcMs = Math.round((serial - 25569) * 86400000);
+          return Math.floor(utcMs / 86400000);
+        }
+
+        // YYYY-MM-DD
+        let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) {
+          const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          return Math.floor(utcMs / 86400000);
+        }
+
+        // DD/MM/YYYY or DD-MM-YYYY
+        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (m) {
+          const utcMs = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          return Math.floor(utcMs / 86400000);
+        }
+
+        const parsed = new Date(s);
+        if (!Number.isNaN(parsed.getTime())) {
+          const utcMs = Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+          return Math.floor(utcMs / 86400000);
+        }
+        return null;
+      }
+
+      function dayIntToLabel(dayInt) {
+        if (dayInt === null || dayInt === undefined) return '-';
+        const d = new Date(dayInt * 86400000);
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const yyyy = d.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+
+      /**
+       * Case-insensitive & trimmed column accessor for Excel/CSV rows
+       */
+      function buildHeaderResolver(row) {
+        const map = new Map();
+        Object.keys(row || {}).forEach((k) => {
+          map.set(k.replace(/\u00A0/g, ' ').trim().toUpperCase(), k);
+        });
+        return (obj, ...aliases) => {
+          for (const alias of aliases) {
+            const actualKey = map.get(alias.toUpperCase());
+            if (actualKey !== undefined && obj[actualKey] !== undefined) {
+              return obj[actualKey];
+            }
+          }
+          return undefined;
+        };
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 300);
+        }, 3600);
+      }
+
+      // =======================================================================
+      // 3. EXACT CLIENT-SIDE DAX ENGINE
+      // =======================================================================
+      function runDaxEngine() {
+        const { MSTLKP, DSET_CRPARTIAL, MST_RS, MST_LISBOOK, MSTDENDA, MSTHRD } = state.raw;
+
+        // --- Lookup Maps ---
+        const rsSet = new Set();
+        if (MST_RS.length > 0) {
+          const get = buildHeaderResolver(MST_RS[0]);
+          for (const r of MST_RS) {
+            const noLama = normalizeId(get(r, 'NO KONTRAK LAMA', 'NO_KONTRAK_LAMA'));
+            if (noLama) rsSet.add(noLama);
+          }
+        }
+
+        const kkhMaxMap = new Map();
+        if (MST_LISBOOK.length > 0) {
+          const get = buildHeaderResolver(MST_LISBOOK[0]);
+          for (const r of MST_LISBOOK) {
+            const refKkh = normalizeId(get(r, 'NO. REF KKH', 'NO REF KKH', 'NO_REF_KKH'));
+            if (!refKkh) continue;
+            const nilai = parseNum(get(r, 'NILAI PINJAMAN', 'NILAI_PINJAMAN'));
+            const prev = kkhMaxMap.get(refKkh);
+            if (prev === undefined || nilai > prev) {
+              kkhMaxMap.set(refKkh, nilai);
+            }
+          }
+        }
+
+        const hrdSet = new Set();
+        state.hrdLoaded = MSTHRD.length > 0;
+        if (state.hrdLoaded) {
+          const get = buildHeaderResolver(MSTHRD[0]);
+          for (const r of MSTHRD) {
+            const pid = normalizeId(get(r, 'PERSON ID', 'PERSON_ID'));
+            if (pid) hrdSet.add(pid);
+          }
+        }
+
+        const dendaMap = new Map();
+        if (MSTDENDA.length > 0) {
+          const get = buildHeaderResolver(MSTDENDA[0]);
+          for (const r of MSTDENDA) {
+            const pid = normalizeId(get(r, 'PERSON_ID', 'PERSON ID'));
+            if (!pid) continue;
+            const byr = parseNum(get(r, 'BYR_DENDA', 'BYR DENDA'));
+            dendaMap.set(pid, (dendaMap.get(pid) || 0) + byr);
+          }
+        }
+        state.dendaMap = dendaMap;
+
+        // --- MSTLKP Calculated Columns ---
+        const lkpRows = [];
+        const lkpByContract = new Map();
+
+        if (MSTLKP.length > 0) {
+          const get = buildHeaderResolver(MSTLKP[0]);
+          for (const r of MSTLKP) {
+            const noKontrak = normalizeId(get(r, 'NO_KONTRAK', 'NO KONTRAK'));
+            const picInsentif = normalizeId(get(r, 'PIC_INSENTIF', 'PIC INSENTIF'));
+            const tglLkpPertamaDay = parseDateToDayInt(get(r, 'TGL LKP PERTAMA', 'TGL_LKP_PERTAMA'));
+            const duedateAwalDay = parseDateToDayInt(get(r, 'DUEDATE_AWAL', 'DUEDATE AWAL'));
+            const statAmbcRaw = normalizeText(get(r, 'STAT_AMBC', 'STAT AMBC')).toUpperCase();
+
+            // STATUS ASSIGN: TGL LKP PERTAMA > 0 -> "Y" else "N"
+            const statusAssign = tglLkpPertamaDay !== null ? 'Y' : 'N';
+            // VALIDASI PIC INSENTIF
+            const validasiPic = state.hrdLoaded ? (hrdSet.has(picInsentif) ? 'Y' : 'N') : 'N';
+            // STAT_AMBC EXC RS
+            const statAmbcExcRs = rsSet.has(noKontrak) ? 'BELUM SELESAI' : statAmbcRaw;
+            // PINJAMAN KKH
+            const pinjamanKkh = kkhMaxMap.has(noKontrak) ? kkhMaxMap.get(noKontrak) : null;
+
+            const rec = {
+              noKontrak,
+              picInsentif,
+              namaPic: normalizeText(get(r, 'NAMA_PIC_INSENTIF', 'NAMA PIC INSENTIF')),
+              jabatanPic: normalizeText(get(r, 'JABATAN_PIC_INSENTIF', 'JABATAN PIC INSENTIF')),
+              namaWilayah: normalizeText(get(r, 'NAMA_WILAYAH', 'NAMA WILAYAH')),
+              namaCabang: normalizeText(get(r, 'NAMA_CABANG', 'NAMA CABANG')),
+              cycleAwal: normalizeText(get(r, 'CYCLE_AWAL', 'CYCLE AWAL')),
+              tipeKontrak: normalizeText(get(r, 'TIPE_KONTRAK', 'TIPE KONTRAK')),
+              tglLkpPertamaDay,
+              duedateAwalDay,
+              statusAssign,
+              validasiPic,
+              statAmbcExcRs,
+              pinjamanKkh,
+            };
+
+            lkpRows.push(rec);
+            if (noKontrak && !lkpByContract.has(noKontrak)) {
+              lkpByContract.set(noKontrak, rec);
+            }
+          }
+        }
+        state.lkpRows = lkpRows;
+
+        // --- DSET_CRPARTIAL Calculated Columns ---
+        const crGroups = new Map();
+        if (DSET_CRPARTIAL.length > 0) {
+          const get = buildHeaderResolver(DSET_CRPARTIAL[0]);
+          for (const r of DSET_CRPARTIAL) {
+            const noKontrak = normalizeId(get(r, 'No Kontrak', 'NO_KONTRAK'));
+            if (!noKontrak) continue;
+            const item = {
+              noKontrak,
+              namaWilayah: normalizeText(get(r, 'Nama Wilayah', 'NAMA_WILAYAH')),
+              tipeKontrak: normalizeText(get(r, 'Tipe Kontrak', 'TIPE_KONTRAK')),
+              acPerTglBayar: parseNum(get(r, 'AC per Tgl Bayar', 'AC_PER_TGL_BAYAR')),
+              tglBayarDay: parseDateToDayInt(get(r, 'Tgl Bayar', 'TGL_BAYAR')),
+              pembayaranKe: parseNum(get(r, 'Pembayaran Ke', 'PEMBAYARAN_KE')),
+              ambcBulanBerjalan: parseNum(get(r, 'AMBC Bulan Berjalan', 'AMBC_BULAN_BERJALAN')),
+            };
+            if (!crGroups.has(noKontrak)) crGroups.set(noKontrak, []);
+            crGroups.get(noKontrak).push(item);
+          }
+        }
+
+        const crPartialByContract = new Map();
+        for (const [noKontrak, rows] of crGroups.entries()) {
+          const lkp = lkpByContract.get(noKontrak);
+          const pinjamanKkh = kkhMaxMap.has(noKontrak) ? kkhMaxMap.get(noKontrak) : null;
+          const currentW = pinjamanKkh ?? 0;
+
+          // SumAll_H: total AC per Tgl Bayar for this entire contract
+          let sumAllH = 0;
+          for (const row of rows) sumAllH += row.acPerTglBayar;
+
+          const computedRows = [];
+          for (const row of rows) {
+            const currentSeq = row.pembayaranKe;
+            const currentH = row.acPerTglBayar;
+            const currentK = row.ambcBulanBerjalan;
+
+            // CumSum_H_Positive: sum where Pembayaran Ke <= CurrentSeq && AC per Tgl Bayar > 0
+            let cumSumHPos = 0;
+            for (const other of rows) {
+              if (other.pembayaranKe <= currentSeq && other.acPerTglBayar > 0) {
+                cumSumHPos += other.acPerTglBayar;
+              }
+            }
+            const prevCumSumHPos = currentH > 0 ? (cumSumHPos - currentH) : cumSumHPos;
+            const cappedTotalAC = Math.min(sumAllH, currentK);
+            const availableBucket = cappedTotalAC - currentW - prevCumSumHPos;
+            const acTotalPartial = currentH <= 0 ? 0 : Math.max(0, Math.min(currentH, availableBucket));
+
+            // TIPE LT PARTIAL
+            let tipeLtPartial = null;
+            const statusAssign = lkp ? lkp.statusAssign : 'N';
+            const statAmbcExcRs = lkp ? lkp.statAmbcExcRs : 'BELUM SELESAI';
+            const tglDuedate = lkp ? lkp.duedateAwalDay : null;
+
+            if (statusAssign !== 'N' && statAmbcExcRs !== 'BELUM SELESAI' && tglDuedate !== null && row.tglBayarDay !== null) {
+              const selisihHari = row.tglBayarDay - tglDuedate;
+              if (selisihHari >= -30 && selisihHari <= 3) tipeLtPartial = 'LT 1';
+              else if (selisihHari >= 4 && selisihHari <= 7) tipeLtPartial = 'LT 2';
+              else if (selisihHari >= 8 && selisihHari <= 14) tipeLtPartial = 'LT 3';
+              else if (selisihHari >= 15 && selisihHari <= 21) tipeLtPartial = 'LT 4';
+              else if (selisihHari > 21) tipeLtPartial = 'LT 5';
+            }
+
+            // AC LT PARTIAL
+            const indeksPersen = tipeLtPartial ? (LT_RATES[tipeLtPartial] || 0) : 0;
+            const isLombokSumbawa = LOMBOK_SUMBAWA.has(row.namaWilayah.toUpperCase());
+            const isMusiman = row.tipeKontrak.toUpperCase() === 'MUSIMAN';
+            const noKkh = (pinjamanKkh === null || pinjamanKkh === 0);
+            const acFixAdjusted = (isLombokSumbawa && isMusiman && noKkh) ? (acTotalPartial * 0.35) : acTotalPartial;
+            const acLtPartial = indeksPersen * acFixAdjusted;
+
+            computedRows.push({
+              ...row,
+              duedateAwalDay: tglDuedate,
+              statAmbcExcRs,
+              pinjamanKkh,
+              tipeLtPartial,
+              acTotalPartial,
+              acLtPartial,
+            });
+          }
+
+          crPartialByContract.set(noKontrak, computedRows);
+        }
+        state.crPartialByContract = crPartialByContract;
+      }
+
+      // =======================================================================
+      // 4. SLICERS & AGGREGATION
+      // =======================================================================
+      function populateSlicers(resetToDefaults = false) {
+        const rows = state.lkpRows;
+        const uniq = (fn) => Array.from(new Set(rows.map(fn).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+
+        const statusOpts = uniq(r => r.statusAssign);
+        const cycleOpts = uniq(r => r.cycleAwal);
+        const wilayahOpts = uniq(r => r.namaWilayah);
+        const validasiOpts = uniq(r => r.validasiPic);
+        const jabatanOpts = uniq(r => r.jabatanPic);
+
+        if (resetToDefaults) {
+          state.filters.statusAssign = statusOpts.includes('Y') ? 'Y' : 'ALL';
+          state.filters.cycleAwal = cycleOpts.includes('C0') ? 'C0' : 'ALL';
+          state.filters.wilayah = 'ALL';
+          state.filters.validasiPic = (state.hrdLoaded && validasiOpts.includes('Y')) ? 'Y' : 'ALL';
+          state.filters.jabatan = jabatanOpts.includes('CREDIT MARKETING OFFICER') ? 'CREDIT MARKETING OFFICER' : 'ALL';
+          state.filters.cabang = 'ALL';
+          state.filters.chartBucket = null;
+          state.filters.search = '';
+          document.getElementById('searchPicInput').value = '';
+        }
+
+        fillSelect('slicerStatusAssign', statusOpts, state.filters.statusAssign);
+        fillSelect('slicerCycleAwal', cycleOpts, state.filters.cycleAwal);
+        fillSelect('slicerWilayah', wilayahOpts, state.filters.wilayah);
+        fillSelect('slicerValidasiPic', validasiOpts, state.filters.validasiPic);
+        fillSelect('slicerJabatan', jabatanOpts, state.filters.jabatan);
+        updateCabangSlicer();
+      }
+
+      function updateCabangSlicer() {
+        const wil = state.filters.wilayah;
+        const cabangOpts = Array.from(new Set(
+          state.lkpRows
+            .filter(r => wil === 'ALL' || r.namaWilayah === wil)
+            .map(r => r.namaCabang)
+            .filter(Boolean)
+        )).sort((a, b) => a.localeCompare(b));
+
+        if (state.filters.cabang !== 'ALL' && !cabangOpts.includes(state.filters.cabang)) {
+          state.filters.cabang = 'ALL';
+        }
+        fillSelect('slicerCabang', cabangOpts, state.filters.cabang);
+      }
+
+      function fillSelect(id, options, selectedVal) {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="ALL">All</option>';
+        for (const opt of options) {
+          const el = document.createElement('option');
+          el.value = opt;
+          el.textContent = opt;
+          sel.appendChild(el);
+        }
+        sel.value = (selectedVal && (selectedVal === 'ALL' || options.includes(selectedVal))) ? selectedVal : 'ALL';
+      }
+
+      function getChartBucket(achPerf) {
+        if (achPerf >= 0.96) return '> 96%';
+        if (achPerf >= 0.94) return '94% - 96%';
+        if (achPerf >= 0.92) return '92% - 94%';
+        return '< 92%';
+      }
+
+      function recomputeAndRender() {
+        const f = state.filters;
+
+        // Filter MSTLKP rows based on top 6 slicers
+        const filteredLkp = state.lkpRows.filter((r) => {
+          if (f.statusAssign !== 'ALL' && r.statusAssign !== f.statusAssign) return false;
+          if (f.cycleAwal !== 'ALL' && r.cycleAwal !== f.cycleAwal) return false;
+          if (f.wilayah !== 'ALL' && r.namaWilayah !== f.wilayah) return false;
+          if (f.validasiPic !== 'ALL' && r.validasiPic !== f.validasiPic) return false;
+          if (f.jabatan !== 'ALL' && r.jabatanPic !== f.jabatan) return false;
+          if (f.cabang !== 'ALL' && r.namaCabang !== f.cabang) return false;
+          return true;
+        });
+
+        // Group by PIC_INSENTIF
+        const picMap = new Map();
+        for (const r of filteredLkp) {
+          if (!r.picInsentif) continue;
+          let g = picMap.get(r.picInsentif);
+          if (!g) {
+            g = {
+              picId: r.picInsentif,
+              namaPic: r.namaPic || '-',
+              jabatanPic: r.jabatanPic || '-',
+              namaWilayah: r.namaWilayah || '-',
+              namaCabang: r.namaCabang || '-',
+              bebanAwal: 0,
+              bbnSls: 0,
+              contracts: [],
+              contractSet: new Set(),
+            };
+            picMap.set(r.picInsentif, g);
+          }
+          if (r.tglLkpPertamaDay !== null) {
+            g.bebanAwal += 1;
+            if (r.statAmbcExcRs === 'SELESAI') {
+              g.bbnSls += 1;
+            }
+          }
+          g.contracts.push(r);
+          if (r.noKontrak) g.contractSet.add(r.noKontrak);
+        }
+
+        // Compute measures per PIC
+        const picRows = [];
+        for (const g of picMap.values()) {
+          const actSls = g.bebanAwal > 0 ? (g.bbnSls / g.bebanAwal) : 0;
+          const achPerf = actSls / 0.98;
+
+          // TOTAL AC LT PARTIAL = sum of DSET_CRPARTIAL[AC LT PARTIAL] for contracts in filtered MSTLKP
+          let totalAcLtPartial = 0;
+          for (const noKontrak of g.contractSet) {
+            const partials = state.crPartialByContract.get(noKontrak);
+            if (partials) {
+              for (const p of partials) totalAcLtPartial += p.acLtPartial;
+            }
+          }
+
+          // Pengali & Nilai Garansi
+          let pengali = 0;
+          let nilaiGaransi = 150000;
+          if (achPerf >= 0.96) {
+            pengali = 1.00;
+            nilaiGaransi = 500000;
+          } else if (achPerf >= 0.94) {
+            pengali = 0.50;
+            nilaiGaransi = 350000;
+          } else if (achPerf >= 0.92) {
+            pengali = 0.35;
+            nilaiGaransi = 250000;
+          }
+
+          const insentifHitungan = totalAcLtPartial * pengali * achPerf;
+          const totalInsentifPartial = insentifHitungan < nilaiGaransi ? nilaiGaransi : insentifHitungan;
+
+          // PENDAPATAN DENDA & INSENTIF DENDA
+          const pendapatanDenda = state.dendaMap.get(g.picId) || 0;
+          let insentifDenda = 0;
+          if (pendapatanDenda >= 3000000) insentifDenda = 750000;
+          else if (pendapatanDenda >= 2000000) insentifDenda = 500000;
+          else if (pendapatanDenda >= 1000000) insentifDenda = 250000;
+          else if (pendapatanDenda >= 500000) insentifDenda = 100000;
+
+          const insentifAll = insentifDenda + totalInsentifPartial;
+          const chartBucket = getChartBucket(achPerf);
+
+          picRows.push({
+            ...g,
+            actSls,
+            achPerf,
+            pengali,
+            nilaiGaransi,
+            insentifHitungan,
+            totalAcLtPartial,
+            totalInsentifPartial,
+            pendapatanDenda,
+            insentifDenda,
+            insentifAll,
+            chartBucket,
+          });
+        }
+
+        state.picRows = picRows;
+
+        // Render Donut Chart based on all PICs matching top slicers
+        renderDonutChart(picRows);
+
+        // Apply chart cross-filter + quick search for Matrix Table
+        const q = f.search.trim().toLowerCase();
+        const visibleRows = picRows.filter((r) => {
+          if (f.chartBucket && r.chartBucket !== f.chartBucket) return false;
+          if (q && !r.picId.toLowerCase().includes(q) && !r.namaPic.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        // Sort visible rows
+        const { col, dir } = state.sort;
+        visibleRows.sort((a, b) => {
+          let va = a[col], vb = b[col];
+          if (col === 'picId') {
+            const na = Number(va), nb = Number(vb);
+            if (!Number.isNaN(na) && !Number.isNaN(nb)) return dir === 'asc' ? na - nb : nb - na;
+            return dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+          }
+          return dir === 'asc' ? (va - vb) : (vb - va);
+        });
+
+        state.filteredPicRows = visibleRows;
+
+        // Totals Row
+        const totals = visibleRows.reduce((acc, r) => {
+          acc.totalAcLtPartial += r.totalAcLtPartial;
+          acc.bebanAwal += r.bebanAwal;
+          acc.bbnSls += r.bbnSls;
+          acc.totalInsentifPartial += r.totalInsentifPartial;
+          acc.pendapatanDenda += r.pendapatanDenda;
+          acc.insentifDenda += r.insentifDenda;
+          return acc;
+        }, {
+          totalAcLtPartial: 0,
+          bebanAwal: 0,
+          bbnSls: 0,
+          totalInsentifPartial: 0,
+          pendapatanDenda: 0,
+          insentifDenda: 0,
+        });
+        totals.actSls = totals.bebanAwal > 0 ? (totals.bbnSls / totals.bebanAwal) : 0;
+        totals.achPerf = totals.actSls / 0.98;
+        totals.insentifAll = totals.insentifDenda + totals.totalInsentifPartial;
+        state.totals = totals;
+
+        renderMatrixTable(visibleRows, totals);
+        renderKpiCards(visibleRows.length, totals);
+        renderCrossFilterChip();
+      }
+
+      // =======================================================================
+      // 5. UI RENDERERS (TABLE, DONUT CHART, KPI CARDS, MODAL)
+      // =======================================================================
+      function renderMatrixTable(rows, totals) {
+        const tbody = document.getElementById('matrixBody');
+        const tfoot = document.getElementById('matrixFoot');
+
+        // Update sort arrows
+        document.querySelectorAll('#matrixTable thead th').forEach((th) => {
+          const ind = th.querySelector('.sort-ind');
+          if (!ind) return;
+          if (th.dataset.sort === state.sort.col) {
+            ind.textContent = state.sort.dir === 'asc' ? '▲' : '▼';
+          } else {
+            ind.textContent = '';
+          }
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" class="text-center py-10 text-slate-500 dark:text-slate-400 !bg-transparent !text-slate-500 !font-normal">
+                Tidak ada data PIC yang sesuai dengan filter saat ini.
+              </td>
+            </tr>`;
+        } else {
+          const frag = document.createDocumentFragment();
+          for (const r of rows) {
+            const tr = document.createElement('tr');
+            const picDisplay = state.showPicName
+              ? `<div>${escapeHtml(r.picId)}</div><div class="text-[10px] font-normal text-slate-300 truncate max-w-[140px]">${escapeHtml(r.namaPic)}</div>`
+              : escapeHtml(r.picId);
+
+            tr.innerHTML = `
+              <td data-pic="${escapeHtml(r.picId)}" title="Klik untuk detail kontrak PIC">${picDisplay}</td>
+              <td class="text-right">${formatNumber(r.totalAcLtPartial)}</td>
+              <td class="text-right">${formatNumber(r.bebanAwal)}</td>
+              <td class="text-right">${formatNumber(r.bbnSls)}</td>
+              <td class="text-right">${formatPercent(r.actSls)}</td>
+              <td class="text-right">${formatPercent(r.achPerf)}</td>
+              <td class="text-right font-semibold">${formatNumber(r.totalInsentifPartial)}</td>
+              <td class="text-right">${formatNumber(r.pendapatanDenda)}</td>
+              <td class="text-right">${r.insentifDenda > 0 ? formatNumber(r.insentifDenda) : ''}</td>
+              <td class="text-right font-semibold">${formatNumber(r.insentifAll)}</td>
+            `;
+            frag.appendChild(tr);
+          }
+          tbody.innerHTML = '';
+          tbody.appendChild(frag);
+        }
+
+        tfoot.innerHTML = `
+          <tr>
+            <td>Total</td>
+            <td class="text-right">${formatNumber(totals.totalAcLtPartial)}</td>
+            <td class="text-right">${formatNumber(totals.bebanAwal)}</td>
+            <td class="text-right">${formatNumber(totals.bbnSls)}</td>
+            <td class="text-right">${formatPercent(totals.actSls)}</td>
+            <td class="text-right">${formatPercent(totals.achPerf)}</td>
+            <td class="text-right">${formatNumber(totals.totalInsentifPartial)}</td>
+            <td class="text-right">${formatNumber(totals.pendapatanDenda)}</td>
+            <td class="text-right">${totals.insentifDenda > 0 ? formatNumber(totals.insentifDenda) : ''}</td>
+            <td class="text-right">${formatNumber(totals.insentifAll)}</td>
+          </tr>
+        `;
+      }
+
+      function renderDonutChart(picRows) {
+        const counts = { '> 96%': 0, '94% - 96%': 0, '92% - 94%': 0, '< 92%': 0 };
+        for (const r of picRows) counts[r.chartBucket] = (counts[r.chartBucket] || 0) + 1;
+
+        document.getElementById('donutCenterCount').textContent = formatNumber(picRows.length);
+
+        const dataVals = CHART_BUCKETS.map(b => counts[b.key]);
+        const bgColors = CHART_BUCKETS.map(b => {
+          if (state.filters.chartBucket && state.filters.chartBucket !== b.key) {
+            return b.color + '44';
+          }
+          return b.color;
+        });
+
+        // Custom Interactive Legend
+        const legendEl = document.getElementById('donutLegend');
+        legendEl.innerHTML = CHART_BUCKETS.map((b, i) => {
+          const active = state.filters.chartBucket === b.key;
+          return `
+            <button type="button" data-bucket="${b.key}"
+              class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border transition ${
+                active
+                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/40 ring-1 ring-blue-500'
+                  : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${b.color}"></span>
+              <span>${b.label}</span>
+              <span class="text-slate-400">(${dataVals[i]})</span>
+            </button>
+          `;
+        }).join('');
+
+        legendEl.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const bk = btn.dataset.bucket;
+            state.filters.chartBucket = state.filters.chartBucket === bk ? null : bk;
+            recomputeAndRender();
+          });
+        });
+
+        const ctx = document.getElementById('picDonutChart').getContext('2d');
+        const isDark = document.documentElement.classList.contains('dark');
+
+        if (state.donutChart) {
+          state.donutChart.data.datasets[0].data = dataVals;
+          state.donutChart.data.datasets[0].backgroundColor = bgColors;
+          state.donutChart.data.datasets[0].borderColor = isDark ? '#121b2e' : '#ffffff';
+          state.donutChart.update();
+          return;
+        }
+
+        state.donutChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: CHART_BUCKETS.map(b => b.label),
+            datasets: [{
+              data: dataVals,
+              backgroundColor: bgColors,
+              borderColor: isDark ? '#121b2e' : '#ffffff',
+              borderWidth: 2.5,
+              hoverOffset: 8,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '56%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => {
+                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                    const val = context.raw || 0;
+                    const pct = total ? ((val / total) * 100).toFixed(1) : '0.0';
+                    return ` ${context.label}: ${formatNumber(val)} PIC (${pct}%)`;
+                  },
+                },
+              },
+            },
+            onClick: (_evt, elements) => {
+              if (!elements.length) return;
+              const idx = elements[0].index;
+              const bk = CHART_BUCKETS[idx].key;
+              state.filters.chartBucket = state.filters.chartBucket === bk ? null : bk;
+              recomputeAndRender();
+            },
+          },
+        });
+      }
+
+      function renderKpiCards(picCount, totals) {
+        document.getElementById('kpiTotalPic').textContent = formatNumber(picCount);
+        document.getElementById('kpiInsentifPartial').textContent = 'Rp ' + formatNumber(totals.totalInsentifPartial);
+        document.getElementById('kpiInsentifDenda').textContent = 'Rp ' + formatNumber(totals.insentifDenda);
+        document.getElementById('kpiInsentifAll').textContent = 'Rp ' + formatNumber(totals.insentifAll);
+      }
+
+      function renderCrossFilterChip() {
+        const chip = document.getElementById('crossFilterChip');
+        const label = document.getElementById('crossFilterLabel');
+        if (state.filters.chartBucket) {
+          label.textContent = state.filters.chartBucket;
+          chip.classList.remove('hidden');
+          chip.classList.add('inline-flex');
+        } else {
+          chip.classList.add('hidden');
+          chip.classList.remove('inline-flex');
+        }
+      }
+
+      function openDrilldownModal(picId) {
+        const pic = state.picRows.find(r => r.picId === picId);
+        if (!pic) return;
+
+        document.getElementById('modalTitle').textContent = `Detail PIC: ${pic.picId} — ${pic.namaPic}`;
+        document.getElementById('modalSubtitle').textContent = `${pic.jabatanPic} • ${pic.namaCabang} (${pic.namaWilayah})`;
+
+        const usedGaransi = pic.insentifHitungan < pic.nilaiGaransi;
+        const metaItems = [
+          { label: 'ID PIC', val: pic.picId },
+          { label: '% ACT SLS / % ACH_PERF', val: `${formatPercent(pic.actSls)} / ${formatPercent(pic.achPerf)}` },
+          { label: 'Pengali & Garansi', val: `${formatPercent(pic.pengali)} • Rp ${formatNumber(pic.nilaiGaransi)}` },
+          { label: 'Insentif Hitungan', val: `Rp ${formatNumber(pic.insentifHitungan)}` },
+          { label: 'Insentif Final (Partial)', val: `Rp ${formatNumber(pic.totalInsentifPartial)} ${usedGaransi ? '(Garansi)' : '(Hitungan)'}` },
+        ];
+
+        document.getElementById('modalMetaGrid').innerHTML = metaItems.map(m => `
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">${m.label}</div>
+            <div class="font-bold mt-0.5">${escapeHtml(m.val)}</div>
+          </div>
+        `).join('');
+
+        // Gather contract & partial rows
+        const detailRows = [];
+        for (const c of pic.contracts) {
+          const partials = state.crPartialByContract.get(c.noKontrak);
+          if (partials && partials.length > 0) {
+            for (const p of partials) {
+              detailRows.push({
+                noKontrak: c.noKontrak,
+                tipeKontrak: p.tipeKontrak || c.tipeKontrak || '-',
+                statAmbcExcRs: c.statAmbcExcRs || '-',
+                tglBayar: dayIntToLabel(p.tglBayarDay),
+                duedateAwal: dayIntToLabel(c.duedateAwalDay),
+                tipeLt: p.tipeLtPartial || '-',
+                pinjamanKkh: p.pinjamanKkh || 0,
+                acTotalPartial: p.acTotalPartial,
+                acLtPartial: p.acLtPartial,
+              });
+            }
+          } else {
+            detailRows.push({
+              noKontrak: c.noKontrak,
+              tipeKontrak: c.tipeKontrak || '-',
+              statAmbcExcRs: c.statAmbcExcRs || '-',
+              tglBayar: '-',
+              duedateAwal: dayIntToLabel(c.duedateAwalDay),
+              tipeLt: '-',
+              pinjamanKkh: c.pinjamanKkh || 0,
+              acTotalPartial: 0,
+              acLtPartial: 0,
+            });
+          }
+        }
+
+        const tbody = document.getElementById('modalContractBody');
+        tbody.innerHTML = detailRows.slice(0, 300).map(d => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+            <td class="px-3 py-2 font-mono font-semibold">${escapeHtml(d.noKontrak)}</td>
+            <td class="px-3 py-2">${escapeHtml(d.tipeKontrak)}</td>
+            <td class="px-3 py-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                d.statAmbcExcRs === 'SELESAI'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                  : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+              }">${escapeHtml(d.statAmbcExcRs)}</span>
+            </td>
+            <td class="px-3 py-2 text-center">${d.tglBayar}</td>
+            <td class="px-3 py-2 text-center">${d.duedateAwal}</td>
+            <td class="px-3 py-2 text-center font-semibold">${d.tipeLt}</td>
+            <td class="px-3 py-2 text-right">${formatNumber(d.pinjamanKkh)}</td>
+            <td class="px-3 py-2 text-right">${formatNumber(d.acTotalPartial)}</td>
+            <td class="px-3 py-2 text-right font-bold text-blue-600 dark:text-blue-400">${formatNumber(d.acLtPartial)}</td>
+          </tr>
+        `).join('');
+
+        const modal = document.getElementById('drilldownModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDrilldownModal() {
+        const modal = document.getElementById('drilldownModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =======================================================================
+      // 6. UPLOAD & AUTO-DETECT ENGINE (SHEETJS)
+      // =======================================================================
+      function renderDatasetCards() {
+        const wrap = document.getElementById('datasetCards');
+        wrap.innerHTML = DATASET_META.map((ds) => {
+          const count = state.raw[ds.key].length;
+          const loaded = count > 0;
+          return `
+            <label class="cursor-pointer rounded-xl p-2.5 border transition flex flex-col justify-between gap-1.5 ${
+              loaded
+                ? 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/60 dark:bg-emerald-950/25'
+                : 'border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 hover:border-blue-400'
+            }">
+              <input type="file" accept=".xlsx,.xls,.csv" data-target="${ds.key}" class="hidden single-file-input" />
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold truncate">${ds.label}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                  ds.required
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                }">${ds.required ? 'Wajib' : 'Opsional'}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">${ds.note}</p>
+              <div class="text-[11px] font-semibold ${loaded ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
+                ${loaded ? `✓ Siap (${formatNumber(count)} baris)` : 'Belum Diupload'}
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('.single-file-input').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+              handleFilesUpload(Array.from(e.target.files), inp.dataset.target);
+              e.target.value = '';
+            }
+          });
+        });
+      }
+
+      function detectDatasetKey(fileName, sheetName) {
+        const text = `${fileName || ''} ${sheetName || ''}`.toUpperCase();
+        if (text.includes('CRPARTIAL') || text.includes('PARTIAL')) return 'DSET_CRPARTIAL';
+        if (text.includes('LISBOOK')) return 'MST_LISBOOK';
+        if (text.includes('LISBAN')) return 'MSTLISBAN';
+        if (text.includes('DENDA')) return 'MSTDENDA';
+        if (text.includes('HRD')) return 'MSTHRD';
+        if (text.includes('MSTLKP') || text.includes('LKP')) return 'MSTLKP';
+        if (text.includes('MST_RS') || text.includes('_RS') || /\bRS\d*/.test(text)) return 'MST_RS';
+        return null;
+      }
+
+      async function handleFilesUpload(files, forcedKey = null) {
+        const progWrap = document.getElementById('uploadProgressWrap');
+        const progBar = document.getElementById('uploadProgressBar');
+        const progText = document.getElementById('uploadProgressText');
+        const progPct = document.getElementById('uploadProgressPct');
+
+        progWrap.classList.remove('hidden');
+        let loadedCount = 0;
+
+        // If transitioning from Demo mode on first real upload, clear demo data
+        if (state.isDemo) {
+          for (const k of Object.keys(state.raw)) state.raw[k] = [];
+          state.isDemo = false;
+        }
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i + 0.3) / files.length) * 100);
+          progBar.style.width = `${pct}%`;
+          progPct.textContent = `${pct}%`;
+          progText.textContent = `Membaca ${file.name}...`;
+
+          await new Promise(r => setTimeout(r, 20)); // Yield to UI thread
+
+          try {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+
+            let matchedInFile = false;
+            for (const sheetName of wb.SheetNames) {
+              const targetKey = forcedKey || detectDatasetKey(file.name, sheetName);
+              if (targetKey && state.raw[targetKey] !== undefined) {
+                const ws = wb.Sheets[sheetName];
+                const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                state.raw[targetKey] = rows;
+                matchedInFile = true;
+                loadedCount++;
+                if (forcedKey) break;
+              }
+            }
+
+            if (!matchedInFile) {
+              showToast(`File "${file.name}" tidak dikenali. Gunakan kartu upload spesifik.`, 'warning');
+            }
+          } catch (err) {
+            showToast(`Gagal membaca ${file.name}: ${err.message}`, 'error');
+          }
+        }
+
+        progBar.style.width = '100%';
+        progPct.textContent = '100%';
+        progText.textContent = 'Menjalankan kalkulasi DAX...';
+        await new Promise(r => setTimeout(r, 30));
+
+        renderDatasetCards();
+        updateModeBadge();
+
+        if (state.raw.MSTLKP.length > 0) {
+          runDaxEngine();
+          populateSlicers(true);
+          recomputeAndRender();
+          showToast(`Berhasil memuat ${loadedCount} dataset & memperbarui dashboard.`, 'success');
+        } else {
+          showToast('Upload MSTLKP untuk mulai menampilkan perhitungan dashboard.', 'info');
+        }
+
+        setTimeout(() => progWrap.classList.add('hidden'), 600);
+      }
+
+      function updateModeBadge() {
+        const badge = document.getElementById('dataModeBadge');
+        if (state.isDemo) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+          badge.textContent = '● Mode Data Demo (~60 PIC)';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+          badge.textContent = `● Data Upload (${formatNumber(state.raw.MSTLKP.length)} Kontrak LKP)`;
+        }
+      }
+
+      // =======================================================================
+      // 7. EXPORT FILTERED MATRIX TO EXCEL
+      // =======================================================================
+      function exportFilteredToExcel() {
+        if (!state.filteredPicRows.length) {
+          showToast('Tidak ada data untuk di-export.', 'warning');
+          return;
+        }
+        const rows = state.filteredPicRows.map(r => ({
+          PIC_INSENTIF: r.picId,
+          NAMA_PIC_INSENTIF: r.namaPic,
+          NAMA_WILAYAH: r.namaWilayah,
+          NAMA_CABANG: r.namaCabang,
+          TOTAL_AC_LT_PARTIAL: Math.round(r.totalAcLtPartial),
+          BEBAN_AWAL: r.bebanAwal,
+          BBN_SLS: r.bbnSls,
+          '% ACT SLS': Number((r.actSls * 100).toFixed(2)),
+          '% ACH_PERF': Number((r.achPerf * 100).toFixed(2)),
+          TOTAL_INSENTIF_PARTIAL: Math.round(r.totalInsentifPartial),
+          PENDAPATAN_DENDA: Math.round(r.pendapatanDenda),
+          INSENTIF_DENDA: r.insentifDenda > 0 ? Math.round(r.insentifDenda) : '',
+          INSENTIF_ALL: Math.round(r.insentifAll),
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Insentif_PIC');
+        XLSX.writeFile(wb, `Rekap_Insentif_PIC_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast('File Excel berhasil diunduh.', 'success');
+      }
+
+      // =======================================================================
+      // 8. REALISTIC DEMO DATA GENERATOR (~60 PICs)
+      // =======================================================================
+      function loadDemoData() {
+        // Seeded PRNG for consistent demo numbers
+        let seed = 20261207;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+
+        const wilayahCabang = [
+          { wil: 'BANTEN-1', cab: ['CILEGON', 'SERANG'] },
+          { wil: 'JABAR-1',  cab: ['BANDUNG', 'CIMAHI'] },
+          { wil: 'JABAR-5',  cab: ['KARAWANG', 'SUBANG'] },
+          { wil: 'SUMSEL-1', cab: ['TANJUNG ENIM', 'PALEMBANG'] },
+          { wil: 'LOMBOK-1', cab: ['MATARAM', 'PRAYA'] },
+          { wil: 'SUMBAWA-1',cab: ['SUMBAWA BESAR', 'DOMPU'] },
+        ];
+        const firstNames = ['ANDI', 'BUDI', 'CITRA', 'DEDI', 'EKA', 'FAJAR', 'GITA', 'HENDRA', 'INDRA', 'JOKO', 'KURNIA', 'LUKMAN', 'MIRA', 'NANDA', 'OKTA', 'PUTRA', 'RINA', 'SYAIFUL', 'TAUFIK', 'WAHYU'];
+        const lastNames = ['PRATAMA', 'SANTOSO', 'WIJAYA', 'HIDAYAT', 'SAPUTRA', 'KUSUMA', 'NUGROHO', 'RAMADHAN', 'SETIAWAN', 'PERMANA'];
+
+        const MSTLKP = [];
+        const DSET_CRPARTIAL = [];
+        const MST_RS = [];
+        const MST_LISBOOK = [];
+        const MSTDENDA = [];
+        const MSTHRD = [];
+
+        let contractCounter = 2026100001;
+        const baseDuedateSerial = 46310; // ~Oct 2026
+
+        for (let p = 0; p < 60; p++) {
+          const picId = String(10000 + p * 137);
+          const namaPic = `${firstNames[p % firstNames.length]} ${lastNames[(p * 3) % lastNames.length]}`;
+          const wc = wilayahCabang[p % wilayahCabang.length];
+          const cabang = wc.cab[p % wc.cab.length];
+          const jabatan = p < 52 ? 'CREDIT MARKETING OFFICER' : 'FIELD COLLECTOR';
+
+          // Validasi HRD: 56 valid, 4 not in HRD
+          if (p < 56) {
+            MSTHRD.push({ 'PERSON ID': picId, NAMA: namaPic, JOB: jabatan });
+          }
+
+          // Performance tier distribution matching Power BI donut
+          let targetRate = 0.965 + rand() * 0.035; // > 96% ACH_PERF
+          if (p >= 44 && p < 50) targetRate = 0.925 + rand() * 0.015; // 94%-96%
+          else if (p >= 50 && p < 54) targetRate = 0.905 + rand() * 0.015; // 92%-94%
+          else if (p >= 54) targetRate = 0.82 + rand() * 0.07; // < 92%
+
+          const totalContracts = 35 + Math.floor(rand() * 45);
+          for (let c = 0; c < totalContracts; c++) {
+            const noKontrak = String(contractCounter++);
+            const isSelesai = rand() < targetRate;
+            const isMusiman = (wc.wil.startsWith('LOMBOK') || wc.wil.startsWith('SUMBAWA')) && rand() < 0.35;
+            const tipeKontrak = isMusiman ? 'MUSIMAN' : 'REGULER';
+            const duedate = baseDuedateSerial + Math.floor(rand() * 20);
+
+            MSTLKP.push({
+              NO_KONTRAK: noKontrak,
+              NAMA_WILAYAH: wc.wil,
+              NAMA_CABANG: cabang,
+              CYCLE_AWAL: c % 15 === 0 ? 'C1' : 'C0',
+              TIPE_KONTRAK: tipeKontrak,
+              DUEDATE_AWAL: duedate,
+              STAT_AMBC: isSelesai ? 'SELESAI' : 'BELUM SELESAI',
+              'TGL LKP PERTAMA': baseDuedateSerial - 5,
+              PIC_INSENTIF: picId,
+              NAMA_PIC_INSENTIF: namaPic,
+              JABATAN_PIC_INSENTIF: jabatan,
+            });
+
+            // 2% RS exclusion
+            if (isSelesai && rand() < 0.015) {
+              MST_RS.push({ 'NO KONTRAK LAMA': noKontrak, 'NO KONTRAK BARU': `${noKontrak}9` });
+            }
+
+            // 8% KKH Loan
+            const hasKkh = rand() < 0.08;
+            if (hasKkh) {
+              MST_LISBOOK.push({ 'NO. REF KKH': noKontrak, 'NILAI PINJAMAN': 250000 + Math.floor(rand() * 350000) });
+            }
+
+            // Partial payments (1 or 2 installments)
+            if (isSelesai) {
+              const ambc = 950000 + Math.floor(rand() * 1400000);
+              const splitTwo = rand() < 0.35;
+              const payOffset1 = Math.floor(rand() * 18) - 4; // -4 to +13 days (LT 1..LT 3)
+              if (splitTwo) {
+                const p1 = Math.round(ambc * 0.55);
+                const p2 = ambc - p1;
+                DSET_CRPARTIAL.push({
+                  'No Kontrak': noKontrak,
+                  'Nama Wilayah': wc.wil,
+                  'Tipe Kontrak': tipeKontrak,
+                  'AC per Tgl Bayar': p1,
+                  'Tgl Bayar': duedate + payOffset1,
+                  'Pembayaran Ke': 1,
+                  'AMBC Bulan Berjalan': ambc,
+                });
+                DSET_CRPARTIAL.push({
+                  'No Kontrak': noKontrak,
+                  'Nama Wilayah': wc.wil,
+                  'Tipe Kontrak': tipeKontrak,
+                  'AC per Tgl Bayar': p2,
+                  'Tgl Bayar': duedate + payOffset1 + 3,
+                  'Pembayaran Ke': 2,
+                  'AMBC Bulan Berjalan': ambc,
+                });
+              } else {
+                DSET_CRPARTIAL.push({
+                  'No Kontrak': noKontrak,
+                  'Nama Wilayah': wc.wil,
+                  'Tipe Kontrak': tipeKontrak,
+                  'AC per Tgl Bayar': ambc,
+                  'Tgl Bayar': duedate + payOffset1,
+                  'Pembayaran Ke': 1,
+                  'AMBC Bulan Berjalan': ambc,
+                });
+              }
+            }
+          }
+
+          // Denda records for ~65% of PICs
+          if (rand() < 0.65) {
+            const dendaAmt = Math.floor(rand() * 3600000);
+            MSTDENDA.push({ PERSON_ID: picId, BYR_DENDA: dendaAmt });
+          }
+        }
+
+        state.isDemo = true;
+        state.raw = {
+          MSTLKP,
+          DSET_CRPARTIAL,
+          MST_RS,
+          MST_LISBOOK,
+          MSTDENDA,
+          MSTHRD,
+          MSTLISBAN: [],
+        };
+
+        renderDatasetCards();
+        updateModeBadge();
+        runDaxEngine();
+        populateSlicers(true);
+        recomputeAndRender();
+      }
+
+      // =======================================================================
+      // 9. THEME SWITCHER & EVENT LISTENERS
+      // =======================================================================
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.classList.toggle('dark');
+        document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+        document.getElementById('themeLabel').textContent = isDark ? 'Soft Sunrise' : 'Starry Sky';
+        if (state.donutChart) {
+          state.donutChart.data.datasets[0].borderColor = isDark ? '#121b2e' : '#ffffff';
+          state.donutChart.update();
+        }
+      }
+
+      function bindEvents() {
+        // Header Buttons
+        document.getElementById('btnToggleUpload').addEventListener('click', () => {
+          document.getElementById('uploadPanel').classList.toggle('hidden');
+        });
+        document.getElementById('btnCloseUpload').addEventListener('click', () => {
+          document.getElementById('uploadPanel').classList.add('hidden');
+        });
+        document.getElementById('btnLoadDemo').addEventListener('click', () => {
+          loadDemoData();
+          showToast('Data demo (~60 PIC) berhasil dimuat.', 'success');
+        });
+        document.getElementById('btnExportExcel').addEventListener('click', exportFilteredToExcel);
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+
+        // Drag & Drop Zone
+        const dropZone = document.getElementById('dropZone');
+        const multiInput = document.getElementById('multiFileInput');
+        dropZone.addEventListener('click', () => multiInput.click());
+        multiInput.addEventListener('change', (e) => {
+          if (e.target.files.length) {
+            handleFilesUpload(Array.from(e.target.files));
+            e.target.value = '';
+          }
+        });
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('ring-2', 'ring-blue-500');
+        });
+        dropZone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('ring-2', 'ring-blue-500');
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('ring-2', 'ring-blue-500');
+          if (e.dataTransfer.files.length) {
+            handleFilesUpload(Array.from(e.dataTransfer.files));
+          }
+        });
+
+        // Slicers
+        document.getElementById('slicerStatusAssign').addEventListener('change', (e) => {
+          state.filters.statusAssign = e.target.value;
+          recomputeAndRender();
+        });
+        document.getElementById('slicerCycleAwal').addEventListener('change', (e) => {
+          state.filters.cycleAwal = e.target.value;
+          recomputeAndRender();
+        });
+        document.getElementById('slicerWilayah').addEventListener('change', (e) => {
+          state.filters.wilayah = e.target.value;
+          updateCabangSlicer();
+          recomputeAndRender();
+        });
+        document.getElementById('slicerValidasiPic').addEventListener('change', (e) => {
+          state.filters.validasiPic = e.target.value;
+          recomputeAndRender();
+        });
+        document.getElementById('slicerJabatan').addEventListener('change', (e) => {
+          state.filters.jabatan = e.target.value;
+          recomputeAndRender();
+        });
+        document.getElementById('slicerCabang').addEventListener('change', (e) => {
+          state.filters.cabang = e.target.value;
+          recomputeAndRender();
+        });
+
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+          populateSlicers(true);
+          recomputeAndRender();
+          showToast('Filter dikembalikan ke pengaturan awal.', 'info');
+        });
+
+        document.getElementById('btnClearCrossFilter').addEventListener('click', () => {
+          state.filters.chartBucket = null;
+          recomputeAndRender();
+        });
+
+        // Table Controls
+        document.getElementById('chkShowPicName').addEventListener('change', (e) => {
+          state.showPicName = e.target.checked;
+          renderMatrixTable(state.filteredPicRows, state.totals);
+        });
+        document.getElementById('searchPicInput').addEventListener('input', (e) => {
+          state.filters.search = e.target.value;
+          recomputeAndRender();
+        });
+
+        // Sortable Column Headers
+        document.querySelectorAll('#matrixTable thead th[data-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (state.sort.col === col) {
+              state.sort.dir = state.sort.dir === 'desc' ? 'asc' : 'desc';
+            } else {
+              state.sort.col = col;
+              state.sort.dir = col === 'picId' ? 'asc' : 'desc';
+            }
+            recomputeAndRender();
+          });
+        });
+
+        // Row Click -> Drilldown Modal
+        document.getElementById('matrixBody').addEventListener('click', (e) => {
+          const td = e.target.closest('td[data-pic]');
+          if (td) openDrilldownModal(td.dataset.pic);
+        });
+
+        // Modal Close
+        document.getElementById('btnCloseModal').addEventListener('click', closeDrilldownModal);
+        document.getElementById('drilldownModal').addEventListener('click', (e) => {
+          if (e.target.id === 'drilldownModal') closeDrilldownModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDrilldownModal();
+        });
+      }
+
+      // =======================================================================
+      // 10. INITIALIZE ON LOAD
+      // =======================================================================
+      bindEvents();
+      loadDemoData();
+    })();
+  </script>
+</body>
+</html>
