@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Insentif PIC Collection + Perbandingan Musiman</title>
+  <title>Dashboard Insentif PIC Collection + Musiman + Housekeeping</title>
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -249,6 +249,9 @@
           <button id="navBtnCompare" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             Perbandingan Musiman
           </button>
+          <button id="navBtnHousekeeping" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            Housekeeping
+          </button>
           <button id="navBtnUpload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             Upload &amp; Proses Data
           </button>
@@ -437,9 +440,9 @@
     <section class="elevated-card rounded-2xl px-4 py-3 space-y-1">
       <h2 class="text-sm sm:text-base font-extrabold">Perbandingan: Dashboard Insentif vs Dashboard Insentif Musiman</h2>
       <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        <strong>A — Dashboard Insentif</strong>: indeks LT reguler (2,60 / 2,50 / 1,50 / 1,25 / 1,00%) untuk semua kontrak; kontrak MUSIMAN wilayah NTB tanpa KKH dikali 35%.
-        <strong>B — Dashboard Insentif Musiman</strong>: kontrak MUSIMAN memakai indeks musiman (1,00 / 0,75 / 0,63 / 0,50 / 0,40%) tanpa pengali 35%; kontrak REGULER tetap indeks reguler.
-        Pengali, garansi, % ACH_PERF, dan insentif denda sama untuk keduanya.
+        <strong>A — Dashboard Insentif</strong>: indeks LT reguler (<span id="cmpIdxReg"></span>) untuk semua kontrak; kontrak MUSIMAN wilayah NTB tanpa KKH dikali <span id="cmpNtb"></span>.
+        <strong>B — Dashboard Insentif Musiman</strong>: kontrak MUSIMAN memakai indeks musiman (<span id="cmpIdxMus"></span>) tanpa pengali NTB; kontrak REGULER tetap indeks reguler.
+        Pengali, garansi, target per cabang, dan insentif denda sama untuk keduanya. Semua angka dapat diubah di menu <strong>Housekeeping</strong>.
       </p>
       <p id="cmpWarn" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300">
         ⚠ Snapshot tersimpan dibuat sebelum fitur ini, jadi skema B belum terhitung. Upload &amp; proses ulang data (MSTLKP + DSET_CRPARTIAL) agar hasil Musiman muncul.
@@ -509,6 +512,59 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">A vs B (juta Rp), urut selisih terbesar</p>
         </div>
         <div class="relative h-[420px] w-full"><canvas id="cmpChart"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- =========================================================================
+       PAGE: HOUSEKEEPING PARAMETER HITUNGAN (#housekeeping)
+       ========================================================================= -->
+  <main id="pageHousekeeping" class="hidden relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <section class="elevated-card rounded-2xl px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold">Housekeeping — Parameter Hitungan Insentif</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          Ubah nilai lalu tekan Enter / pindah kolom. Perubahan langsung dihitung ulang di <strong>View Dashboard</strong> dan <strong>Perbandingan Musiman</strong>, serta tersimpan otomatis di browser ini.
+        </p>
+        <p id="hkWarn" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">⚠ Snapshot lama: indeks LT &amp; faktor NTB belum berpengaruh. Proses ulang MSTLKP + DSET_CRPARTIAL di halaman Upload (target, pengali, garansi &amp; denda tetap berlaku).</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="hkExport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-[#E5D7CE] dark:border-slate-700 shadow-sm">Export Parameter</button>
+        <button id="hkImport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-[#E5D7CE] dark:border-slate-700 shadow-sm">Import Parameter</button>
+        <input id="hkImportFile" type="file" accept=".json" class="hidden" />
+        <button id="hkReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">Reset ke Default</button>
+      </div>
+    </section>
+
+    <section id="hkSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+      <div class="elevated-card rounded-2xl p-4 space-y-2"><h3 class="text-sm font-extrabold">Indeks LT (%)</h3><div id="hkLt"></div></div>
+      <div class="elevated-card rounded-2xl p-4 space-y-2"><h3 class="text-sm font-extrabold">Umum</h3><div id="hkMisc"></div></div>
+      <div class="elevated-card rounded-2xl p-4 space-y-2"><h3 class="text-sm font-extrabold">Pengali &amp; Garansi per ACH_PERF</h3><div id="hkTier"></div></div>
+      <div class="elevated-card rounded-2xl p-4 space-y-2"><h3 class="text-sm font-extrabold">Insentif Denda</h3><div id="hkDenda"></div></div>
+    </section>
+
+    <section class="elevated-card rounded-2xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-extrabold">Target Parameter per Cabang</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kosong = pakai target default. <span id="hkCabCount" class="font-bold"></span></p>
+        </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <select id="hkCabWil" class="text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"></select>
+          <input id="hkCabSearch" type="text" placeholder="Cari cabang..." class="w-44 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5" />
+          <input id="hkBulkVal" type="text" placeholder="Target % (mis. 97)" class="w-36 text-xs text-right font-mono rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5" />
+          <button id="hkBulkApply" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 text-white">Terapkan ke yang tampil</button>
+          <button id="hkBulkClear" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-[#E5D7CE] dark:border-slate-700">Kosongkan yang tampil</button>
+        </div>
+      </div>
+      <div class="pbi-table-wrap" style="max-height:480px">
+        <table class="pbi-table">
+          <thead><tr><th class="text-left">CABANG</th><th class="text-left">WILAYAH</th><th class="text-right">PIC</th><th class="text-right">TARGET (%)</th></tr></thead>
+          <tbody id="hkCabBody"></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -840,6 +896,7 @@
         cubeRows: [],
         // ALLEXCEPT(MSTLKP, PIC_INSENTIF) bucket per PIC
         picOverallBucket: {},
+        picOverallCnt: null,
         dendaByPic: {},
         // Contract sample per PIC for Detail Modal (up to 15 per PIC)
         contractsByPic: {},
@@ -1745,7 +1802,7 @@
                 if (sIdx === undefined) {
                   sIdx = cubeRows.length;
                   cubeMap.set(sliceKey, sIdx);
-                  cubeRows.push([picId, picName, statusAssign, cycleAwal, wilayah, validasiPic, jabatan, cabang, bbnAwalInc, bbnSlsInc, 0, 0, musInc]);
+                  cubeRows.push([picId, picName, statusAssign, cycleAwal, wilayah, validasiPic, jabatan, cabang, bbnAwalInc, bbnSlsInc, 0, 0, musInc, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0]);
                 } else {
                   const row = cubeRows[sIdx];
                   if (!row[1] && picName) row[1] = picName;
@@ -1843,6 +1900,11 @@
                 // Skema B (Insentif Musiman): indeks musiman utk kontrak MUSIMAN, tanpa pengali 35% NTB
                 const idxB = tipeLt ? (tipe === 'MUSIMAN' ? (MUS_RATES[tipeLt] || 0) : (LT_RATES[tipeLt] || 0)) : 0;
                 sliceRow[11] += idxB * acTotalPartial;
+                // Komponen mentah per LT: 13..17 = REGULER, 18..22 = MUSIMAN, 23..27 = MUSIMAN NTB (faktor NTB)
+                if (tipeLt) {
+                  const jj = parseInt(tipeLt.charAt(3), 10) - 1;
+                  sliceRow[(isNtbMusiman ? 23 : (tipe === 'MUSIMAN' ? 18 : 13)) + jj] += acTotalPartial;
+                }
 
                 sliceRow[10] += acLtPartial;
 
@@ -1866,11 +1928,14 @@
           for (let i = 0; i < cubeRows.length; i++) {
             cubeRows[i][10] = Math.round(cubeRows[i][10] * 100) / 100;
             cubeRows[i][11] = Math.round(cubeRows[i][11] * 100) / 100;
+            for (let k = 13; k < 28; k++) cubeRows[i][k] = Math.round(cubeRows[i][k]);
           }
 
           // Compute ALLEXCEPT CHART PERCENTAGE bucket per PIC
           const picOverallBucket = Object.create(null);
+          const picOverallCnt = Object.create(null);
           for (const [pid, [bAwal, bSls]] of picOverall.entries()) {
+            picOverallCnt[pid] = [bAwal, bSls];
             const perf = bAwal > 0 ? (bSls / bAwal) / 0.98 : 0;
             if (perf >= 0.96) picOverallBucket[pid] = '> 96%';
             else if (perf >= 0.94) picOverallBucket[pid] = '94% - 96%';
@@ -1882,6 +1947,7 @@
           return {
             cubeRows,
             picOverallBucket,
+            picOverallCnt,
             dendaByPic,
             contractsByPic,
             meta: {
@@ -2221,6 +2287,7 @@
             meta: result.meta,
             cubeRows: result.cubeRows,
             picOverallBucket: result.picOverallBucket,
+            picOverallCnt: result.picOverallCnt,
             dendaByPic: result.dendaByPic,
             contractsByPic: result.contractsByPic
           };
@@ -2299,6 +2366,7 @@
         state.meta = snap.meta || null;
         state.cubeRows = snap.cubeRows || [];
         state.picOverallBucket = snap.picOverallBucket || {};
+        state.picOverallCnt = snap.picOverallCnt || null;
         state.dendaByPic = snap.dendaByPic || {};
         state.contractsByPic = snap.contractsByPic || {};
         updateStatusStrip();
@@ -2384,20 +2452,59 @@
         el.value = (selVal === 'ALL' || opts.includes(selVal)) ? selVal : 'ALL';
       }
 
+      // =====================================================================
+      // HOUSEKEEPING: parameter hitungan (disimpan di browser, berlaku live)
+      // =====================================================================
+      const PARAMS_KEY = 'dax_pic_params_v1';
+      const DEFAULT_PARAMS = () => ({
+        ltReg: [0.026, 0.025, 0.015, 0.0125, 0.01],
+        ltMus: [0.01, 0.0075, 0.0063, 0.005, 0.004],
+        ntbFactor: 0.35,
+        targetDefault: 0.98,
+        targetCabang: {},
+        tiers: [{ min: 0.96, pengali: 1, garansi: 500000 }, { min: 0.94, pengali: 0.5, garansi: 350000 }, { min: 0.92, pengali: 0.35, garansi: 250000 }],
+        garansiDefault: 150000,
+        denda: [{ min: 3000000, val: 750000 }, { min: 2000000, val: 500000 }, { min: 1000000, val: 250000 }, { min: 500000, val: 100000 }],
+      });
+      function loadParams() {
+        const d = DEFAULT_PARAMS();
+        try { const raw = localStorage.getItem(PARAMS_KEY); if (raw) return Object.assign(d, JSON.parse(raw)); } catch (_) {}
+        return d;
+      }
+      let params = loadParams();
+      function saveParams() { try { localStorage.setItem(PARAMS_KEY, JSON.stringify(params)); } catch (_) {} }
+      function targetFor(cabang) {
+        const t = params.targetCabang[cabang];
+        return t > 0 ? t : params.targetDefault;
+      }
+      function bucketOf(perf) {
+        if (perf >= 0.96) return '> 96%';
+        if (perf >= 0.94) return '94% - 96%';
+        if (perf >= 0.92) return '92% - 94%';
+        return '< 92%';
+      }
+      // A = indeks reguler utk semua (musiman NTB x faktor NTB); B = indeks musiman utk kontrak MUSIMAN
+      function acFromComp(c) {
+        let A = 0, B = 0;
+        for (let j = 0; j < 5; j++) {
+          const R = c[j], M = c[5 + j], N = c[10 + j];
+          A += params.ltReg[j] * (R + M + params.ntbFactor * N);
+          B += params.ltReg[j] * R + params.ltMus[j] * (M + N);
+        }
+        return [A, B];
+      }
+
       function calcInsentifPartialDetail(totalAcLt, achPerf) {
-        let pengali = 0, garansi = 150000;
-        if (achPerf >= 0.96) { pengali = 1.00; garansi = 500000; }
-        else if (achPerf >= 0.94) { pengali = 0.50; garansi = 350000; }
-        else if (achPerf >= 0.92) { pengali = 0.35; garansi = 250000; }
+        let pengali = 0, garansi = params.garansiDefault;
+        const tiers = params.tiers.slice().sort((x, y) => y.min - x.min);
+        for (const t of tiers) { if (achPerf >= t.min) { pengali = t.pengali; garansi = t.garansi; break; } }
         const hitungan = totalAcLt * pengali * achPerf;
         return { pengali, garansi, hitungan, final: Math.max(hitungan, garansi) };
       }
 
       function calcInsentifDenda(pendapatan) {
-        if (pendapatan >= 3000000) return 750000;
-        if (pendapatan >= 2000000) return 500000;
-        if (pendapatan >= 1000000) return 250000;
-        if (pendapatan >= 500000) return 100000;
+        const tiers = params.denda.slice().sort((x, y) => y.min - x.min);
+        for (const t of tiers) if (pendapatan >= t.min) return t.val;
         return 0;
       }
 
@@ -2417,20 +2524,23 @@
           const picId = r[0];
           let g = picMap.get(picId);
           if (!g) {
-            g = { picId, namaPic: r[1] || '-', wilayah: r[4] || '-', cabang: r[7] || '-', jabatan: r[6] || '-', bebanAwal: 0, bbnSls: 0, totalAcLtPartial: 0, totalAcLtMus: 0, bahanMusiman: 0 };
+            g = { picId, namaPic: r[1] || '-', wilayah: r[4] || '-', cabang: r[7] || '-', jabatan: r[6] || '-', bebanAwal: 0, bbnSls: 0, totalAcLtPartial: 0, totalAcLtMus: 0, bahanMusiman: 0, comp: new Array(15).fill(0), legA: 0, legB: 0, hasComp: false };
             picMap.set(picId, g);
           }
           g.bebanAwal += r[8];
           g.bbnSls += r[9];
-          g.totalAcLtPartial += r[10];
-          g.totalAcLtMus += (r.length > 11 ? r[11] : r[10]);
+          if (r.length >= 28) { g.hasComp = true; for (let k = 0; k < 15; k++) g.comp[k] += r[13 + k]; }
+          else { g.legA += r[10]; g.legB += (r.length > 11 ? r[11] : r[10]); }
           g.bahanMusiman += (r[12] || 0);
         }
 
         const picRows = [];
         for (const g of picMap.values()) {
+          if (g.hasComp) { const ab = acFromComp(g.comp); g.totalAcLtPartial = ab[0]; g.totalAcLtMus = ab[1]; }
+          else { g.totalAcLtPartial = g.legA; g.totalAcLtMus = g.legB; }
           const actSls = g.bebanAwal > 0 ? g.bbnSls / g.bebanAwal : 0;
-          const achPerf = actSls / 0.98;
+          const tgt = targetFor(g.cabang);
+          const achPerf = actSls / tgt;
           const insDetail = calcInsentifPartialDetail(g.totalAcLtPartial, achPerf);
           const pendapatanDenda = state.dendaByPic[g.picId] || 0;
           const insentifDenda = calcInsentifDenda(pendapatanDenda);
@@ -2438,20 +2548,17 @@
           const insDetailB = calcInsentifPartialDetail(g.totalAcLtMus, achPerf);
           const insentifAllMus = insDetailB.final + insentifDenda;
 
-          let bucket = state.picOverallBucket[g.picId];
-          if (!bucket) {
-            if (achPerf >= 0.96) bucket = '> 96%';
-            else if (achPerf >= 0.94) bucket = '94% - 96%';
-            else if (achPerf >= 0.92) bucket = '92% - 94%';
-            else bucket = '< 92%';
-          }
+          const ov = state.picOverallCnt && state.picOverallCnt[g.picId];
+          let bucket;
+          if (ov) bucket = bucketOf(ov[0] > 0 ? (ov[1] / ov[0]) / tgt : 0);
+          else bucket = state.picOverallBucket[g.picId] || bucketOf(achPerf);
 
           picRows.push({
             ...g, actSls, achPerf,
             pengali: insDetail.pengali, garansi: insDetail.garansi, hitungan: insDetail.hitungan,
             totalInsentifPartial: insDetail.final,
             pendapatanDenda, insentifDenda, insentifAll, bucket,
-            totalInsentifMus: insDetailB.final, insentifAllMus, selisih: insentifAllMus - insentifAll
+            target: tgt, totalInsentifMus: insDetailB.final, insentifAllMus, selisih: insentifAllMus - insentifAll
           });
         }
 
@@ -2498,12 +2605,13 @@
           return a;
         }, { totalAcLtPartial: 0, bebanAwal: 0, bbnSls: 0, totalInsentifPartial: 0, pendapatanDenda: 0, insentifDenda: 0, insentifAll: 0 });
         totals.actSls = totals.bebanAwal > 0 ? totals.bbnSls / totals.bebanAwal : 0;
-        totals.achPerf = totals.actSls / 0.98;
+        totals.achPerf = totals.actSls / params.targetDefault;
         state.totals = totals;
 
         renderPicTable();
         renderDonutChart(picRows);
         renderCompare();
+        renderHkSummary();
       }
 
       function renderPicTable() {
@@ -2687,6 +2795,10 @@
       function renderCompare() {
         const page = document.getElementById('pageCompare');
         if (!page || !state.picRows) return;
+        const pf = (arr) => arr.map((v) => fmtPct.format(v * 100)).join(' / ') + '%';
+        document.getElementById('cmpIdxReg').textContent = pf(params.ltReg);
+        document.getElementById('cmpIdxMus').textContent = pf(params.ltMus);
+        document.getElementById('cmpNtb').textContent = fmtPct.format(params.ntbFactor * 100) + '%';
 
         // Sinkron slicer wilayah/cabang dengan halaman View
         document.getElementById('cmpWilayah').innerHTML = document.getElementById('slicerWilayah').innerHTML;
@@ -2793,6 +2905,160 @@
         XLSX.writeFile(wb, `Perbandingan_Insentif_Musiman_${new Date().toISOString().slice(0, 10)}.xlsx`);
       }
 
+      
+      // =======================================================================
+      // HOUSEKEEPING UI
+      // =======================================================================
+      const HK_INP = 'text-right font-mono text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500';
+      const hkPctVal = (v) => String(+(v * 100).toFixed(4)).replace('.', ',');
+      const hkIn = (attrs, val, w = 'w-24') => `<input type="text" inputmode="decimal" ${attrs} value="${escapeHtml(val)}" class="${w} ${HK_INP}" />`;
+      const hkRow = (label, cells) => `<tr><td class="py-1 pr-2 text-xs font-semibold whitespace-nowrap">${label}</td>${cells.map((c) => `<td class="py-1 px-1 text-right">${c}</td>`).join('')}</tr>`;
+
+      function hkNum(s) { const n = parseFloat(String(s).trim().replace('%', '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; }
+      function hkRp(s) { const d = String(s).replace(/[^\d]/g, ''); return d === '' ? NaN : Number(d); }
+
+      function fillHkStatic() {
+        const rp = (v) => formatNumber(v);
+        document.getElementById('hkLt').innerHTML = `<table class="w-full"><thead><tr class="text-[10px] uppercase text-slate-500 dark:text-slate-400"><th></th><th class="text-right px-1">Reguler</th><th class="text-right px-1">Musiman</th></tr></thead><tbody>` +
+          [0, 1, 2, 3, 4].map((j) => hkRow(`LT ${j + 1}`, [hkIn(`data-p="ltReg" data-i="${j}"`, hkPctVal(params.ltReg[j]), 'w-20'), hkIn(`data-p="ltMus" data-i="${j}"`, hkPctVal(params.ltMus[j]), 'w-20')])).join('') + `</tbody></table>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Mis. 2,6 = 2,60%. Batas LT (hari) tetap: LT1 ≤3, LT2 4–7, LT3 8–14, LT4 15–21, LT5 &gt;21.</p>`;
+        document.getElementById('hkMisc').innerHTML = `<table class="w-full"><tbody>` +
+          hkRow('Faktor NTB musiman (%) — skema A', [hkIn('data-p="ntbFactor"', hkPctVal(params.ntbFactor))]) +
+          hkRow('Target parameter default (%)', [hkIn('data-p="targetDefault"', hkPctVal(params.targetDefault))]) +
+          hkRow('Garansi bila ACH &lt; 92% (Rp)', [hkIn('data-p="garansiDefault"', rp(params.garansiDefault), 'w-28')]) + `</tbody></table>`;
+        document.getElementById('hkTier').innerHTML = `<table class="w-full"><thead><tr class="text-[10px] uppercase text-slate-500 dark:text-slate-400"><th></th><th class="text-right px-1">Pengali %</th><th class="text-right px-1">Garansi Rp</th></tr></thead><tbody>` +
+          params.tiers.map((t, i) => hkRow(`ACH ≥ ${hkPctVal(t.min)}%`, [hkIn(`data-p="tierPengali" data-i="${i}"`, hkPctVal(t.pengali), 'w-16'), hkIn(`data-p="tierGaransi" data-i="${i}"`, rp(t.garansi), 'w-24')])).join('') + `</tbody></table>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Batas ACH 96% / 94% / 92% mengikuti kategori chart.</p>`;
+        document.getElementById('hkDenda').innerHTML = `<table class="w-full"><thead><tr class="text-[10px] uppercase text-slate-500 dark:text-slate-400"><th></th><th class="text-right px-1">Pendapatan ≥</th><th class="text-right px-1">Insentif</th></tr></thead><tbody>` +
+          params.denda.map((t, i) => hkRow(`Tier ${i + 1}`, [hkIn(`data-p="dendaMin" data-i="${i}"`, rp(t.min), 'w-24'), hkIn(`data-p="dendaVal" data-i="${i}"`, rp(t.val), 'w-24')])).join('') + `</tbody></table>`;
+      }
+
+      function hkCabangList() {
+        const m = new Map();
+        for (const r of state.cubeRows) {
+          if (!r[7]) continue;
+          let o = m.get(r[7]);
+          if (!o) { o = { cabang: r[7], wilayah: r[4] || '-', pics: new Set() }; m.set(r[7], o); }
+          o.pics.add(r[0]);
+        }
+        return Array.from(m.values()).sort((a, b) => a.wilayah.localeCompare(b.wilayah) || a.cabang.localeCompare(b.cabang));
+      }
+
+      function hkVisibleCabang() {
+        const q = document.getElementById('hkCabSearch').value.trim().toLowerCase();
+        const w = document.getElementById('hkCabWil').value;
+        return hkCabangList().filter((o) => (w === 'ALL' || o.wilayah === w) && (!q || o.cabang.toLowerCase().includes(q)));
+      }
+
+      function renderHkCabang() {
+        const sel = document.getElementById('hkCabWil');
+        if (!sel.options.length) {
+          const ws = Array.from(new Set(hkCabangList().map((o) => o.wilayah))).sort();
+          sel.innerHTML = '<option value="ALL">Semua Wilayah</option>' + ws.map((w) => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+        }
+        const list = hkVisibleCabang();
+        document.getElementById('hkCabBody').innerHTML = list.map((o) => {
+          const t = params.targetCabang[o.cabang];
+          return `<tr><td>${escapeHtml(o.cabang)}</td><td>${escapeHtml(o.wilayah)}</td><td class="text-right font-mono">${o.pics.size}</td>
+            <td class="text-right">${hkIn(`data-p="targetCabang" data-cab="${escapeHtml(o.cabang)}" placeholder="${hkPctVal(params.targetDefault)}"`, t ? hkPctVal(t) : '', 'w-24')}</td></tr>`;
+        }).join('') || '<tr><td colspan="4" class="text-center py-6 text-slate-500">Tidak ada cabang.</td></tr>';
+        document.getElementById('hkCabCount').textContent = `${Object.keys(params.targetCabang).length} cabang memakai target khusus.`;
+      }
+
+      function renderHousekeeping() {
+        document.getElementById('hkWarn').classList.toggle('hidden', !state.cubeRows.some((r) => r.length < 28));
+        fillHkStatic();
+        const sel = document.getElementById('hkCabWil'); sel.innerHTML = '';
+        renderHkCabang();
+        renderHkSummary();
+      }
+
+      function renderHkSummary() {
+        const el = document.getElementById('hkSummary');
+        if (!el) return;
+        const A = state.picRows.reduce((s, r) => s + r.insentifAll, 0);
+        const B = state.picRows.reduce((s, r) => s + r.insentifAllMus, 0);
+        const card = (l, v, s) => `<div class="elevated-card rounded-2xl px-4 py-3"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${l}</div><div class="text-lg font-extrabold font-mono tabular-nums">${v}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${s}</div></div>`;
+        el.innerHTML = card('Total A: Insentif ALL', formatNumber(A), `${state.picRows.length} PIC (sesuai slicer View)`) +
+          card('Total B: Insentif Musiman', formatNumber(B), `selisih ${signedNum(B - A)}`) +
+          card('Target default', hkPctVal(params.targetDefault) + '%', `${Object.keys(params.targetCabang).length} cabang khusus`) +
+          card('Faktor NTB (skema A)', hkPctVal(params.ntbFactor) + '%', 'kontrak MUSIMAN NTB tanpa KKH');
+      }
+
+      function hkApplyChange(el) {
+        const p = el.dataset.p; if (!p) return;
+        const i = Number(el.dataset.i);
+        const bad = () => { showToast('Nilai tidak valid / di luar rentang.', 'error'); fillHkStatic(); renderHkCabang(); };
+        const pct = (lo, hi) => { const n = hkNum(el.value); return (Number.isFinite(n) && n >= lo && n <= hi) ? n / 100 : null; };
+        const rpv = () => { const n = hkRp(el.value); return Number.isFinite(n) ? n : null; };
+        let v;
+        switch (p) {
+          case 'ltReg': case 'ltMus': v = pct(0, 20); if (v === null) return bad(); params[p][i] = v; break;
+          case 'ntbFactor': v = pct(0, 100); if (v === null) return bad(); params.ntbFactor = v; break;
+          case 'targetDefault': v = pct(50, 150); if (v === null) return bad(); params.targetDefault = v; break;
+          case 'garansiDefault': v = rpv(); if (v === null) return bad(); params.garansiDefault = v; break;
+          case 'tierPengali': v = pct(0, 100); if (v === null) return bad(); params.tiers[i].pengali = v; break;
+          case 'tierGaransi': v = rpv(); if (v === null) return bad(); params.tiers[i].garansi = v; break;
+          case 'dendaMin': v = rpv(); if (v === null) return bad(); params.denda[i].min = v; break;
+          case 'dendaVal': v = rpv(); if (v === null) return bad(); params.denda[i].val = v; break;
+          case 'targetCabang': {
+            const cab = el.dataset.cab;
+            if (el.value.trim() === '') delete params.targetCabang[cab];
+            else { v = pct(50, 150); if (v === null) return bad(); params.targetCabang[cab] = v; }
+            break;
+          }
+          default: return;
+        }
+        saveParams();
+        state.picPageIndex = 0;
+        recomputeAndRender();
+        if (p === 'targetCabang') document.getElementById('hkCabCount').textContent = `${Object.keys(params.targetCabang).length} cabang memakai target khusus.`;
+        else fillHkStatic();
+        showToast('Parameter diterapkan & dihitung ulang.', 'success');
+      }
+
+      function bindHousekeeping() {
+        document.getElementById('navBtnHousekeeping').addEventListener('click', () => navigateToPage('housekeeping'));
+        document.getElementById('pageHousekeeping').addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.p) hkApplyChange(e.target); });
+        document.getElementById('hkCabSearch').addEventListener('input', renderHkCabang);
+        document.getElementById('hkCabWil').addEventListener('change', renderHkCabang);
+        document.getElementById('hkBulkApply').addEventListener('click', () => {
+          const n = hkNum(document.getElementById('hkBulkVal').value);
+          if (!Number.isFinite(n) || n < 50 || n > 150) return showToast('Isi target % antara 50–150.', 'error');
+          const list = hkVisibleCabang();
+          list.forEach((o) => { params.targetCabang[o.cabang] = n / 100; });
+          saveParams(); renderHkCabang(); recomputeAndRender();
+          showToast(`Target ${hkPctVal(n / 100)}% diterapkan ke ${list.length} cabang.`, 'success');
+        });
+        document.getElementById('hkBulkClear').addEventListener('click', () => {
+          const list = hkVisibleCabang();
+          list.forEach((o) => { delete params.targetCabang[o.cabang]; });
+          saveParams(); renderHkCabang(); recomputeAndRender();
+          showToast(`Target khusus ${list.length} cabang dikosongkan.`, 'info');
+        });
+        document.getElementById('hkReset').addEventListener('click', () => {
+          if (!window.confirm('Reset semua parameter ke default?')) return;
+          params = DEFAULT_PARAMS(); saveParams(); renderHousekeeping(); recomputeAndRender();
+          showToast('Parameter dikembalikan ke default.', 'info');
+        });
+        document.getElementById('hkExport').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(params, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'parameter-insentif.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+        });
+        document.getElementById('hkImport').addEventListener('click', () => document.getElementById('hkImportFile').click());
+        document.getElementById('hkImportFile').addEventListener('change', async (e) => {
+          const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+          try {
+            const p = JSON.parse(await f.text());
+            const d = DEFAULT_PARAMS();
+            if (!Array.isArray(p.ltReg) || p.ltReg.length !== 5 || !Array.isArray(p.ltMus) || p.ltMus.length !== 5) throw new Error('Format parameter tidak valid.');
+            params = Object.assign(d, p); saveParams(); renderHousekeeping(); recomputeAndRender();
+            showToast('Parameter berhasil diimpor.', 'success');
+          } catch (err) { showToast('Gagal impor: ' + err.message, 'error'); }
+        });
+      }
+
       function openPicDetailModal(picId) {
         const pic = state.picRows.find(r => r.picId === picId);
         if (!pic) return;
@@ -2802,7 +3068,7 @@
 
         const cards = [
           { l: 'BEBAN / SELESAI', v: `${formatNumber(pic.bebanAwal)} / ${formatNumber(pic.bbnSls)}` },
-          { l: '% ACT / % ACH_PERF', v: `${formatPercent(pic.actSls)} / ${formatPercent(pic.achPerf)}` },
+          { l: '% ACT / % ACH_PERF', v: `${formatPercent(pic.actSls)} / ${formatPercent(pic.achPerf)} (target ${formatPercent(pic.target)})` },
           { l: 'PENGALI / GARANSI', v: `${(pic.pengali * 100).toFixed(0)}% / ${formatNumber(pic.garansi)}` },
           { l: 'HITUNGAN vs FINAL', v: `${formatNumber(pic.hitungan)} → ${formatNumber(pic.totalInsentifPartial)}` },
           { l: 'PENDAPATAN DENDA', v: formatNumber(pic.pendapatanDenda) },
@@ -2878,6 +3144,7 @@
           meta: state.meta || {},
           cubeRows: state.cubeRows,
           picOverallBucket: state.picOverallBucket,
+          picOverallCnt: state.picOverallCnt,
           dendaByPic: state.dendaByPic,
           contractsByPic: state.contractsByPic
         };
@@ -2917,6 +3184,7 @@
 
         const cubeRows = [];
         const picOverallBucket = {};
+        const picOverallCnt = {};
         const dendaByPic = {};
         const contractsByPic = {};
         let cSeq = 2026100001;
@@ -2945,6 +3213,7 @@
           picOverallBucket[picId] = bucket;
 
           let totalAcLt = 0, totalAcLtB = 0, musCount = 0;
+          const comp = new Array(15).fill(0);
           const sample = [];
           for (let c = 0; c < bebanAwal; c++) {
             const noKontrak = String(cSeq++);
@@ -2962,6 +3231,7 @@
             const rateB = tipe === 'MUSIMAN' ? (tipeLt === 'LT 1' ? 0.01 : (tipeLt === 'LT 2' ? 0.0075 : (tipeLt === 'LT 3' ? 0.0063 : 0))) : rate;
             totalAcLtB += rateB * acTot;
             if (tipe === 'MUSIMAN') musCount++;
+            if (tipeLt) comp[((isNtb && tipe === 'MUSIMAN' && kkh === 0) ? 10 : (tipe === 'MUSIMAN' ? 5 : 0)) + (Number(tipeLt.charAt(3)) - 1)] += acTot;
 
             if (sample.length < 10) {
               sample.push({
@@ -2972,11 +3242,12 @@
           }
 
           contractsByPic[picId] = sample;
-          cubeRows.push([picId, picName, 'Y', 'C0', reg.wil, 'Y', jabatan, cab, bebanAwal, bbnSls, Math.round(totalAcLt), Math.round(totalAcLtB), musCount]);
+          cubeRows.push([picId, picName, 'Y', 'C0', reg.wil, 'Y', jabatan, cab, bebanAwal, bbnSls, Math.round(totalAcLt), Math.round(totalAcLtB), musCount, ...comp.map(Math.round)]);
+          picOverallCnt[picId] = [bebanAwal, bbnSls];
           if (rand() < 0.65) dendaByPic[picId] = Math.floor(rand() * 3400000);
         }
 
-        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, dendaByPic, contractsByPic };
+        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, picOverallCnt, dendaByPic, contractsByPic };
       }
 
       // =======================================================================
@@ -2987,33 +3258,38 @@
         state.readonly = params.get('mode') === 'readonly';
         if (state.readonly) {
           document.getElementById('navBtnUpload').classList.add('hidden');
+          document.getElementById('navBtnHousekeeping').classList.add('hidden');
           document.getElementById('btnGoUploadShortcut').classList.add('hidden');
           document.getElementById('readonlyBadge').classList.remove('hidden');
         }
         const hash = (window.location.hash || '').replace('#', '').toLowerCase();
         const qp = (params.get('page') || '').toLowerCase();
         let target = hash || qp || 'view';
-        if (!['upload', 'compare'].includes(target) || (target === 'upload' && state.readonly)) target = 'view';
+        if (!['upload', 'compare', 'housekeeping'].includes(target) || ((target === 'upload' || target === 'housekeeping') && state.readonly)) target = 'view';
         navigateToPage(target, false);
       }
 
       function navigateToPage(page, pushHash = true) {
-        if (page === 'upload' && state.readonly) page = 'view';
+        if ((page === 'upload' || page === 'housekeeping') && state.readonly) page = 'view';
         state.currentPage = page;
         document.getElementById('pageView').classList.toggle('hidden', page !== 'view');
         document.getElementById('pageCompare').classList.toggle('hidden', page !== 'compare');
+        document.getElementById('pageHousekeeping').classList.toggle('hidden', page !== 'housekeeping');
         document.getElementById('pageUpload').classList.toggle('hidden', page !== 'upload');
 
         const activeCls = 'bg-[#D95D39] dark:bg-sky-600 text-white shadow-sm';
         const idleCls = 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
         const base = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap';
+        const hide = state.readonly ? 'hidden' : '';
         document.getElementById('navBtnView').className = `${base} ${page === 'view' ? activeCls : idleCls}`;
         document.getElementById('navBtnCompare').className = `${base} ${page === 'compare' ? activeCls : idleCls}`;
-        document.getElementById('navBtnUpload').className = `${base} ${page === 'upload' ? activeCls : idleCls} ${state.readonly ? 'hidden' : ''}`;
+        document.getElementById('navBtnHousekeeping').className = `${base} ${page === 'housekeeping' ? activeCls : idleCls} ${hide}`;
+        document.getElementById('navBtnUpload').className = `${base} ${page === 'upload' ? activeCls : idleCls} ${hide}`;
 
         if (pushHash && window.location.hash !== `#${page}`) window.location.hash = `#${page}`;
         if (page === 'view' && state.donutChart) state.donutChart.resize();
         if (page === 'compare') renderCompare();
+        if (page === 'housekeeping') renderHousekeeping();
       }
 
       function applyTheme(theme) {
@@ -3029,6 +3305,7 @@
       function bindEvents() {
         document.getElementById('navBtnView').addEventListener('click', () => navigateToPage('view'));
         document.getElementById('navBtnCompare').addEventListener('click', () => navigateToPage('compare'));
+        bindHousekeeping();
         const cmpRefresh = () => { state.cmp.page = 0; saveSlicersToStorage(); recomputeAndRender(); };
         document.getElementById('cmpWilayah').addEventListener('change', (e) => {
           state.filters.wilayah = e.target.value; document.getElementById('slicerWilayah').value = e.target.value; updateCabangSlicer(); cmpRefresh();
