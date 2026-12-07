@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Perbandingan Insentif PIC — VBA FormulaPartial vs Power BI DAX</title>
+  <title>Dashboard Insentif PIC Collection + Perbandingan Musiman</title>
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,10 +26,10 @@
     };
   </script>
 
-  <!-- fflate UMD (untuk streaming XML di Web Worker & fallback main-thread) -->
+  <!-- fflate UMD (Streaming XML di Web Worker & fallback main-thread) -->
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 
-  <!-- SheetJS (untuk Export Excel Multi-Sheet & fallback legacy .xls) -->
+  <!-- SheetJS (Export Excel .xlsx & fallback legacy .xls) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Chart.js 4.4.4 -->
@@ -40,32 +40,28 @@
        DUAL THEME: SOFT SUNRISE (LIGHT) & STARRY-SKY (DARK)
        ========================================================================= */
     :root {
-      --bg-page: #FAF7F5;
-      --bg-gradient: linear-gradient(135deg, #FAF7F5 0%, #F5ECE6 50%, #F3EFEA 100%);
+      --bg-page: #FAF6F3;
+      --bg-gradient: linear-gradient(135deg, #FAF6F3 0%, #F6ECE6 52%, #F3EFEA 100%);
       --card-bg: rgba(255, 255, 255, 0.96);
       --card-border: #E8DDD5;
       --text-primary: #1E293B;
       --text-muted: #64748B;
       --accent: #D95D39;
       --accent-hover: #C04B29;
-      --teal: #0D9488;
-      --rose: #DC2626;
       --table-stripe: #FAF6F3;
       --table-hover: #FCEEE8;
       --table-border: #E5D9D0;
     }
 
     html.dark {
-      --bg-page: #0B1120;
-      --bg-gradient: linear-gradient(135deg, #0B1120 0%, #101A33 55%, #0D1528 100%);
+      --bg-page: #0B1020;
+      --bg-gradient: linear-gradient(135deg, #0B1020 0%, #101A33 55%, #0D1528 100%);
       --card-bg: rgba(19, 29, 51, 0.92);
       --card-border: rgba(148, 163, 184, 0.16);
       --text-primary: #F1F5F9;
       --text-muted: #94A3B8;
       --accent: #F97352;
       --accent-hover: #EA583A;
-      --teal: #2DD4BF;
-      --rose: #F87171;
       --table-stripe: rgba(30, 41, 74, 0.45);
       --table-hover: rgba(56, 189, 248, 0.14);
       --table-border: rgba(148, 163, 184, 0.14);
@@ -82,7 +78,7 @@
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Starfield Layer for Starry-Sky Dark Mode */
+    /* Starry-Sky Starfield Layer */
     .starfield {
       position: fixed;
       inset: 0;
@@ -107,11 +103,11 @@
     @keyframes twinkle { 0% { opacity: 0.45; } 100% { opacity: 0.92; } }
 
     .topbar-glass {
-      background: rgba(250, 247, 245, 0.92);
+      background: rgba(250, 246, 243, 0.92);
       border-bottom: 1px solid var(--card-border);
       backdrop-filter: blur(12px);
     }
-    html.dark .topbar-glass { background: rgba(11, 17, 32, 0.88); }
+    html.dark .topbar-glass { background: rgba(11, 16, 32, 0.88); }
 
     .elevated-card {
       background: var(--card-bg);
@@ -126,9 +122,9 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Power BI Matrix Comparison Table */
+    /* Power BI Matrix Table */
     .pbi-table-wrap {
-      max-height: 590px;
+      max-height: 600px;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       position: relative;
@@ -140,7 +136,7 @@
       width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -151,7 +147,7 @@
       background-color: #111827;
       color: #F8FAFC;
       font-weight: 700;
-      padding: 0.62rem 0.6rem;
+      padding: 0.65rem 0.65rem;
       white-space: nowrap;
       border-bottom: 2px solid #334155;
       cursor: pointer;
@@ -162,7 +158,7 @@
     .pbi-table thead th:first-child { position: sticky; left: 0; z-index: 30; text-align: left; }
 
     .pbi-table tbody td {
-      padding: 0.48rem 0.6rem;
+      padding: 0.5rem 0.65rem;
       border-bottom: 1px solid var(--table-border);
       white-space: nowrap;
     }
@@ -191,7 +187,7 @@
       background-color: #111827;
       color: #FFFFFF;
       font-weight: 700;
-      padding: 0.62rem 0.6rem;
+      padding: 0.65rem 0.65rem;
       white-space: nowrap;
       border-top: 2px solid #475569;
     }
@@ -208,7 +204,7 @@
   </style>
 </head>
 <body class="min-h-screen relative">
-  <!-- Starry Sky Background Layer -->
+  <!-- Starry-Sky Background Layer -->
   <div class="starfield" aria-hidden="true"></div>
 
   <!-- Toast Stack -->
@@ -221,15 +217,15 @@
     <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 table-scroll">
       <!-- Brand -->
       <div class="flex items-center gap-3 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D95D39] to-[#B94626] dark:from-sky-500 dark:to-teal-500 text-white flex items-center justify-center shadow-md shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D95D39] to-[#B94626] dark:from-sky-500 dark:to-indigo-500 text-white flex items-center justify-center shadow-md shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight whitespace-nowrap">
-              Perbandingan Insentif PIC — VBA vs DAX
+              Dashboard Insentif PIC Collection
             </h1>
             <span id="headerSourceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 border border-[#F2CFC2] dark:border-sky-700/40 whitespace-nowrap">
               ● Memuat...
@@ -239,7 +235,7 @@
             </span>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
-            Audit Rekonsiliasi VBA FormulaPartial (13 Kolom) vs Power BI DAX
+            Monitoring Kinerja &amp; Insentif Partial Collection (Power BI DAX Engine)
           </p>
         </div>
       </div>
@@ -248,7 +244,10 @@
       <div class="flex items-center gap-2 shrink-0">
         <nav class="inline-flex items-center p-1 rounded-xl bg-[#EFE6E0]/85 dark:bg-slate-800/90 border border-[#E5D7CE] dark:border-slate-700" aria-label="Navigasi Halaman">
           <button id="navBtnView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-            View Perbandingan
+            View Dashboard
+          </button>
+          <button id="navBtnCompare" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            Perbandingan Musiman
           </button>
           <button id="navBtnUpload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
             Upload &amp; Proses Data
@@ -274,11 +273,11 @@
   </header>
 
   <!-- =========================================================================
-       PAGE 1: HALAMAN VIEW PERBANDINGAN (#view)
+       PAGE 1: HALAMAN VIEW DASHBOARD (#view)
        ========================================================================= -->
   <main id="pageView" class="relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-4 space-y-4">
 
-    <!-- Top Status Strip -->
+    <!-- Status Strip -->
     <section class="elevated-card rounded-2xl px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
       <div class="flex items-start sm:items-center gap-2.5">
         <span id="viewStatusDot" class="w-2.5 h-2.5 rounded-full bg-[#D95D39] mt-1 sm:mt-0 shrink-0"></span>
@@ -287,13 +286,6 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btnExportExcel" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          <span>Export Excel Perbandingan (.xlsx)</span>
-        </button>
         <button id="btnGoUploadShortcut" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 dark:hover:bg-sky-700 text-white shadow-sm transition">
           <span>Upload / Update Data</span>
@@ -302,231 +294,108 @@
       </div>
     </section>
 
-    <!-- Slicer Bar (6 Power BI Slicers + Filter Rekonsiliasi + Reset) -->
+    <!-- 6 Power BI Slicers -->
     <section class="space-y-2">
       <div class="flex items-center justify-between flex-wrap gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filter Slicer &amp; Rekonsiliasi</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filter Slicer Power BI</span>
         <button id="btnResetFilters" type="button"
           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-[#E5D7CE] dark:border-slate-700 shadow-sm transition">
           Reset Filter
         </button>
       </div>
 
-      <div class="flex xl:grid xl:grid-cols-7 gap-2 table-scroll pb-1">
-        <div class="elevated-card rounded-xl p-2.5 min-w-[140px] xl:min-w-0 flex-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+        <div class="elevated-card rounded-xl p-2.5">
           <label for="slicerStatusAssign" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">STATUS ASSIGN</label>
           <select id="slicerStatusAssign" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
 
-        <div class="elevated-card rounded-xl p-2.5 min-w-[130px] xl:min-w-0 flex-1">
+        <div class="elevated-card rounded-xl p-2.5">
           <label for="slicerCycleAwal" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">CYCLE_AWAL</label>
           <select id="slicerCycleAwal" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
 
-        <div class="elevated-card rounded-xl p-2.5 min-w-[160px] xl:min-w-0 flex-1">
+        <div class="elevated-card rounded-xl p-2.5">
           <label for="slicerWilayah" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">NAMA_WILAYAH</label>
           <select id="slicerWilayah" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
 
-        <div class="elevated-card rounded-xl p-2.5 min-w-[155px] xl:min-w-0 flex-1">
-          <label for="slicerValidasiPic" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">VALIDASI PIC</label>
+        <div class="elevated-card rounded-xl p-2.5">
+          <label for="slicerValidasiPic" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">VALIDASI PIC INSENTIF</label>
           <select id="slicerValidasiPic" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
 
-        <div class="elevated-card rounded-xl p-2.5 min-w-[180px] xl:min-w-0 flex-1">
-          <label for="slicerJabatan" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">JABATAN_PIC</label>
+        <div class="elevated-card rounded-xl p-2.5">
+          <label for="slicerJabatan" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">JABATAN_PIC_INSENTIF</label>
           <select id="slicerJabatan" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
 
-        <div class="elevated-card rounded-xl p-2.5 min-w-[160px] xl:min-w-0 flex-1">
+        <div class="elevated-card rounded-xl p-2.5">
           <label for="slicerCabang" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">NAMA_CABANG</label>
           <select id="slicerCabang" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
         </div>
-
-        <div class="elevated-card rounded-xl p-2.5 min-w-[175px] xl:min-w-0 flex-1 border-[#D95D39]/40 dark:border-sky-500/40">
-          <label for="slicerRekon" class="block text-[10px] font-bold uppercase tracking-wider text-[#D95D39] dark:text-sky-400 mb-1">REKONSILIASI</label>
-          <select id="slicerRekon" class="w-full text-xs font-bold rounded-lg border border-[#D95D39]/40 dark:border-sky-500/50 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500">
-            <option value="ALL">Semua PIC</option>
-            <option value="DIFF">Hanya Selisih (Δ ≠ 0)</option>
-            <option value="MATCH">Hanya Match (Δ = 0)</option>
-          </select>
-        </div>
       </div>
     </section>
 
-    <!-- 4 Comparison KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      <!-- KPI 1: AC Lead Time VBA vs AC LT Partial DAX -->
-      <div class="elevated-card rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">AC Lead Time (VBA vs DAX)</span>
-          <span id="kpiAcDeltaBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Δ 0</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <div>
-            <div class="text-[10px] font-semibold text-[#D95D39] dark:text-[#F97352]">VBA FormulaPartial</div>
-            <div id="kpiAcVba" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-          <div class="border-l border-slate-200 dark:border-slate-700 pl-2.5">
-            <div class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-400">Power BI DAX</div>
-            <div id="kpiAcDax" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-        </div>
-        <div id="kpiAcVarPct" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Varians: 0,00%</div>
-      </div>
+    <!-- Main 2-Column Power BI Layout (~66% Matrix Table | ~34% Donut Chart) -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-      <!-- KPI 2: Total Insentif Partial VBA vs DAX -->
-      <div class="elevated-card rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Insentif Partial (VBA vs DAX)</span>
-          <span id="kpiInsDeltaBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Δ 0</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <div>
-            <div class="text-[10px] font-semibold text-[#D95D39] dark:text-[#F97352]">VBA Partial</div>
-            <div id="kpiInsVba" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-          <div class="border-l border-slate-200 dark:border-slate-700 pl-2.5">
-            <div class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-400">DAX Partial</div>
-            <div id="kpiInsDax" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-        </div>
-        <div id="kpiInsVarPct" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Varians: 0,00%</div>
-      </div>
-
-      <!-- KPI 3: Total Insentif All VBA vs DAX -->
-      <div class="elevated-card rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Insentif All (+ Denda)</span>
-          <span id="kpiAllDeltaBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Δ 0</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <div>
-            <div class="text-[10px] font-semibold text-[#D95D39] dark:text-[#F97352]">VBA All</div>
-            <div id="kpiAllVba" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-          <div class="border-l border-slate-200 dark:border-slate-700 pl-2.5">
-            <div class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-400">DAX All</div>
-            <div id="kpiAllDax" class="text-base sm:text-lg font-extrabold font-mono tabular-nums">0</div>
-          </div>
-        </div>
-        <div id="kpiDendaInfo" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Insentif Denda: 0</div>
-      </div>
-
-      <!-- KPI 4: Status Rekonsiliasi PIC -->
-      <div class="elevated-card rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status Rekonsiliasi PIC</span>
-          <span id="kpiTotalPicBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">0 PIC</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <div>
-            <div class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">MATCH (Δ = 0)</div>
-            <div id="kpiMatchCount" class="text-base sm:text-lg font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">0</div>
-          </div>
-          <div class="border-l border-slate-200 dark:border-slate-700 pl-2.5">
-            <div class="text-[10px] font-semibold text-[#DC2626] dark:text-rose-400">SELISIH (Δ ≠ 0)</div>
-            <div id="kpiDiffCount" class="text-base sm:text-lg font-extrabold font-mono tabular-nums text-[#DC2626] dark:text-rose-400">0</div>
-          </div>
-        </div>
-        <div id="kpiTopCause" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Penyebab utama: -</div>
-      </div>
-    </section>
-
-    <!-- Charts Row (Grouped Bar Chart + Donut Chart) -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-      <!-- Left: Grouped Bar Chart VBA vs DAX per Wilayah -->
+      <!-- Left Panel (8 cols / ~66%): PIC Matrix Table -->
       <div class="xl:col-span-8 elevated-card rounded-2xl p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold">Perbandingan VBA vs DAX per Wilayah</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Klik batang wilayah untuk memfilter slicer NAMA_WILAYAH.</p>
+            <h2 class="text-sm sm:text-base font-extrabold">Rekap Insentif per PIC</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Klik baris <strong>PIC_INSENTIF</strong> untuk melihat rincian kalkulasi &amp; daftar kontrak.
+            </p>
           </div>
-          <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
-            <button id="btnChartAcLt" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#D95D39] dark:bg-sky-600 text-white transition">AC Lead Time</button>
-            <button id="btnChartInsentif" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Insentif Partial</button>
-          </div>
-        </div>
-        <div class="relative h-[270px] w-full">
-          <canvas id="wilayahBarChart"></canvas>
-        </div>
-      </div>
-
-      <!-- Right: Donut Chart Distribusi Rekonsiliasi & Penyebab Selisih PIC -->
-      <div class="xl:col-span-4 elevated-card rounded-2xl p-4 space-y-3">
-        <div class="text-center">
-          <h2 class="text-sm sm:text-base font-extrabold">Distribusi Rekonsiliasi PIC</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Klik potongan chart untuk filter Match / Selisih</p>
-        </div>
-        <div id="rekonLegend" class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold"></div>
-        <div class="relative h-[225px] w-full flex items-center justify-center">
-          <canvas id="rekonDonutChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 Sub-Tabs Container inside #view -->
-    <section class="elevated-card rounded-2xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DDD5] dark:border-slate-700 pb-3">
-        <div class="flex flex-wrap items-center gap-1.5" role="tablist">
-          <button id="subTabBtnPic" type="button" data-subtab="pic"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#D95D39] dark:bg-sky-600 text-white shadow-sm transition">
-            1. Perbandingan per PIC
-          </button>
-          <button id="subTabBtnAudit" type="button" data-subtab="audit"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            2. Audit 13 Kolom VBA (FormulaPartial)
-          </button>
-          <button id="subTabBtnFormula" type="button" data-subtab="formula"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            3. Pemetaan Rumus VBA vs DAX &amp; HK 2
-          </button>
-        </div>
-      </div>
-
-      <!-- SUB-TAB 1: PERBANDINGAN PER PIC -->
-      <div id="subTabPic" class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Klik baris <strong>PIC_INSENTIF</strong> untuk membuka Modal Drilldown (Scorecard VBA vs DAX &amp; Audit Kontrak).
-          </p>
-          <div class="relative">
-            <input id="searchPicInput" type="text" placeholder="Cari ID / Nama PIC..."
-              class="w-full sm:w-56 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="activeBucketChipWrap" class="hidden">
+              <button id="btnClearBucketFilter" type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-sky-900/60 dark:text-sky-200 border border-indigo-200 dark:border-sky-700 transition">
+                <span id="activeBucketChipText">Bucket: -</span>
+                <span>✕</span>
+              </button>
+            </div>
+            <div class="relative">
+              <input id="searchPicInput" type="text" placeholder="Cari ID / Nama PIC..."
+                class="w-full sm:w-48 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+            <button id="btnExportExcel" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>Export Excel</span>
+            </button>
           </div>
         </div>
 
         <div class="pbi-table-wrap">
-          <table class="pbi-table" id="picCompareTable">
+          <table class="pbi-table" id="picMatrixTable">
             <thead>
               <tr>
                 <th data-sort="picId" class="text-left">PIC_INSENTIF <span class="sort-ind"></span></th>
-                <th data-sort="namaPic" class="text-left">NAMA_PIC <span class="sort-ind"></span></th>
+                <th data-sort="totalAcLtPartial" class="text-right">TOTAL AC LT PARTIAL <span class="sort-ind"></span></th>
                 <th data-sort="bebanAwal" class="text-right">BEBAN_AWAL <span class="sort-ind"></span></th>
-                <th data-sort="bbnSlsVba" class="text-right">BBN_SLS VBA <span class="sort-ind"></span></th>
-                <th data-sort="bbnSlsDax" class="text-right">BBN_SLS DAX <span class="sort-ind"></span></th>
-                <th data-sort="achVba" class="text-right">% ACH VBA <span class="sort-ind"></span></th>
-                <th data-sort="achDax" class="text-right">% ACH DAX <span class="sort-ind"></span></th>
-                <th data-sort="acLtVba" class="text-right">AC LT VBA <span class="sort-ind"></span></th>
-                <th data-sort="acLtDax" class="text-right">AC LT DAX <span class="sort-ind"></span></th>
-                <th data-sort="deltaAcLt" class="text-right">Δ AC LT <span class="sort-ind"></span></th>
-                <th data-sort="insVba" class="text-right">INSENTIF VBA <span class="sort-ind"></span></th>
-                <th data-sort="insDax" class="text-right">INSENTIF DAX <span class="sort-ind"></span></th>
-                <th data-sort="deltaIns" class="text-right">Δ INSENTIF <span class="sort-ind">▼</span></th>
-                <th data-sort="insDenda" class="text-right">INS. DENDA <span class="sort-ind"></span></th>
-                <th data-sort="allVba" class="text-right">ALL VBA <span class="sort-ind"></span></th>
-                <th data-sort="allDax" class="text-right">ALL DAX <span class="sort-ind"></span></th>
-                <th data-sort="cause" class="text-left">STATUS / PENYEBAB <span class="sort-ind"></span></th>
+                <th data-sort="bbnSls" class="text-right">BBN_SLS <span class="sort-ind"></span></th>
+                <th data-sort="actSls" class="text-right">% ACT SLS <span class="sort-ind"></span></th>
+                <th data-sort="achPerf" class="text-right">% ACH_PERF <span class="sort-ind"></span></th>
+                <th data-sort="totalInsentifPartial" class="text-right">TOTAL INSENTIF PARTIAL <span class="sort-ind">▼</span></th>
+                <th data-sort="pendapatanDenda" class="text-right">PENDAPATAN DENDA <span class="sort-ind"></span></th>
+                <th data-sort="insentifDenda" class="text-right">INSENTIF DENDA <span class="sort-ind"></span></th>
+                <th data-sort="insentifAll" class="text-right">INSENTIF ALL <span class="sort-ind"></span></th>
               </tr>
             </thead>
-            <tbody id="picCompareBody"></tbody>
-            <tfoot id="picCompareFoot"></tfoot>
+            <tbody id="picMatrixBody"></tbody>
+            <tfoot id="picMatrixFoot"></tfoot>
           </table>
         </div>
 
+        <!-- Pagination -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span id="picPageInfo">Menampilkan 0 PIC</span>
           <div class="flex items-center gap-1.5">
@@ -537,155 +406,109 @@
         </div>
       </div>
 
-      <!-- SUB-TAB 2: AUDIT 13 KOLOM VBA (FORMULAPARTIAL) -->
-      <div id="subTabAudit" class="hidden space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
-              <input id="chkAuditOnlyDiff" type="checkbox" class="rounded border-slate-300 text-[#D95D39] focus:ring-[#D95D39]" />
-              <span>Hanya Baris Selisih (Δ ≠ 0)</span>
-            </label>
-            <span id="auditScopeBadge" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
-          </div>
-          <div class="relative">
-            <input id="searchAuditInput" type="text" placeholder="Cari No Kontrak / PIC..."
-              class="w-full sm:w-56 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-          </div>
+      <!-- Right Panel (4 cols / ~34%): CHART PIC Donut Chart -->
+      <div class="xl:col-span-4 elevated-card rounded-2xl p-5 space-y-4">
+        <div class="text-center">
+          <h2 class="text-base font-extrabold text-[#1D4ED8] dark:text-sky-400 tracking-wide">CHART PIC</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">by CHART PERCENTAGE</p>
         </div>
 
+        <!-- 4 Bucket Legend -->
+        <div id="donutLegend" class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold"></div>
+
+        <!-- Donut Canvas -->
+        <div class="relative h-[320px] w-full flex items-center justify-center">
+          <canvas id="chartPicDonut"></canvas>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
+          Klik potongan chart atau legend untuk cross-filter tabel PIC.
+        </p>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- =========================================================================
+       PAGE: PERBANDINGAN DASHBOARD INSENTIF vs DASHBOARD INSENTIF MUSIMAN (#compare)
+       Sumber kolom/sheet sama: MSTLKP, DSET_CRPARTIAL, MST_RS, MST_LISBOOK, MSTDENDA, MSTHRD
+       ========================================================================= -->
+  <main id="pageCompare" class="hidden relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <section class="elevated-card rounded-2xl px-4 py-3 space-y-1">
+      <h2 class="text-sm sm:text-base font-extrabold">Perbandingan: Dashboard Insentif vs Dashboard Insentif Musiman</h2>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <strong>A — Dashboard Insentif</strong>: indeks LT reguler (2,60 / 2,50 / 1,50 / 1,25 / 1,00%) untuk semua kontrak; kontrak MUSIMAN wilayah NTB tanpa KKH dikali 35%.
+        <strong>B — Dashboard Insentif Musiman</strong>: kontrak MUSIMAN memakai indeks musiman (1,00 / 0,75 / 0,63 / 0,50 / 0,40%) tanpa pengali 35%; kontrak REGULER tetap indeks reguler.
+        Pengali, garansi, % ACH_PERF, dan insentif denda sama untuk keduanya.
+      </p>
+      <p id="cmpWarn" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300">
+        ⚠ Snapshot tersimpan dibuat sebelum fitur ini, jadi skema B belum terhitung. Upload &amp; proses ulang data (MSTLKP + DSET_CRPARTIAL) agar hasil Musiman muncul.
+      </p>
+    </section>
+
+    <section class="elevated-card rounded-2xl p-3 flex flex-wrap items-end gap-3">
+      <div class="min-w-[160px]">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Wilayah</label>
+        <select id="cmpWilayah" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"></select>
+      </div>
+      <div class="min-w-[160px]">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Cabang</label>
+        <select id="cmpCabang" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"></select>
+      </div>
+      <input id="cmpSearch" type="text" placeholder="Cari ID / Nama PIC..."
+        class="w-full sm:w-52 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
+      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+        <input id="cmpOnlyMus" type="checkbox" class="accent-[#D95D39]" /> Hanya PIC dengan bahan musiman
+      </label>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 ml-auto">Slicer lain (Status Assign, Cycle, Validasi, Jabatan) mengikuti halaman View Dashboard.</p>
+    </section>
+
+    <section id="cmpKpi" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <div class="xl:col-span-8 elevated-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold">Insentif ALL per PIC: A vs B</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik judul kolom untuk mengurutkan.</p>
+          </div>
+          <button id="cmpExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm transition whitespace-nowrap">Export Excel</button>
+        </div>
         <div class="pbi-table-wrap">
-          <table class="pbi-table" id="auditContractTable">
+          <table class="pbi-table" id="cmpTable">
             <thead>
               <tr>
-                <th class="text-left">NO KONTRAK</th>
-                <th class="text-left">WILAYAH</th>
-                <th class="text-left">TIPE</th>
-                <th class="text-right">PEMB. KE</th>
-                <th class="text-right">AC/TGL BAYAR</th>
-                <th class="text-right">AMBC</th>
-                <th class="text-center">R: DUEDATE</th>
-                <th class="text-right">S: LT TIME</th>
-                <th class="text-center">T: TIPE LT</th>
-                <th class="text-right">U: % LT</th>
-                <th class="text-right">V: AC LT</th>
-                <th class="text-right">W: PINJ. KTH</th>
-                <th class="text-right">Y: AC FIX</th>
-                <th class="text-center">Z: ASSIGN</th>
-                <th class="text-right">AA: AC TERBENTUK</th>
-                <th class="text-right">X: AC LEAD TIME</th>
-                <th class="text-center">AB: TGL PENUGASAN</th>
-                <th class="text-left">AC: PIC</th>
-                <th class="text-left">AD: STAT DP</th>
-                <th class="text-right">DAX: KKH</th>
-                <th class="text-left">DAX: EXC RS</th>
-                <th class="text-right">DAX: AC LT</th>
-                <th class="text-right">Δ AC LT</th>
-                <th class="text-left">PENYEBAB</th>
+                <th data-cmp="picId" class="text-left">PIC_INSENTIF</th>
+                <th data-cmp="namaPic" class="text-left">NAMA</th>
+                <th data-cmp="wilayah" class="text-left">WILAYAH</th>
+                <th data-cmp="bahanMusiman" class="text-right">BAHAN MUSIMAN</th>
+                <th data-cmp="achPerf" class="text-right">% ACH_PERF</th>
+                <th data-cmp="insentifAll" class="text-right">A: INSENTIF ALL</th>
+                <th data-cmp="insentifAllMus" class="text-right">B: INSENTIF MUSIMAN</th>
+                <th data-cmp="selisih" class="text-right">SELISIH (B−A) <span id="cmpSortInd">▼</span></th>
+                <th data-cmp="selisihPct" class="text-right">% SELISIH</th>
               </tr>
             </thead>
-            <tbody id="auditContractBody"></tbody>
+            <tbody id="cmpBody"></tbody>
+            <tfoot id="cmpFoot"></tfoot>
           </table>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span id="auditPageInfo">Menampilkan 0 baris</span>
+          <span id="cmpPageInfo">Menampilkan 0 PIC</span>
           <div class="flex items-center gap-1.5">
-            <button id="btnAuditPrev" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">‹ Prev</button>
-            <span id="auditPageBadge" class="px-2 font-mono font-bold text-slate-700 dark:text-slate-200">1 / 1</span>
-            <button id="btnAuditNext" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">Next ›</button>
+            <button id="cmpPrev" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">‹ Prev</button>
+            <span id="cmpPageBadge" class="px-2 font-mono font-bold">1 / 1</span>
+            <button id="cmpNext" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">Next ›</button>
           </div>
         </div>
       </div>
 
-      <!-- SUB-TAB 3: PEMETAAN RUMUS VBA VS DAX & REFERENSI HK 2 -->
-      <div id="subTabFormula" class="hidden space-y-5">
-        <!-- 4 Key Mathematical Differences -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="rounded-xl p-3.5 border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/25 space-y-1">
-            <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">1. RS Override (STAT_AMBC)</div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>VBA</strong> memakai <code class="font-mono">STAT AMBC DP</code> langsung dari <code class="font-mono">MSTLKP</code>. <strong>DAX</strong> memaksa kontrak yang ada di <code class="font-mono">MST_RS</code> menjadi <code class="font-mono">BELUM SELESAI</code>.
-            </p>
-          </div>
-          <div class="rounded-xl p-3.5 border border-teal-200 dark:border-teal-800/60 bg-teal-50/70 dark:bg-teal-950/25 space-y-1">
-            <div class="text-xs font-extrabold text-teal-700 dark:text-teal-300">2. Lisbook First vs Max</div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>VBA</strong> memakai <code class="font-mono">XLOOKUP(..., 1)</code> (ambil baris <strong>pertama</strong>). <strong>DAX</strong> memakai <code class="font-mono">MAX(NILAI PINJAMAN)</code> jika 1 kontrak memiliki &gt;1 baris KKH.
-            </p>
-          </div>
-          <div class="rounded-xl p-3.5 border border-sky-200 dark:border-sky-800/60 bg-sky-50/70 dark:bg-sky-950/25 space-y-1">
-            <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">3. Duplicate Pembayaran Ke</div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>VBA</strong> memakai <code class="font-mono">J:J, "&lt;"&amp;J2</code> (strictly less). <strong>DAX</strong> menjumlahkan <code class="font-mono">&lt;= CurrentSeq</code> lalu kurangi <code class="font-mono">Current_H</code>, sehingga baris dengan <code class="font-mono">Pembayaran Ke</code> kembar saling memotong bucket.
-            </p>
-          </div>
-          <div class="rounded-xl p-3.5 border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 space-y-1">
-            <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">4. Selisih Hari (I2-R2 vs DATEDIFF)</div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>VBA</strong> memakai <code class="font-mono">I2 - R2</code> (aman untuk nilai negatif/bayar lebih awal). <strong>DAX</strong> <code class="font-mono">DATEDIFF</code> standar error jika tanggal bayar &lt; due date (di engine ini dinormalisasi ke selisih hari bertanda).
-            </p>
-          </div>
+      <div class="xl:col-span-4 elevated-card rounded-2xl p-5 space-y-3">
+        <div class="text-center">
+          <h3 class="text-base font-extrabold text-[#1D4ED8] dark:text-sky-400">Total per Wilayah</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">A vs B (juta Rp), urut selisih terbesar</p>
         </div>
-
-        <!-- 13 Formula Mapping Table -->
-        <div class="table-scroll rounded-xl border border-[#E5D9D0] dark:border-slate-700">
-          <table class="w-full text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-900 text-white">
-                <th class="px-3 py-2 text-left">Kolom</th>
-                <th class="px-3 py-2 text-left">Header VBA</th>
-                <th class="px-3 py-2 text-left">Rumus VBA FormulaPartial</th>
-                <th class="px-3 py-2 text-left">Padanan Power BI DAX</th>
-                <th class="px-3 py-2 text-center">Potensi Selisih</th>
-              </tr>
-            </thead>
-            <tbody id="formulaMapBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-          </table>
-        </div>
-
-        <!-- HK 2 Reference Tables -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-xl border border-[#E5D9D0] dark:border-slate-700 overflow-hidden">
-            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-bold">Referensi HK 2 — Lead Time &amp; % Indeks</div>
-            <table class="w-full text-xs">
-              <thead class="bg-slate-100 dark:bg-slate-800">
-                <tr>
-                  <th class="px-3 py-1.5 text-left">Rentang Hari (LT TIME)</th>
-                  <th class="px-3 py-1.5 text-center">TIPE LT</th>
-                  <th class="px-3 py-1.5 text-right">% LT (Indeks)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200 dark:divide-slate-700 font-mono">
-                <tr><td class="px-3 py-1.5">-30 s/d 3 hari</td><td class="px-3 py-1.5 text-center font-bold">LT 1</td><td class="px-3 py-1.5 text-right">2,60% (0.0260)</td></tr>
-                <tr><td class="px-3 py-1.5">4 s/d 7 hari</td><td class="px-3 py-1.5 text-center font-bold">LT 2</td><td class="px-3 py-1.5 text-right">2,50% (0.0250)</td></tr>
-                <tr><td class="px-3 py-1.5">8 s/d 14 hari</td><td class="px-3 py-1.5 text-center font-bold">LT 3</td><td class="px-3 py-1.5 text-right">1,50% (0.0150)</td></tr>
-                <tr><td class="px-3 py-1.5">15 s/d 21 hari</td><td class="px-3 py-1.5 text-center font-bold">LT 4</td><td class="px-3 py-1.5 text-right">1,25% (0.0125)</td></tr>
-                <tr><td class="px-3 py-1.5">&gt; 21 hari</td><td class="px-3 py-1.5 text-center font-bold">LT 5</td><td class="px-3 py-1.5 text-right">1,00% (0.0100)</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="rounded-xl border border-[#E5D9D0] dark:border-slate-700 overflow-hidden">
-            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-bold">Referensi HK 2 — Wilayah NTB (Faktor 35% Musiman Non-KKH)</div>
-            <div class="p-3.5 space-y-2 text-xs">
-              <p class="text-slate-600 dark:text-slate-300">
-                Jika <code class="font-mono">Wilayah</code> termasuk regional <strong>NTB</strong> DAN <code class="font-mono">Tipe Kontrak = "MUSIMAN"</code> DAN <code class="font-mono">Pinjaman KTH/KKH &lt;= 0</code>, maka AC dikalikan <strong>35% (0.35)</strong>:
-              </p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">LOMBOK-1</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">LOMBOK-2</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">LOMBOK-3</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">LOMBOK-4</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">SUMBAWA-1</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">SUMBAWA-2</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 font-mono font-bold text-[11px]">SUMBAWA-3</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="relative h-[420px] w-full"><canvas id="cmpChart"></canvas></div>
       </div>
     </section>
   </main>
@@ -698,7 +521,7 @@
     <!-- Header & Utility Actions -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Upload &amp; Proses Perbandingan (VBA FormulaPartial vs DAX)</h2>
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Upload &amp; Proses Data (Power BI DAX)</h2>
         <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
           Streaming XML selektif berbasis <code class="font-mono">fflate</code> Web Worker. Hasil tersimpan otomatis di <strong>IndexedDB</strong> agar tetap tampil setelah refresh.
         </p>
@@ -709,7 +532,7 @@
           <span>Muat Snapshot JSON</span>
         </label>
         <button id="btnClearSavedDb" type="button"
-          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#DC2626] dark:text-rose-400 border border-[#E5D7CE] dark:border-slate-700 transition">
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-[#E5D7CE] dark:border-slate-700 transition">
           Hapus Data Tersimpan
         </button>
         <button id="btnBackToView" type="button"
@@ -727,7 +550,7 @@
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">Tahap 1 — Upload File ke Antrean Memori (Tanpa Proses)</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              File hanya dibaca ke memori browser. Kalkulasi VBA &amp; DAX tidak dijalankan sebelum tombol Proses diklik.
+              File hanya dibaca ke memori browser. Parsing &amp; kalkulasi DAX tidak dijalankan sebelum tombol Proses diklik.
             </p>
           </div>
         </div>
@@ -742,10 +565,10 @@
           <span class="text-base leading-none mt-0.5">⚡</span>
           <div>
             <p class="text-xs font-extrabold text-teal-900 dark:text-teal-300">
-              Mode Turbo: Lewati MSTLISBAN otomatis (0 ms)
+              Mode Turbo (Skip MSTLISBAN otomatis — 0 ms)
             </p>
             <p class="text-[11px] text-teal-700/90 dark:text-teal-400/90">
-              MSTLISBAN tidak dipakai pada perbandingan VBA FormulaPartial vs DAX Partial. Biarkan ON untuk menghemat RAM &amp; waktu.
+              MSTLISBAN tidak dipakai pada visual utama Partial. Biarkan ON agar file ~110 MB dilewati instan.
             </p>
           </div>
         </div>
@@ -770,7 +593,7 @@
           </div>
           <p class="text-sm font-extrabold">Seret &amp; Lepas atau Klik untuk Pilih Banyak File (.xlsx, .csv, .xls, .json)</p>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
-            Wajib: <code class="font-mono">DSET_CRPARTIAL</code> &amp; <code class="font-mono">MSTLKP</code> (DP). Opsional: <code class="font-mono">MST_LISBOOK</code>, <code class="font-mono">MST_RS</code>, <code class="font-mono">MSTDENDA</code>, <code class="font-mono">MSTHRD</code>, <code class="font-mono">MSTLISBAN</code>.
+            Wajib: <code class="font-mono">MSTLKP</code> &amp; <code class="font-mono">DSET_CRPARTIAL</code>. Opsional: <code class="font-mono">MST_RS</code>, <code class="font-mono">MST_LISBOOK</code>, <code class="font-mono">MSTDENDA</code>, <code class="font-mono">MSTHRD</code>, <code class="font-mono">MSTLISBAN</code>.
           </p>
         </div>
       </div>
@@ -849,13 +672,13 @@
       </div>
     </section>
 
-    <!-- TAHAP 2: PROSES PARSING XML & KALKULASI GANDA (VBA + DAX) -->
+    <!-- TAHAP 2: PROSES PARSING XML & KALKULASI DAX -->
     <section id="processPanel" class="hidden elevated-card rounded-2xl p-5 border-sky-200 dark:border-sky-800/60 space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-sky-900 dark:text-sky-200">Tahap 2 — Proses Streaming XML &amp; Kalkulasi Ganda (VBA + DAX)</h3>
+            <h3 class="text-sm sm:text-base font-extrabold text-sky-900 dark:text-sky-200">Tahap 2 — Proses Streaming XML &amp; Kalkulasi DAX</h3>
             <p id="processPhaseText" class="text-xs font-medium text-sky-700 dark:text-sky-300">Menyiapkan Web Worker...</p>
           </div>
         </div>
@@ -887,7 +710,7 @@
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base shrink-0">✓</div>
           <div>
-            <h3 class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">Update &amp; Rekonsiliasi Berhasil!</h3>
+            <h3 class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">Update Dashboard Berhasil!</h3>
             <p id="summaryTimestamp" class="text-xs text-slate-500 dark:text-slate-400"></p>
           </div>
         </div>
@@ -903,7 +726,7 @@
       </div>
 
       <div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Ringkasan Perbandingan VBA vs DAX</p>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Ringkasan KPI Terbaru</p>
         <div id="summaryKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
       </div>
 
@@ -914,11 +737,11 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnDownloadJson" type="button"
             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition">
-            <span>Download Snapshot JSON (dashboard-vba-compare.json)</span>
+            <span>Download dashboard-data.json</span>
           </button>
           <button id="btnOpenViewFromSummary" type="button"
             class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 dark:hover:bg-sky-700 text-white shadow-md transition">
-            <span>Buka Halaman View Dashboard</span>
+            <span>Lihat Dashboard (#view)</span>
             <span>→</span>
           </button>
         </div>
@@ -927,44 +750,39 @@
   </main>
 
   <!-- =========================================================================
-       PIC DRILLDOWN MODAL (SCORECARD VBA VS DAX + AUDIT KONTRAK)
+       DETAIL PIC MODAL
        ========================================================================= -->
-  <div id="drilldownModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm">
-    <div class="elevated-card rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-[#E8DDD5] dark:border-slate-700 flex items-center justify-between gap-3 bg-[#FAF7F5] dark:bg-slate-900/90">
+  <div id="picDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm">
+    <div class="elevated-card rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E8DDD5] dark:border-slate-700 flex items-center justify-between gap-3 bg-[#FAF6F3] dark:bg-slate-900/90">
         <div>
-          <h3 id="modalTitle" class="text-base font-extrabold">Detail Rekonsiliasi PIC</h3>
+          <h3 id="modalTitle" class="text-base font-extrabold">Detail PIC</h3>
           <p id="modalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
         <button id="btnCloseModal" type="button" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 font-bold transition" aria-label="Tutup">✕</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-        <div id="modalScorecardGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"></div>
+        <div id="modalBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"></div>
 
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-            Perbandingan Kontrak PIC (13 Kolom VBA FormulaPartial vs Power BI DAX)
+            Sampel Kontrak &amp; Pembayaran Partial PIC
           </h4>
-          <div class="table-scroll rounded-xl border border-slate-200 dark:border-slate-700 max-h-[420px]">
+          <div class="table-scroll rounded-xl border border-slate-200 dark:border-slate-700 max-h-[380px]">
             <table class="w-full text-xs border-collapse">
               <thead class="sticky top-0 bg-slate-900 text-white">
                 <tr>
                   <th class="px-2.5 py-2 text-left">NO KONTRAK</th>
+                  <th class="px-2.5 py-2 text-left">WILAYAH</th>
+                  <th class="px-2.5 py-2 text-left">TIPE</th>
                   <th class="px-2.5 py-2 text-right">PEMB. KE</th>
-                  <th class="px-2.5 py-2 text-right">AC/TGL</th>
+                  <th class="px-2.5 py-2 text-right">AC PER TGL</th>
                   <th class="px-2.5 py-2 text-right">AMBC</th>
-                  <th class="px-2.5 py-2 text-right">LT TIME</th>
+                  <th class="px-2.5 py-2 text-right">PINJ. KKH</th>
                   <th class="px-2.5 py-2 text-center">TIPE LT</th>
-                  <th class="px-2.5 py-2 text-right">KTH (VBA)</th>
-                  <th class="px-2.5 py-2 text-right">KKH (DAX)</th>
-                  <th class="px-2.5 py-2 text-left">STAT DP</th>
-                  <th class="px-2.5 py-2 text-left">STAT EXC RS</th>
-                  <th class="px-2.5 py-2 text-right">AC TERBENTUK</th>
-                  <th class="px-2.5 py-2 text-right">AC LT VBA</th>
-                  <th class="px-2.5 py-2 text-right">AC LT DAX</th>
-                  <th class="px-2.5 py-2 text-right">Δ AC LT</th>
-                  <th class="px-2.5 py-2 text-left">PENYEBAB</th>
+                  <th class="px-2.5 py-2 text-right">AC TOTAL PARTIAL</th>
+                  <th class="px-2.5 py-2 text-right">AC LT PARTIAL</th>
                 </tr>
               </thead>
               <tbody id="modalContractBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
@@ -986,46 +804,45 @@
       // 1. CONSTANTS & STATE
       // =======================================================================
       const FFLATE_CDN_URL = 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js';
-      const IDB_NAME = 'InsentifCompareVBA_DB';
+      const IDB_NAME = 'DashboardInsentifPIC_DAX_DB';
       const IDB_STORE = 'snapshots';
       const IDB_KEY = 'latest';
+      const SLICER_STORAGE_KEY = 'dax_pic_slicers_v1';
       const PAGE_SIZE = 100;
 
       const DATASET_SLOTS = [
-        { key: 'DSET_CRPARTIAL', label: 'DSET_CRPARTIAL', required: true,  hint: 'Wajib (Partial)' },
-        { key: 'MSTLKP',         label: 'MSTLKP / DP',    required: true,  hint: 'Wajib (Master DP)' },
-        { key: 'MST_LISBOOK',    label: 'MST_LISBOOK',    required: false, hint: 'First vs Max KKH' },
-        { key: 'MST_RS',         label: 'MST_RS',         required: false, hint: 'Override RS DAX' },
+        { key: 'MSTLKP',         label: 'MSTLKP',         required: true,  hint: 'Wajib (Master LKP)' },
+        { key: 'DSET_CRPARTIAL', label: 'DSET_CRPARTIAL', required: true,  hint: 'Wajib (AC Partial)' },
+        { key: 'MST_RS',         label: 'MST_RS',         required: false, hint: 'STAT_AMBC EXC RS' },
+        { key: 'MST_LISBOOK',    label: 'MST_LISBOOK',    required: false, hint: 'PINJAMAN KKH' },
         { key: 'MSTDENDA',       label: 'MSTDENDA',       required: false, hint: 'Insentif Denda' },
         { key: 'MSTHRD',         label: 'MSTHRD',         required: false, hint: 'Validasi PIC' },
         { key: 'MSTLISBAN',      label: 'MSTLISBAN',      required: false, hint: 'Skip (Mode Turbo)' },
       ];
 
-      const CAUSE_COLORS = {
-        'MATCH (Δ = 0)': '#0D9488',
-        'RS Override (STAT_AMBC DP vs EXC RS)': '#DC2626',
-        'Lisbook First vs Max (KTH vs KKH)': '#D95D39',
-        'Duplicate Pembayaran Ke (SUMIFS < vs <=)': '#0284C7',
-        'Kombinasi / Lainnya': '#7C3AED',
-      };
+      const BUCKETS = [
+        { key: '> 96%',      color: '#2F80ED' },
+        { key: '94% - 96%',  color: '#6FCF97' },
+        { key: '92% - 94%',  color: '#F2C94C' },
+        { key: '< 92%',      color: '#EB5757' },
+      ];
 
       const state = {
         readonly: false,
         currentPage: 'view',
-        activeSubTab: 'pic',
-        barChartMetric: 'acLt', // 'acLt' | 'insentif'
         dataSource: 'Simulasi',
         updatedAt: null,
         meta: null,
 
-        // Pre-Aggregated Comparison Cube Rows:
+        // Pre-Aggregated Slice Cube Rows:
         // [0:picId, 1:picName, 2:statusAssign, 3:cycleAwal, 4:wilayah, 5:validasiPic, 6:jabatan, 7:cabang,
-        //  8:bebanAwal, 9:bbnSlsVba, 10:bbnSlsDax, 11:acLtVba, 12:acLtDax,
-        //  13:cntRs, 14:cntLisbook, 15:cntDup, 16:cntOther]
+        //  8:bebanAwal, 9:bbnSls, 10:acLtPartial]
         cubeRows: [],
+        // ALLEXCEPT(MSTLKP, PIC_INSENTIF) bucket per PIC
+        picOverallBucket: {},
         dendaByPic: {},
-        // Audit Contract Rows (All mismatched contracts up to 5000 + sample matched up to 500)
-        auditRows: [],
+        // Contract sample per PIC for Detail Modal (up to 15 per PIC)
+        contractsByPic: {},
 
         // Stage 1 Staged Files
         stagedFiles: [],
@@ -1045,16 +862,12 @@
           validasiPic: 'Y',
           jabatan: 'ALL',
           cabang: 'ALL',
-          rekon: 'ALL', // 'ALL' | 'DIFF' | 'MATCH'
+          bucket: null,
           searchPic: '',
-          searchAudit: '',
-          auditOnlyDiff: false,
         },
-        sort: { col: 'deltaIns', dir: 'desc' },
+        sort: { col: 'totalInsentifPartial', dir: 'desc' },
         picPageIndex: 0,
-        auditPageIndex: 0,
-        wilayahChart: null,
-        rekonChart: null,
+        donutChart: null,
       };
 
       // =======================================================================
@@ -1066,12 +879,6 @@
       function formatNumber(v) {
         if (v == null || Number.isNaN(v)) return '0';
         return fmtInt.format(Math.round(v));
-      }
-
-      function formatSigned(v) {
-        if (v == null || Number.isNaN(v) || Math.abs(v) < 1) return '0';
-        const r = Math.round(v);
-        return (r > 0 ? '+' : '') + fmtInt.format(r);
       }
 
       function formatPercent(v) {
@@ -1145,13 +952,13 @@
         if (t.includes('LISBAN')) return 'MSTLISBAN';
         if (t.includes('DENDA')) return 'MSTDENDA';
         if (t.includes('HRD')) return 'MSTHRD';
-        if (t.includes('MSTLKP') || t.includes('LKP') || t.includes('DP')) return 'MSTLKP';
+        if (t.includes('MSTLKP') || t.includes('LKP')) return 'MSTLKP';
         if (t.includes('MST_RS') || t.includes('_RS') || /RS\d+/.test(t)) return 'MST_RS';
         return 'MSTLKP';
       }
 
       // =======================================================================
-      // 3. INDEXEDDB PERSISTENCE (GUARANTEED ACROSS REFRESH)
+      // 3. INDEXEDDB & LOCALSTORAGE PERSISTENCE
       // =======================================================================
       function openIdb() {
         return new Promise((resolve, reject) => {
@@ -1209,15 +1016,37 @@
         } catch (_) { return false; }
       }
 
+      function saveSlicersToStorage() {
+        try {
+          localStorage.setItem(SLICER_STORAGE_KEY, JSON.stringify({
+            statusAssign: state.filters.statusAssign,
+            cycleAwal: state.filters.cycleAwal,
+            wilayah: state.filters.wilayah,
+            validasiPic: state.filters.validasiPic,
+            jabatan: state.filters.jabatan,
+            cabang: state.filters.cabang,
+          }));
+        } catch (_) {}
+      }
+
+      function loadSlicersFromStorage() {
+        try {
+          const raw = localStorage.getItem(SLICER_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
       // =======================================================================
-      // 4. DUAL CALCULATION ENGINE (STREAMING XML + VBA vs DAX) IN WEB WORKER
+      // 4. HIGH-SPEED SELECTIVE-COLUMN STREAMING XML + DAX ENGINE (WEB WORKER)
       // =======================================================================
-      function createDualCompareEngine(fflateLib, postProgress, yieldControl) {
+      function createDaxStreamingEngine(fflateLib, postProgress, yieldControl) {
         const NTB_WILAYAH = {
           'LOMBOK-1': 1, 'LOMBOK-2': 1, 'LOMBOK-3': 1, 'LOMBOK-4': 1,
           'SUMBAWA-1': 1, 'SUMBAWA-2': 1, 'SUMBAWA-3': 1
         };
         const LT_RATES = { 'LT 1': 0.0260, 'LT 2': 0.0250, 'LT 3': 0.0150, 'LT 4': 0.0125, 'LT 5': 0.0100 };
+        // Indeks LT MUSIMAN (HK 2 kolom 6 / Lampiran: INDEKS LT x MUSIMAN)
+        const MUS_RATES = { 'LT 1': 0.0100, 'LT 2': 0.0075, 'LT 3': 0.0063, 'LT 4': 0.0050, 'LT 5': 0.0040 };
 
         const TABLE_WHITELISTS = {
           MST_RS: { 'NO KONTRAK LAMA': 0, 'NO_KONTRAK_LAMA': 0 },
@@ -1228,22 +1057,29 @@
           },
           MSTDENDA: {
             'PERSON_ID': 0, 'PERSON ID': 0,
-            'BYR_DENDA': 1, 'BYR DENDA': 1
+            'BYR_DENDA': 1, 'BYR DENDA': 1,
+            'NO_KONTRAK': 2, 'NO KONTRAK': 2,
+            'TGL_TRX': 3, 'TGL TRX': 3
+          },
+          MSTLISBAN: {
+            'NO KONTRAK': 0, 'NO_KONTRAK': 0,
+            'AC TOTAL': 1, 'AC_TOTAL': 1
           },
           MSTLKP: {
             'NO_KONTRAK': 0, 'NO KONTRAK': 0,
             'NAMA_WILAYAH': 1, 'NAMA WILAYAH': 1,
             'NAMA_CABANG': 2, 'NAMA CABANG': 2,
             'CYCLE_AWAL': 3, 'CYCLE AWAL': 3,
-            'TIPE_KONTRAK': 4, 'TIPE KONTRAK': 4,
-            'DUEDATE_AWAL': 5, 'DUEDATE AWAL': 5,
-            'STAT_AMBC': 6, 'STAT AMBC': 6,
-            'TGL_PENYELESAIAN': 7, 'TGL PENYELESAIAN': 7,
-            'AMBC_AWAL': 8, 'AMBC AWAL': 8,
-            'TGL LKP PERTAMA': 9, 'TGL_LKP_PERTAMA': 9,
-            'PIC_INSENTIF': 10, 'PIC INSENTIF': 10,
-            'NAMA_PIC_INSENTIF': 11, 'NAMA PIC INSENTIF': 11,
-            'JABATAN_PIC_INSENTIF': 12, 'JABATAN PIC INSENTIF': 12
+            'STAT_AMBC': 4, 'STAT AMBC': 4,
+            'TGL_PENYELESAIAN': 5, 'TGL PENYELESAIAN': 5,
+            'AMBC_AWAL': 6, 'AMBC AWAL': 6,
+            'TGL LKP PERTAMA': 7, 'TGL_LKP_PERTAMA': 7,
+            'PIC_INSENTIF': 8, 'PIC INSENTIF': 8,
+            'NAMA_PIC_INSENTIF': 9, 'NAMA PIC INSENTIF': 9,
+            'JABATAN_PIC_INSENTIF': 10, 'JABATAN PIC INSENTIF': 10,
+            'DUEDATE_AWAL': 11, 'DUEDATE AWAL': 11,
+            'TIPE_KONTRAK': 12, 'TIPE KONTRAK': 12,
+            'PROYEKSI BU': 13, 'PROYEKSI_BU': 13
           },
           DSET_CRPARTIAL: {
             'KODE CABANG': 0, 'KODE_CABANG': 0,
@@ -1257,7 +1093,12 @@
             'TGL BAYAR': 8, 'TGL_BAYAR': 8,
             'PEMBAYARAN KE': 9, 'PEMBAYARAN_KE': 9,
             'AMBC BULAN BERJALAN': 10, 'AMBC_BULAN_BERJALAN': 10,
-            'STAT AMBC': 11, 'STAT_AMBC': 11
+            'STAT AMBC': 11, 'STAT_AMBC': 11,
+            'ID PIC PERFORM': 12, 'ID_PIC_PERFORM': 12,
+            'NAMA PIC PERFORM': 13, 'NAMA_PIC_PERFORM': 13,
+            'JABATAN PIC PERFORM': 14, 'JABATAN_PIC_PERFORM': 14,
+            'TRANS TYPE': 15, 'TRANS_TYPE': 15,
+            'METODE PEMBAYARAN': 16, 'METODE_PEMBAYARAN': 16
           }
         };
 
@@ -1329,12 +1170,6 @@
             return Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
           }
           return null;
-        }
-
-        function dayIntToIso(dayInt) {
-          if (dayInt === null || dayInt === undefined) return '';
-          const d = new Date(dayInt * 86400000);
-          return d.toISOString().slice(0, 10);
         }
 
         function isValidAssignDate(val) {
@@ -1792,7 +1627,7 @@
           return res;
         }
 
-        function lookupTipeLt(diffDays) {
+        function getTipeLt(diffDays) {
           if (diffDays === null || diffDays === undefined) return '';
           if (diffDays >= -30 && diffDays <= 3) return 'LT 1';
           if (diffDays >= 4 && diffDays <= 7) return 'LT 2';
@@ -1805,7 +1640,11 @@
         async function runPipeline(files, turboMode) {
           const t0 = performance.now();
           const byTable = {};
-          for (const f of files) byTable[f.tableKey] = f;
+          const uploadedFiles = [];
+          for (const f of files) {
+            byTable[f.tableKey] = f;
+            uploadedFiles.push({ tableKey: f.tableKey, name: f.name, size: f.size });
+          }
 
           const order = ['MST_RS', 'MSTHRD', 'MST_LISBOOK', 'MSTDENDA', 'MSTLISBAN', 'MSTLKP', 'DSET_CRPARTIAL'];
           const active = order.filter(k => !!byTable[k]);
@@ -1818,15 +1657,15 @@
           const rsSet = new Set();
           const hrdSet = new Set();
           let hrdUploaded = false;
-          // Lisbook: track BOTH First (for VBA XLOOKUP search_mode=1) and Max (for DAX MAX)
-          const lisbookFirstMap = new Map();
           const lisbookMaxMap = new Map();
           const dendaByPic = Object.create(null);
 
-          // Cube & Contract Meta from MSTLKP (DP)
+          // Cube & Contract Meta from MSTLKP
           const cubeMap = new Map();
           const cubeRows = [];
-          // contractMeta: NO_KONTRAK -> [duedateDay, statAmbcDp, statAmbcExcRs, assigned(1/0), tglPenugasanDay, picId, sliceIdx]
+          // ALLEXCEPT(MSTLKP, PIC_INSENTIF) totals for CHART PERCENTAGE
+          const picOverall = new Map(); // picId -> [bebanAwal, bbnSls]
+          // contractMeta: NO_KONTRAK -> [duedateDay, statAmbcExcRs, assigned(1/0), picId, sliceIdx]
           const contractMeta = new Map();
           const crGroups = new Map();
 
@@ -1861,60 +1700,66 @@
                 const id = normId(r[0]);
                 if (!id) return;
                 const val = parseNum(r[1]);
-                if (!lisbookFirstMap.has(id)) lisbookFirstMap.set(id, val);
-                const prevMax = lisbookMaxMap.get(id);
-                if (prevMax === undefined || val > prevMax) lisbookMaxMap.set(id, val);
+                const prev = lisbookMaxMap.get(id);
+                if (prev === undefined || val > prev) lisbookMaxMap.set(id, val);
               }, tele);
             } else if (key === 'MSTDENDA') {
-              res = await streamFile(f, TABLE_WHITELISTS.MSTDENDA, 2, (r) => {
+              res = await streamFile(f, TABLE_WHITELISTS.MSTDENDA, 4, (r) => {
                 const pid = normId(r[0]);
                 if (pid) dendaByPic[pid] = (dendaByPic[pid] || 0) + parseNum(r[1]);
               }, tele);
+            } else if (key === 'MSTLISBAN') {
+              res = await streamFile(f, TABLE_WHITELISTS.MSTLISBAN, 2, () => {}, tele);
             } else if (key === 'MSTLKP') {
-              res = await streamFile(f, TABLE_WHITELISTS.MSTLKP, 13, (r) => {
+              res = await streamFile(f, TABLE_WHITELISTS.MSTLKP, 14, (r) => {
                 const noKontrak = normId(r[0]);
-                const picId = normId(r[10]);
+                const picId = normId(r[8]);
                 if (!picId) return;
 
                 const wilayah = normText(r[1]);
                 const cabang = normText(r[2]);
                 const cycleAwal = normText(r[3]);
-                const duedateDay = parseDateToDayInt(r[5]);
-                const statAmbcDp = normText(r[6]).toUpperCase();
-                const assigned = isValidAssignDate(r[9]);
-                const tglPenugasanDay = assigned ? parseDateToDayInt(r[9]) : null;
+                const statAmbc = normText(r[4]).toUpperCase();
+                const assigned = isValidAssignDate(r[7]);
                 const statusAssign = assigned ? 'Y' : 'N';
-                const picName = normText(r[11]);
-                const jabatan = normText(r[12]);
+                const picName = normText(r[9]);
+                const jabatan = normText(r[10]);
+                const duedateDay = parseDateToDayInt(r[11]);
+                const tipeKontrakLkp = normText(r[12]).toUpperCase();
 
                 const validasiPic = hrdUploaded ? (hrdSet.has(picId) ? 'Y' : 'N') : 'Y';
-                const statAmbcExcRs = (noKontrak && rsSet.has(noKontrak)) ? 'BELUM SELESAI' : statAmbcDp;
+                const statAmbcExcRs = (noKontrak && rsSet.has(noKontrak)) ? 'BELUM SELESAI' : statAmbc;
 
                 const bbnAwalInc = assigned ? 1 : 0;
-                const bbnSlsVbaInc = (assigned && statAmbcDp === 'SELESAI') ? 1 : 0;
-                const bbnSlsDaxInc = (assigned && statAmbcExcRs === 'SELESAI') ? 1 : 0;
+                const bbnSlsInc = (assigned && statAmbcExcRs === 'SELESAI') ? 1 : 0;
+                const musInc = (assigned && tipeKontrakLkp === 'MUSIMAN') ? 1 : 0;
+
+                // ALLEXCEPT(MSTLKP, PIC_INSENTIF)
+                let ov = picOverall.get(picId);
+                if (!ov) { ov = [0, 0]; picOverall.set(picId, ov); }
+                ov[0] += bbnAwalInc;
+                ov[1] += bbnSlsInc;
 
                 const sliceKey = picId + '\x1f' + statusAssign + '\x1f' + cycleAwal + '\x1f' + wilayah + '\x1f' + validasiPic + '\x1f' + jabatan + '\x1f' + cabang;
                 let sIdx = cubeMap.get(sliceKey);
                 if (sIdx === undefined) {
                   sIdx = cubeRows.length;
                   cubeMap.set(sliceKey, sIdx);
-                  cubeRows.push([picId, picName, statusAssign, cycleAwal, wilayah, validasiPic, jabatan, cabang, bbnAwalInc, bbnSlsVbaInc, bbnSlsDaxInc, 0, 0, 0, 0, 0, 0]);
+                  cubeRows.push([picId, picName, statusAssign, cycleAwal, wilayah, validasiPic, jabatan, cabang, bbnAwalInc, bbnSlsInc, 0, 0, musInc]);
                 } else {
                   const row = cubeRows[sIdx];
                   if (!row[1] && picName) row[1] = picName;
                   row[8] += bbnAwalInc;
-                  row[9] += bbnSlsVbaInc;
-                  row[10] += bbnSlsDaxInc;
+                  row[9] += bbnSlsInc;
+                  row[12] += musInc;
                 }
 
-                // First match wins (matching VLOOKUP in VBA)
                 if (noKontrak && !contractMeta.has(noKontrak)) {
-                  contractMeta.set(noKontrak, [duedateDay, statAmbcDp, statAmbcExcRs, assigned ? 1 : 0, tglPenugasanDay, picId, sIdx]);
+                  contractMeta.set(noKontrak, [duedateDay, statAmbcExcRs, assigned ? 1 : 0, picId, sIdx]);
                 }
               }, tele);
             } else if (key === 'DSET_CRPARTIAL') {
-              res = await streamFile(f, TABLE_WHITELISTS.DSET_CRPARTIAL, 12, (r) => {
+              res = await streamFile(f, TABLE_WHITELISTS.DSET_CRPARTIAL, 17, (r) => {
                 const noKontrak = normId(r[3]);
                 if (!noKontrak) return;
                 const wil = normText(r[2]).toUpperCase();
@@ -1938,31 +1783,24 @@
           }
 
           // ===================================================================
-          // DUAL ENGINE COMPARISON (VBA FormulaPartial vs POWER BI DAX)
+          // DAX CALCULATION FOR DSET_CRPARTIAL (AC TOTAL PARTIAL & AC LT PARTIAL)
           // ===================================================================
-          postProgress({ type: 'log', pct: 90, message: 'Menjalankan Engine A (VBA FormulaPartial) & Engine B (Power BI DAX)...' });
+          postProgress({ type: 'log', pct: 90, message: 'Menghitung AC TOTAL PARTIAL, TIPE LT PARTIAL & AC LT PARTIAL (DAX)...' });
 
-          const auditDiffRows = [];
-          const auditMatchSample = [];
-          const MAX_DIFF_AUDIT = 5000;
-          const MAX_MATCH_AUDIT = 500;
-          let totalDiffContracts = 0;
+          const contractsByPic = Object.create(null);
 
           for (const [noKontrak, rows] of crGroups.entries()) {
             const meta = contractMeta.get(noKontrak);
             if (!meta) continue;
 
             const duedateDay = meta[0];
-            const statAmbcDp = meta[1];
-            const statAmbcExcRs = meta[2];
-            const isAssigned = meta[3] === 1;
-            const tglPenugasanDay = meta[4];
-            const picId = meta[5];
-            const sliceIdx = meta[6];
+            const statAmbcExcRs = meta[1];
+            const isAssigned = meta[2] === 1;
+            const picId = meta[3];
+            const sliceIdx = meta[4];
             const sliceRow = cubeRows[sliceIdx];
 
-            const pinjamanKthVba = lisbookFirstMap.has(noKontrak) ? lisbookFirstMap.get(noKontrak) : 0;
-            const pinjamanKkhDax = lisbookMaxMap.has(noKontrak) ? lisbookMaxMap.get(noKontrak) : 0;
+            const pinjamanKkh = lisbookMaxMap.has(noKontrak) ? lisbookMaxMap.get(noKontrak) : 0;
 
             if (rows.length > 1) rows.sort((a, b) => a[0] - b[0]);
 
@@ -1970,7 +1808,7 @@
             for (let i = 0; i < rows.length; i++) sumAllH += rows[i][1];
 
             let i = 0;
-            let runningPosStrictlyLess = 0;
+            let runningPosLess = 0;
 
             while (i < rows.length) {
               const curSeq = rows[i][0];
@@ -1980,8 +1818,7 @@
                 if (rows[j][1] > 0) groupPosSum += rows[j][1];
                 j++;
               }
-              const cumSumLeq = runningPosStrictlyLess + groupPosSum;
-              const hasDupSeq = (j - i) > 1;
+              const cumSumLeq = runningPosLess + groupPosSum;
 
               for (let k = i; k < j; k++) {
                 const h = rows[k][1];
@@ -1989,98 +1826,68 @@
                 const ambcK = rows[k][3];
                 const wil = rows[k][4];
                 const tipe = rows[k][5];
-                const isNtbMusiman = !!(NTB_WILAYAH[wil] && tipe === 'MUSIMAN');
 
-                // --- ENGINE A: EXACT VBA FormulaPartial (13 Columns R-AD) ---
-                const statusAssign = isAssigned ? 'Y' : 'N';
-                const ltTimeVba = (statAmbcDp === 'BELUM SELESAI' || duedateDay === null || tglBayarDay === null)
-                  ? null : (tglBayarDay - duedateDay);
-                const tipeLtVba = (!isAssigned || statAmbcDp === 'BELUM SELESAI' || ltTimeVba === null)
-                  ? '' : lookupTipeLt(ltTimeVba);
-                const pctLtVba = (statAmbcDp === 'BELUM SELESAI' || statusAssign !== 'Y' || !tipeLtVba)
-                  ? 0 : (LT_RATES[tipeLtVba] || 0);
-                const acLtColV = h > ambcK ? ambcK : h;
-                const cappedMin = Math.min(sumAllH, ambcK);
-                // VBA AC FIX (Col Y): strictly < J2
-                const acFixVba = h <= 0 ? 0 : Math.max(0, Math.min(h, cappedMin - pinjamanKthVba - runningPosStrictlyLess));
-                // VBA AC TERBENTUK (Col AA)
-                let acTerbentukVba = 0;
-                if (statAmbcDp !== 'BELUM SELESAI' && acFixVba >= 0) {
-                  const baseY = statusAssign === 'Y' ? acFixVba : 0;
-                  acTerbentukVba = (isNtbMusiman && pinjamanKthVba <= 0) ? baseY * 0.35 : baseY;
-                }
-                const acLeadTimeVba = pctLtVba * acTerbentukVba;
+                const prevCumSum = h > 0 ? (cumSumLeq - h) : cumSumLeq;
+                const cappedTotalAC = Math.min(sumAllH, ambcK);
+                const availableBucket = cappedTotalAC - pinjamanKkh - prevCumSum;
+                const acTotalPartial = h <= 0 ? 0 : Math.max(0, Math.min(h, availableBucket));
 
-                // --- ENGINE B: EXACT POWER BI DAX ---
-                const prevCumSumDax = h > 0 ? (cumSumLeq - h) : cumSumLeq;
-                const acTotalPartialDax = h <= 0 ? 0 : Math.max(0, Math.min(h, cappedMin - pinjamanKkhDax - prevCumSumDax));
-                const ltTimeDax = (duedateDay === null || tglBayarDay === null) ? null : (tglBayarDay - duedateDay);
-                const tipeLtDax = (!isAssigned || statAmbcExcRs === 'BELUM SELESAI' || ltTimeDax === null)
-                  ? '' : lookupTipeLt(ltTimeDax);
-                const pctLtDax = tipeLtDax ? (LT_RATES[tipeLtDax] || 0) : 0;
-                const acFixAdjDax = (isNtbMusiman && pinjamanKkhDax === 0) ? (acTotalPartialDax * 0.35) : acTotalPartialDax;
-                const acLtPartialDax = pctLtDax * acFixAdjDax;
+                const selisihHari = (duedateDay === null || tglBayarDay === null) ? null : (tglBayarDay - duedateDay);
+                const tipeLt = (!isAssigned || statAmbcExcRs === 'BELUM SELESAI' || selisihHari === null)
+                  ? '' : getTipeLt(selisihHari);
+                const indeksPersen = tipeLt ? (LT_RATES[tipeLt] || 0) : 0;
 
-                // Accumulate into Slice Cube
-                sliceRow[11] += acLeadTimeVba;
-                sliceRow[12] += acLtPartialDax;
+                const isNtbMusiman = !!(NTB_WILAYAH[wil] && tipe === 'MUSIMAN' && pinjamanKkh === 0);
+                const acFixAdj = isNtbMusiman ? (acTotalPartial * 0.35) : acTotalPartial;
+                const acLtPartial = indeksPersen * acFixAdj;
+                // Skema B (Insentif Musiman): indeks musiman utk kontrak MUSIMAN, tanpa pengali 35% NTB
+                const idxB = tipeLt ? (tipe === 'MUSIMAN' ? (MUS_RATES[tipeLt] || 0) : (LT_RATES[tipeLt] || 0)) : 0;
+                sliceRow[11] += idxB * acTotalPartial;
 
-                // Variance & Root Cause Tagging
-                const diffAc = acLeadTimeVba - acLtPartialDax;
-                let cause = 'MATCH (Δ = 0)';
-                const isDiff = Math.abs(diffAc) >= 1;
+                sliceRow[10] += acLtPartial;
 
-                if (isDiff) {
-                  totalDiffContracts++;
-                  const cRs = statAmbcDp !== statAmbcExcRs;
-                  const cLis = Math.abs(pinjamanKthVba - pinjamanKkhDax) >= 1;
-                  const cDup = hasDupSeq && Math.abs(acFixVba - acTotalPartialDax) >= 1;
-                  const flags = (cRs ? 1 : 0) + (cLis ? 1 : 0) + (cDup ? 1 : 0);
-
-                  if (flags > 1) { cause = 'Kombinasi / Lainnya'; sliceRow[16]++; }
-                  else if (cRs) { cause = 'RS Override (STAT_AMBC DP vs EXC RS)'; sliceRow[13]++; }
-                  else if (cLis) { cause = 'Lisbook First vs Max (KTH vs KKH)'; sliceRow[14]++; }
-                  else if (cDup) { cause = 'Duplicate Pembayaran Ke (SUMIFS < vs <=)'; sliceRow[15]++; }
-                  else { cause = 'Kombinasi / Lainnya'; sliceRow[16]++; }
-                }
-
-                // Save compact audit row
-                if ((isDiff && auditDiffRows.length < MAX_DIFF_AUDIT) || (!isDiff && auditMatchSample.length < MAX_MATCH_AUDIT)) {
-                  const rec = {
+                // Keep compact drilldown sample (up to 15 rows per PIC)
+                let sample = contractsByPic[picId];
+                if (!sample) { sample = []; contractsByPic[picId] = sample; }
+                if (sample.length < 15) {
+                  sample.push({
                     noKontrak, wil, tipe, pembKe: curSeq, h: Math.round(h), ambc: Math.round(ambcK),
-                    duedate: dayIntToIso(duedateDay), ltTime: ltTimeVba, tipeLt: tipeLtVba || '-',
-                    pctLt: pctLtVba, acLtColV: Math.round(acLtColV), kth: Math.round(pinjamanKthVba),
-                    acFix: Math.round(acFixVba), assign: statusAssign, acTerbentuk: Math.round(acTerbentukVba),
-                    acLeadTimeVba: Math.round(acLeadTimeVba), tglPenugasan: dayIntToIso(tglPenugasanDay),
-                    picId, statDp: statAmbcDp, kkh: Math.round(pinjamanKkhDax), statExcRs: statAmbcExcRs,
-                    acLtDax: Math.round(acLtPartialDax), diffAc: Math.round(diffAc), cause
-                  };
-                  if (isDiff) auditDiffRows.push(rec);
-                  else auditMatchSample.push(rec);
+                    kkh: Math.round(pinjamanKkh), tipeLt: tipeLt || '-', acTotalPartial: Math.round(acTotalPartial),
+                    acLtPartial: Math.round(acLtPartial)
+                  });
                 }
               }
 
-              runningPosStrictlyLess = cumSumLeq;
+              runningPosLess = cumSumLeq;
               i = j;
             }
           }
 
           for (let i = 0; i < cubeRows.length; i++) {
+            cubeRows[i][10] = Math.round(cubeRows[i][10] * 100) / 100;
             cubeRows[i][11] = Math.round(cubeRows[i][11] * 100) / 100;
-            cubeRows[i][12] = Math.round(cubeRows[i][12] * 100) / 100;
           }
 
-          const auditRows = auditDiffRows.concat(auditMatchSample);
-          const procSec = Number(((performance.now() - t0) / 1000).toFixed(2));
+          // Compute ALLEXCEPT CHART PERCENTAGE bucket per PIC
+          const picOverallBucket = Object.create(null);
+          for (const [pid, [bAwal, bSls]] of picOverall.entries()) {
+            const perf = bAwal > 0 ? (bSls / bAwal) / 0.98 : 0;
+            if (perf >= 0.96) picOverallBucket[pid] = '> 96%';
+            else if (perf >= 0.94) picOverallBucket[pid] = '94% - 96%';
+            else if (perf >= 0.92) picOverallBucket[pid] = '92% - 94%';
+            else picOverallBucket[pid] = '< 92%';
+          }
 
+          const procSec = Number(((performance.now() - t0) / 1000).toFixed(2));
           return {
             cubeRows,
+            picOverallBucket,
             dendaByPic,
-            auditRows,
+            contractsByPic,
             meta: {
               processDurationSec: procSec,
               totalRowsParsed: grandRows,
-              totalDiffContracts,
+              uploadedFiles,
               tableStats
             }
           };
@@ -2092,11 +1899,11 @@
       function buildWorkerScript(factorySrc, fflateUrl) {
         return `
           importScripts('${fflateUrl}');
-          const createDualCompareEngine = ${factorySrc};
+          const createDaxStreamingEngine = ${factorySrc};
           self.onmessage = async function(ev) {
             try {
               const { files, turboMode } = ev.data;
-              const engine = createDualCompareEngine(self.fflate, (m) => self.postMessage(m), null);
+              const engine = createDaxStreamingEngine(self.fflate, (m) => self.postMessage(m), null);
               const result = await engine.runPipeline(files, turboMode);
               self.postMessage({ type: 'done', result });
             } catch (err) {
@@ -2308,7 +2115,7 @@
         document.getElementById('uploadCompleteTime').textContent = `Selesai: ${getWibClock()}`;
         document.getElementById('uploadCompleteBanner').classList.remove('hidden');
         renderStagedFilesTable();
-        showToast('Upload selesai 100%. Klik "Proses Data & Update Dashboard" untuk memulai.', 'success');
+        showToast('Selesai Upload (100%). Klik "Proses Data & Update Dashboard" untuk memproses.', 'success');
       }
 
       function appendLog(msg, pct) {
@@ -2325,7 +2132,7 @@
         const hasCr = state.stagedFiles.some(f => f.tableKey === 'DSET_CRPARTIAL' && f.status === 'done');
         const hasLkp = state.stagedFiles.some(f => f.tableKey === 'MSTLKP' && f.status === 'done');
         if (!hasCr || !hasLkp) {
-          showToast('File wajib DSET_CRPARTIAL dan MSTLKP (DP) harus ada di antrean.', 'warning');
+          showToast('File wajib MSTLKP dan DSET_CRPARTIAL harus ada di antrean.', 'warning');
           return;
         }
 
@@ -2385,7 +2192,7 @@
           let result;
           try {
             result = await new Promise((resolve, reject) => {
-              const blob = new Blob([buildWorkerScript(createDualCompareEngine.toString(), FFLATE_CDN_URL)], { type: 'application/javascript' });
+              const blob = new Blob([buildWorkerScript(createDaxStreamingEngine.toString(), FFLATE_CDN_URL)], { type: 'application/javascript' });
               const url = URL.createObjectURL(blob);
               const worker = new Worker(url);
               worker.onmessage = (ev) => {
@@ -2400,7 +2207,7 @@
           } catch (_) {
             appendLog('Web Worker diblokir — beralih ke Main-Thread Async Fallback...', 5);
             const fbPayload = state.stagedFiles.map(f => ({ name: f.name, size: f.size, tableKey: f.tableKey, buffer: (f.tableKey === 'MSTLISBAN' && state.turboMode) ? null : f.buffer.slice(0) }));
-            const engine = createDualCompareEngine(window.fflate, onProg, () => new Promise(r => setTimeout(r, 0)));
+            const engine = createDaxStreamingEngine(window.fflate, onProg, () => new Promise(r => setTimeout(r, 0)));
             result = await engine.runPipeline(fbPayload, state.turboMode);
           }
 
@@ -2413,14 +2220,15 @@
             updatedAt: new Date().toISOString(),
             meta: result.meta,
             cubeRows: result.cubeRows,
+            picOverallBucket: result.picOverallBucket,
             dendaByPic: result.dendaByPic,
-            auditRows: result.auditRows
+            contractsByPic: result.contractsByPic
           };
 
-          appendLog('Menyimpan hasil ke IndexedDB (InsentifCompareVBA_DB)...', 97);
+          appendLog('Menyimpan hasil ke IndexedDB (DashboardInsentifPIC_DAX_DB)...', 97);
           const savedOk = await saveSnapshotToIdb(snapshot);
 
-          applySnapshotToState(snapshot, 'IndexedDB');
+          applySnapshotToState(snapshot, 'Data Upload Terakhir');
           populateSlicers(true);
           recomputeAndRender();
 
@@ -2429,7 +2237,7 @@
           barEl.style.width = '100%';
           pctEl.textContent = '100%';
           phaseEl.textContent = `Selesai dalam ${(procMs / 1000).toFixed(2)} detik!`;
-          appendLog('Selesai! Dashboard perbandingan siap digunakan.', 100);
+          appendLog('Selesai! Dashboard telah diperbarui.', 100);
 
           renderStage3Summary(snapshot, savedOk);
           showToast('Proses selesai & tersimpan otomatis di IndexedDB!', 'success');
@@ -2446,8 +2254,8 @@
       function renderStage3Summary(snapshot, savedOk) {
         const m = snapshot.meta || {};
         document.getElementById('summaryTimestamp').textContent = `Waktu Update: ${getWibDateTime(snapshot.updatedAt)}`;
-        document.getElementById('summaryUploadDur').textContent = `Upload: ${(m.uploadDurationSec || 0).toFixed(2)} dtk`;
-        document.getElementById('summaryProcessDur').textContent = `Proses VBA+DAX: ${(m.processDurationSec || 0).toFixed(2)} dtk`;
+        document.getElementById('summaryUploadDur').textContent = `Durasi Upload: ${(m.uploadDurationSec || 0).toFixed(2)} dtk`;
+        document.getElementById('summaryProcessDur').textContent = `Durasi Proses: ${(m.processDurationSec || 0).toFixed(2)} dtk`;
 
         const ts = m.tableStats || {};
         document.getElementById('summaryTablesGrid').innerHTML = DATASET_SLOTS.map(s => {
@@ -2458,14 +2266,13 @@
         }).join('');
 
         const t = state.totals;
-        const diffPics = state.picRows.filter(r => r.isDiff).length;
         const kpis = [
-          { l: 'AC LT VBA', v: formatNumber(t.acLtVba) },
-          { l: 'AC LT DAX', v: formatNumber(t.acLtDax) },
-          { l: 'Δ AC LT', v: formatSigned(t.deltaAcLt) },
-          { l: 'INSENTIF VBA', v: formatNumber(t.insVba) },
-          { l: 'INSENTIF DAX', v: formatNumber(t.insDax) },
-          { l: 'PIC SELISIH', v: `${formatNumber(diffPics)} / ${formatNumber(state.picRows.length)}` },
+          { l: 'CHART PIC', v: formatNumber(state.filteredPicRows.length) },
+          { l: 'BEBAN_AWAL', v: formatNumber(t.bebanAwal) },
+          { l: 'BBN_SLS', v: formatNumber(t.bbnSls) },
+          { l: 'TOTAL AC LT PARTIAL', v: formatNumber(t.totalAcLtPartial) },
+          { l: 'INSENTIF PARTIAL', v: formatNumber(t.totalInsentifPartial) },
+          { l: 'INSENTIF ALL', v: formatNumber(t.insentifAll) },
         ];
         document.getElementById('summaryKpiGrid').innerHTML = kpis.map(k => `
           <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
@@ -2476,7 +2283,7 @@
 
         document.getElementById('summaryPersistNote').textContent = savedOk
           ? '✓ Tersimpan otomatis di IndexedDB (aman di-refresh)'
-          : '⚠ IndexedDB tidak tersedia (mode privasi) — gunakan Download Snapshot JSON.';
+          : '⚠ IndexedDB tidak tersedia — gunakan Download dashboard-data.json.';
 
         const card = document.getElementById('updateSummaryCard');
         card.classList.remove('hidden');
@@ -2484,15 +2291,16 @@
       }
 
       // =======================================================================
-      // 6. AGGREGATION, SLICERS, KPI, CHARTS & TABLES
+      // 6. AGGREGATION, SLICERS, MATRIX TABLE & DONUT CHART
       // =======================================================================
       function applySnapshotToState(snap, sourceLabel) {
         state.dataSource = sourceLabel;
         state.updatedAt = snap.updatedAt || new Date().toISOString();
         state.meta = snap.meta || null;
         state.cubeRows = snap.cubeRows || [];
+        state.picOverallBucket = snap.picOverallBucket || {};
         state.dendaByPic = snap.dendaByPic || {};
-        state.auditRows = snap.auditRows || [];
+        state.contractsByPic = snap.contractsByPic || {};
         updateStatusStrip();
       }
 
@@ -2500,23 +2308,23 @@
         const badge = document.getElementById('headerSourceBadge');
         const dot = document.getElementById('viewStatusDot');
         const txt = document.getElementById('viewStatusText');
-        const isSim = state.dataSource === 'Simulasi';
+        const isSim = state.dataSource === 'Data Simulasi';
 
         if (isSim) {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#B94626] dark:bg-amber-900/40 dark:text-amber-300 border border-[#F2CFC2] dark:border-amber-700/40 whitespace-nowrap';
           badge.textContent = '● Data Simulasi';
           dot.className = 'w-2.5 h-2.5 rounded-full bg-[#D95D39] mt-1 sm:mt-0 shrink-0';
-          txt.innerHTML = '<strong>Data Simulasi — Upload data asli di halaman Upload</strong> (45 PIC, ~600 kontrak dengan skenario RS Override, Lisbook First vs Max, &amp; Duplicate Pembayaran Ke).';
+          txt.innerHTML = '<strong>Data Simulasi</strong> — Belum ada data tersimpan. Buka halaman <strong>Upload &amp; Proses Data</strong> untuk mengunggah file Excel/CSV asli Anda.';
         } else {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/50 whitespace-nowrap';
           badge.textContent = `● ${state.dataSource}`;
           dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 sm:mt-0 shrink-0';
           const m = state.meta || {};
-          txt.innerHTML = `Sumber: <strong>${escapeHtml(state.dataSource)}</strong> • Diperbarui: <strong>${getWibDateTime(state.updatedAt)}</strong> • Total Slice: <strong>${formatNumber(state.cubeRows.length)}</strong> • Kontrak Audit: <strong>${formatNumber(state.auditRows.length)}</strong>${m.processDurationSec ? ` • Proses: <strong>${m.processDurationSec} dtk</strong>` : ''}`;
+          txt.innerHTML = `Sumber: <strong>${escapeHtml(state.dataSource)}</strong> • Diperbarui: <strong>${getWibDateTime(state.updatedAt)}</strong> • Total Baris Diproses: <strong>${formatNumber(m.totalRowsParsed || state.cubeRows.length)}</strong>${m.processDurationSec ? ` • Proses: <strong>${m.processDurationSec} dtk</strong>` : ''}`;
         }
       }
 
-      function populateSlicers(resetDefaults = false) {
+      function populateSlicers(resetDefaults = false, restoreSaved = false) {
         const rows = state.cubeRows;
         const uniq = (idx) => {
           const s = new Set();
@@ -2530,14 +2338,23 @@
           state.filters.cycleAwal = cyOpts.includes('C0') ? 'C0' : 'ALL';
           state.filters.wilayah = 'ALL';
           state.filters.validasiPic = vaOpts.includes('Y') ? 'Y' : 'ALL';
-          state.filters.jabatan = 'ALL';
+          state.filters.jabatan = jaOpts.includes('CREDIT MARKETING OFFICER') ? 'CREDIT MARKETING OFFICER' : 'ALL';
           state.filters.cabang = 'ALL';
-          state.filters.rekon = 'ALL';
+          state.filters.bucket = null;
           state.filters.searchPic = '';
-          state.filters.searchAudit = '';
-          document.getElementById('slicerRekon').value = 'ALL';
           document.getElementById('searchPicInput').value = '';
-          document.getElementById('searchAuditInput').value = '';
+        }
+
+        if (restoreSaved) {
+          const saved = loadSlicersFromStorage();
+          if (saved) {
+            if (saved.statusAssign === 'ALL' || stOpts.includes(saved.statusAssign)) state.filters.statusAssign = saved.statusAssign;
+            if (saved.cycleAwal === 'ALL' || cyOpts.includes(saved.cycleAwal)) state.filters.cycleAwal = saved.cycleAwal;
+            if (saved.wilayah === 'ALL' || wiOpts.includes(saved.wilayah)) state.filters.wilayah = saved.wilayah;
+            if (saved.validasiPic === 'ALL' || vaOpts.includes(saved.validasiPic)) state.filters.validasiPic = saved.validasiPic;
+            if (saved.jabatan === 'ALL' || jaOpts.includes(saved.jabatan)) state.filters.jabatan = saved.jabatan;
+            if (saved.cabang) state.filters.cabang = saved.cabang;
+          }
         }
 
         fillSelect('slicerStatusAssign', stOpts, state.filters.statusAssign);
@@ -2546,6 +2363,7 @@
         fillSelect('slicerValidasiPic', vaOpts, state.filters.validasiPic);
         fillSelect('slicerJabatan', jaOpts, state.filters.jabatan);
         updateCabangSlicer();
+        saveSlicersToStorage();
       }
 
       function updateCabangSlicer() {
@@ -2566,12 +2384,13 @@
         el.value = (selVal === 'ALL' || opts.includes(selVal)) ? selVal : 'ALL';
       }
 
-      function calcInsentifPartial(totalAcLt, achPerf) {
+      function calcInsentifPartialDetail(totalAcLt, achPerf) {
         let pengali = 0, garansi = 150000;
         if (achPerf >= 0.96) { pengali = 1.00; garansi = 500000; }
         else if (achPerf >= 0.94) { pengali = 0.50; garansi = 350000; }
         else if (achPerf >= 0.92) { pengali = 0.35; garansi = 250000; }
-        return Math.max(totalAcLt * pengali * achPerf, garansi);
+        const hitungan = totalAcLt * pengali * achPerf;
+        return { pengali, garansi, hitungan, final: Math.max(hitungan, garansi) };
       }
 
       function calcInsentifDenda(pendapatan) {
@@ -2598,57 +2417,58 @@
           const picId = r[0];
           let g = picMap.get(picId);
           if (!g) {
-            g = { picId, namaPic: r[1] || '-', wilayah: r[4] || '-', cabang: r[7] || '-', jabatan: r[6] || '-', bebanAwal: 0, bbnSlsVba: 0, bbnSlsDax: 0, acLtVba: 0, acLtDax: 0, cntRs: 0, cntLis: 0, cntDup: 0, cntOth: 0 };
+            g = { picId, namaPic: r[1] || '-', wilayah: r[4] || '-', cabang: r[7] || '-', jabatan: r[6] || '-', bebanAwal: 0, bbnSls: 0, totalAcLtPartial: 0, totalAcLtMus: 0, bahanMusiman: 0 };
             picMap.set(picId, g);
           }
           g.bebanAwal += r[8];
-          g.bbnSlsVba += r[9];
-          g.bbnSlsDax += r[10];
-          g.acLtVba += r[11];
-          g.acLtDax += r[12];
-          g.cntRs += r[13] || 0;
-          g.cntLis += r[14] || 0;
-          g.cntDup += r[15] || 0;
-          g.cntOth += r[16] || 0;
+          g.bbnSls += r[9];
+          g.totalAcLtPartial += r[10];
+          g.totalAcLtMus += (r.length > 11 ? r[11] : r[10]);
+          g.bahanMusiman += (r[12] || 0);
         }
 
         const picRows = [];
         for (const g of picMap.values()) {
-          const actVba = g.bebanAwal > 0 ? g.bbnSlsVba / g.bebanAwal : 0;
-          const actDax = g.bebanAwal > 0 ? g.bbnSlsDax / g.bebanAwal : 0;
-          const achVba = actVba / 0.98;
-          const achDax = actDax / 0.98;
+          const actSls = g.bebanAwal > 0 ? g.bbnSls / g.bebanAwal : 0;
+          const achPerf = actSls / 0.98;
+          const insDetail = calcInsentifPartialDetail(g.totalAcLtPartial, achPerf);
+          const pendapatanDenda = state.dendaByPic[g.picId] || 0;
+          const insentifDenda = calcInsentifDenda(pendapatanDenda);
+          const insentifAll = insDetail.final + insentifDenda;
+          const insDetailB = calcInsentifPartialDetail(g.totalAcLtMus, achPerf);
+          const insentifAllMus = insDetailB.final + insentifDenda;
 
-          const insVba = calcInsentifPartial(g.acLtVba, achVba);
-          const insDax = calcInsentifPartial(g.acLtDax, achDax);
-          const pendDenda = state.dendaByPic[g.picId] || 0;
-          const insDenda = calcInsentifDenda(pendDenda);
-          const allVba = insVba + insDenda;
-          const allDax = insDax + insDenda;
-
-          const deltaAcLt = g.acLtVba - g.acLtDax;
-          const deltaIns = insVba - insDax;
-          const isDiff = Math.abs(deltaAcLt) >= 1 || Math.abs(deltaIns) >= 1;
-
-          let cause = 'MATCH (Δ = 0)';
-          if (isDiff) {
-            const types = (g.cntRs > 0 ? 1 : 0) + (g.cntLis > 0 ? 1 : 0) + (g.cntDup > 0 ? 1 : 0) + (g.cntOth > 0 ? 1 : 0);
-            if (types > 1) cause = 'Kombinasi / Lainnya';
-            else if (g.cntRs > 0 || g.bbnSlsVba !== g.bbnSlsDax) cause = 'RS Override (STAT_AMBC DP vs EXC RS)';
-            else if (g.cntLis > 0) cause = 'Lisbook First vs Max (KTH vs KKH)';
-            else if (g.cntDup > 0) cause = 'Duplicate Pembayaran Ke (SUMIFS < vs <=)';
-            else cause = 'Kombinasi / Lainnya';
+          let bucket = state.picOverallBucket[g.picId];
+          if (!bucket) {
+            if (achPerf >= 0.96) bucket = '> 96%';
+            else if (achPerf >= 0.94) bucket = '94% - 96%';
+            else if (achPerf >= 0.92) bucket = '92% - 94%';
+            else bucket = '< 92%';
           }
 
-          picRows.push({ ...g, achVba, achDax, insVba, insDax, pendDenda, insDenda, allVba, allDax, deltaAcLt, deltaIns, isDiff, cause });
+          picRows.push({
+            ...g, actSls, achPerf,
+            pengali: insDetail.pengali, garansi: insDetail.garansi, hitungan: insDetail.hitungan,
+            totalInsentifPartial: insDetail.final,
+            pendapatanDenda, insentifDenda, insentifAll, bucket,
+            totalInsentifMus: insDetailB.final, insentifAllMus, selisih: insentifAllMus - insentifAll
+          });
         }
 
         state.picRows = picRows;
 
+        // Cross-filter chip
+        const chipWrap = document.getElementById('activeBucketChipWrap');
+        if (f.bucket) {
+          chipWrap.classList.remove('hidden');
+          document.getElementById('activeBucketChipText').textContent = `Bucket: ${f.bucket}`;
+        } else {
+          chipWrap.classList.add('hidden');
+        }
+
         const q = f.searchPic.trim().toLowerCase();
         const filtered = picRows.filter((r) => {
-          if (f.rekon === 'DIFF' && !r.isDiff) return false;
-          if (f.rekon === 'MATCH' && r.isDiff) return false;
+          if (f.bucket && r.bucket !== f.bucket) return false;
           if (q && !r.picId.toLowerCase().includes(q) && !r.namaPic.toLowerCase().includes(q)) return false;
           return true;
         });
@@ -2660,7 +2480,6 @@
             const na = Number(va), nb = Number(vb);
             if (!Number.isNaN(na) && !Number.isNaN(nb)) return dir === 'asc' ? na - nb : nb - na;
           }
-          if (typeof va === 'string') return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
           return dir === 'asc' ? (va - vb) : (vb - va);
         });
 
@@ -2669,198 +2488,31 @@
         if (state.picPageIndex > maxP) state.picPageIndex = 0;
 
         const totals = filtered.reduce((a, r) => {
-          a.bebanAwal += r.bebanAwal; a.bbnSlsVba += r.bbnSlsVba; a.bbnSlsDax += r.bbnSlsDax;
-          a.acLtVba += r.acLtVba; a.acLtDax += r.acLtDax;
-          a.insVba += r.insVba; a.insDax += r.insDax; a.insDenda += r.insDenda;
-          a.allVba += r.allVba; a.allDax += r.allDax;
+          a.totalAcLtPartial += r.totalAcLtPartial;
+          a.bebanAwal += r.bebanAwal;
+          a.bbnSls += r.bbnSls;
+          a.totalInsentifPartial += r.totalInsentifPartial;
+          a.pendapatanDenda += r.pendapatanDenda;
+          a.insentifDenda += r.insentifDenda;
+          a.insentifAll += r.insentifAll;
           return a;
-        }, { bebanAwal: 0, bbnSlsVba: 0, bbnSlsDax: 0, acLtVba: 0, acLtDax: 0, insVba: 0, insDax: 0, insDenda: 0, allVba: 0, allDax: 0 });
-        totals.achVba = totals.bebanAwal > 0 ? (totals.bbnSlsVba / totals.bebanAwal) / 0.98 : 0;
-        totals.achDax = totals.bebanAwal > 0 ? (totals.bbnSlsDax / totals.bebanAwal) / 0.98 : 0;
-        totals.deltaAcLt = totals.acLtVba - totals.acLtDax;
-        totals.deltaIns = totals.insVba - totals.insDax;
-        totals.deltaAll = totals.allVba - totals.allDax;
+        }, { totalAcLtPartial: 0, bebanAwal: 0, bbnSls: 0, totalInsentifPartial: 0, pendapatanDenda: 0, insentifDenda: 0, insentifAll: 0 });
+        totals.actSls = totals.bebanAwal > 0 ? totals.bbnSls / totals.bebanAwal : 0;
+        totals.achPerf = totals.actSls / 0.98;
         state.totals = totals;
 
-        renderKpis(filtered, totals);
-        renderCharts(picRows);
         renderPicTable();
-        renderAuditTable();
-      }
-
-      function setDeltaBadge(el, val) {
-        const isZero = Math.abs(val) < 1;
-        el.textContent = `Δ ${formatSigned(val)}`;
-        el.className = isZero
-          ? 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
-          : 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
-      }
-
-      function renderKpis(rows, t) {
-        document.getElementById('kpiAcVba').textContent = formatNumber(t.acLtVba);
-        document.getElementById('kpiAcDax').textContent = formatNumber(t.acLtDax);
-        setDeltaBadge(document.getElementById('kpiAcDeltaBadge'), t.deltaAcLt);
-        const acVar = t.acLtDax > 0 ? (t.deltaAcLt / t.acLtDax) : 0;
-        document.getElementById('kpiAcVarPct').textContent = `Varians: ${formatPercent(acVar)}`;
-
-        document.getElementById('kpiInsVba').textContent = formatNumber(t.insVba);
-        document.getElementById('kpiInsDax').textContent = formatNumber(t.insDax);
-        setDeltaBadge(document.getElementById('kpiInsDeltaBadge'), t.deltaIns);
-        const insVar = t.insDax > 0 ? (t.deltaIns / t.insDax) : 0;
-        document.getElementById('kpiInsVarPct').textContent = `Varians: ${formatPercent(insVar)}`;
-
-        document.getElementById('kpiAllVba').textContent = formatNumber(t.allVba);
-        document.getElementById('kpiAllDax').textContent = formatNumber(t.allDax);
-        setDeltaBadge(document.getElementById('kpiAllDeltaBadge'), t.deltaAll);
-        document.getElementById('kpiDendaInfo').textContent = `Insentif Denda: ${formatNumber(t.insDenda)}`;
-
-        const diffRows = rows.filter(r => r.isDiff);
-        const matchCnt = rows.length - diffRows.length;
-        document.getElementById('kpiTotalPicBadge').textContent = `${formatNumber(rows.length)} PIC`;
-        document.getElementById('kpiMatchCount').textContent = `${formatNumber(matchCnt)} (${rows.length ? Math.round((matchCnt / rows.length) * 100) : 0}%)`;
-        document.getElementById('kpiDiffCount').textContent = `${formatNumber(diffRows.length)} (${rows.length ? Math.round((diffRows.length / rows.length) * 100) : 0}%)`;
-
-        const causeCounts = {};
-        for (const r of diffRows) causeCounts[r.cause] = (causeCounts[r.cause] || 0) + 1;
-        const top = Object.entries(causeCounts).sort((a, b) => b[1] - a[1])[0];
-        document.getElementById('kpiTopCause').textContent = top ? `Utama: ${top[0]} (${top[1]})` : 'Seluruh PIC Match 100%';
-      }
-
-      function renderCharts(allPicRows) {
-        const isDark = document.documentElement.classList.contains('dark');
-        const textCol = isDark ? '#CBD5E1' : '#475569';
-        const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
-
-        // 1. Grouped Bar Chart per Wilayah
-        const wilMap = new Map();
-        for (const r of allPicRows) {
-          const w = r.wilayah || 'LAINNYA';
-          let g = wilMap.get(w);
-          if (!g) { g = { vba: 0, dax: 0 }; wilMap.set(w, g); }
-          if (state.barChartMetric === 'acLt') { g.vba += r.acLtVba; g.dax += r.acLtDax; }
-          else { g.vba += r.insVba; g.dax += r.insDax; }
-        }
-        const wilSorted = Array.from(wilMap.entries()).sort((a, b) => b[1].vba - a[1].vba).slice(0, 12);
-        const labels = wilSorted.map(x => x[0]);
-        const vbaVals = wilSorted.map(x => Math.round(x[1].vba));
-        const daxVals = wilSorted.map(x => Math.round(x[1].dax));
-
-        const ctxBar = document.getElementById('wilayahBarChart').getContext('2d');
-        if (state.wilayahChart) {
-          state.wilayahChart.data.labels = labels;
-          state.wilayahChart.data.datasets[0].data = vbaVals;
-          state.wilayahChart.data.datasets[1].data = daxVals;
-          state.wilayahChart.options.scales.x.ticks.color = textCol;
-          state.wilayahChart.options.scales.y.ticks.color = textCol;
-          state.wilayahChart.options.scales.y.grid.color = gridCol;
-          state.wilayahChart.options.plugins.legend.labels.color = textCol;
-          state.wilayahChart.update();
-        } else {
-          state.wilayahChart = new Chart(ctxBar, {
-            type: 'bar',
-            data: {
-              labels,
-              datasets: [
-                { label: 'VBA FormulaPartial', data: vbaVals, backgroundColor: '#D95D39', borderRadius: 6 },
-                { label: 'Power BI DAX', data: daxVals, backgroundColor: '#0D9488', borderRadius: 6 },
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { position: 'top', labels: { color: textCol, font: { size: 11, weight: 'bold' } } } },
-              scales: {
-                x: { ticks: { color: textCol, font: { size: 10 } }, grid: { display: false } },
-                y: { ticks: { color: textCol, font: { size: 10 }, callback: v => formatNumber(v) }, grid: { color: gridCol } }
-              },
-              onClick: (_e, els) => {
-                if (!els.length) return;
-                const w = state.wilayahChart.data.labels[els[0].index];
-                state.filters.wilayah = state.filters.wilayah === w ? 'ALL' : w;
-                document.getElementById('slicerWilayah').value = state.filters.wilayah;
-                updateCabangSlicer();
-                recomputeAndRender();
-              }
-            }
-          });
-        }
-
-        // 2. Donut Chart Distribusi Rekonsiliasi
-        const causeKeys = Object.keys(CAUSE_COLORS);
-        const counts = causeKeys.map(k => allPicRows.filter(r => r.cause === k).length);
-        const diffTotal = allPicRows.filter(r => r.isDiff).length;
-
-        document.getElementById('rekonLegend').innerHTML = causeKeys.map((k, i) => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/80">
-            <span class="w-2 h-2 rounded-full" style="background:${CAUSE_COLORS[k]}"></span>
-            <span class="truncate max-w-[130px]" title="${k}">${k.split(' (')[0]}</span>
-            <span class="text-slate-400">(${counts[i]})</span>
-          </span>
-        `).join('');
-
-        const centerPlugin = {
-          id: 'rekonCenter',
-          afterDraw(chart) {
-            const { ctx, chartArea } = chart;
-            if (!chartArea) return;
-            const cx = (chartArea.left + chartArea.right) / 2;
-            const cy = (chartArea.top + chartArea.bottom) / 2;
-            const dark = document.documentElement.classList.contains('dark');
-            ctx.save();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.font = '800 26px "JetBrains Mono", monospace';
-            ctx.fillStyle = dark ? '#F8FAFC' : '#1E293B';
-            ctx.fillText(chart.config.options._centerMain || '0', cx, cy - 7);
-            ctx.font = '600 10px "Inter", sans-serif';
-            ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
-            ctx.fillText(chart.config.options._centerSub || 'PIC', cx, cy + 14);
-            ctx.restore();
-          }
-        };
-
-        const ctxDonut = document.getElementById('rekonDonutChart').getContext('2d');
-        if (state.rekonChart) {
-          state.rekonChart.data.datasets[0].data = counts;
-          state.rekonChart.data.datasets[0].borderColor = isDark ? '#131D33' : '#FFFFFF';
-          state.rekonChart.options._centerMain = `${diffTotal}`;
-          state.rekonChart.options._centerSub = `Selisih / ${allPicRows.length} PIC`;
-          state.rekonChart.update();
-        } else {
-          state.rekonChart = new Chart(ctxDonut, {
-            type: 'doughnut',
-            plugins: [centerPlugin],
-            data: {
-              labels: causeKeys,
-              datasets: [{ data: counts, backgroundColor: causeKeys.map(k => CAUSE_COLORS[k]), borderColor: isDark ? '#131D33' : '#FFFFFF', borderWidth: 2 }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              cutout: '60%',
-              _centerMain: `${diffTotal}`,
-              _centerSub: `Selisih / ${allPicRows.length} PIC`,
-              plugins: { legend: { display: false } },
-              onClick: (_e, els) => {
-                if (!els.length) return;
-                const isMatchSlice = els[0].index === 0;
-                const target = isMatchSlice ? 'MATCH' : 'DIFF';
-                state.filters.rekon = state.filters.rekon === target ? 'ALL' : target;
-                document.getElementById('slicerRekon').value = state.filters.rekon;
-                recomputeAndRender();
-              }
-            }
-          });
-        }
+        renderDonutChart(picRows);
+        renderCompare();
       }
 
       function renderPicTable() {
         const rows = state.filteredPicRows;
         const t = state.totals;
-        const tbody = document.getElementById('picCompareBody');
-        const tfoot = document.getElementById('picCompareFoot');
+        const tbody = document.getElementById('picMatrixBody');
+        const tfoot = document.getElementById('picMatrixFoot');
 
-        document.querySelectorAll('#picCompareTable thead th[data-sort]').forEach((th) => {
+        document.querySelectorAll('#picMatrixTable thead th[data-sort]').forEach((th) => {
           const ind = th.querySelector('.sort-ind');
           if (ind) ind.textContent = th.dataset.sort === state.sort.col ? (state.sort.dir === 'asc' ? '▲' : '▼') : '';
         });
@@ -2871,57 +2523,36 @@
         const slice = rows.slice(start, end);
 
         if (!rows.length) {
-          tbody.innerHTML = `<tr><td colspan="17" class="text-center py-8 !bg-transparent !text-slate-500">Tidak ada PIC sesuai filter.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 !bg-transparent !text-slate-500">Tidak ada data PIC sesuai filter.</td></tr>`;
         } else {
-          tbody.innerHTML = slice.map(r => {
-            const dAcCls = Math.abs(r.deltaAcLt) >= 1 ? 'text-[#DC2626] dark:text-rose-400 font-bold' : 'text-emerald-600 dark:text-emerald-400';
-            const dInsCls = Math.abs(r.deltaIns) >= 1 ? 'text-[#DC2626] dark:text-rose-400 font-bold' : 'text-emerald-600 dark:text-emerald-400';
-            const badgeCls = r.isDiff
-              ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
-              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
-            return `
-              <tr data-pic-row="${escapeHtml(r.picId)}" class="cursor-pointer">
-                <td title="Klik untuk Drilldown PIC">${escapeHtml(r.picId)}</td>
-                <td class="max-w-[150px] truncate">${escapeHtml(r.namaPic)}</td>
-                <td class="text-right font-mono">${formatNumber(r.bebanAwal)}</td>
-                <td class="text-right font-mono">${formatNumber(r.bbnSlsVba)}</td>
-                <td class="text-right font-mono">${formatNumber(r.bbnSlsDax)}</td>
-                <td class="text-right font-mono">${formatPercent(r.achVba)}</td>
-                <td class="text-right font-mono">${formatPercent(r.achDax)}</td>
-                <td class="text-right font-mono">${formatNumber(r.acLtVba)}</td>
-                <td class="text-right font-mono">${formatNumber(r.acLtDax)}</td>
-                <td class="text-right font-mono ${dAcCls}">${formatSigned(r.deltaAcLt)}</td>
-                <td class="text-right font-mono">${formatNumber(r.insVba)}</td>
-                <td class="text-right font-mono">${formatNumber(r.insDax)}</td>
-                <td class="text-right font-mono ${dInsCls}">${formatSigned(r.deltaIns)}</td>
-                <td class="text-right font-mono">${r.insDenda > 0 ? formatNumber(r.insDenda) : '-'}</td>
-                <td class="text-right font-mono font-semibold">${formatNumber(r.allVba)}</td>
-                <td class="text-right font-mono font-semibold">${formatNumber(r.allDax)}</td>
-                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(r.cause)}</span></td>
-              </tr>
-            `;
-          }).join('');
+          tbody.innerHTML = slice.map(r => `
+            <tr data-pic-row="${escapeHtml(r.picId)}" class="cursor-pointer">
+              <td title="${escapeHtml(r.namaPic)} — Klik untuk Detail">${escapeHtml(r.picId)}</td>
+              <td class="text-right font-mono">${formatNumber(r.totalAcLtPartial)}</td>
+              <td class="text-right font-mono">${formatNumber(r.bebanAwal)}</td>
+              <td class="text-right font-mono">${formatNumber(r.bbnSls)}</td>
+              <td class="text-right font-mono">${formatPercent(r.actSls)}</td>
+              <td class="text-right font-mono font-semibold">${formatPercent(r.achPerf)}</td>
+              <td class="text-right font-mono font-semibold">${formatNumber(r.totalInsentifPartial)}</td>
+              <td class="text-right font-mono">${formatNumber(r.pendapatanDenda)}</td>
+              <td class="text-right font-mono">${r.insentifDenda > 0 ? formatNumber(r.insentifDenda) : ''}</td>
+              <td class="text-right font-mono font-bold">${formatNumber(r.insentifAll)}</td>
+            </tr>
+          `).join('');
         }
 
         tfoot.innerHTML = `
           <tr>
             <td>Total</td>
-            <td>${formatNumber(rows.length)} PIC</td>
+            <td class="text-right font-mono">${formatNumber(t.totalAcLtPartial)}</td>
             <td class="text-right font-mono">${formatNumber(t.bebanAwal)}</td>
-            <td class="text-right font-mono">${formatNumber(t.bbnSlsVba)}</td>
-            <td class="text-right font-mono">${formatNumber(t.bbnSlsDax)}</td>
-            <td class="text-right font-mono">${formatPercent(t.achVba)}</td>
-            <td class="text-right font-mono">${formatPercent(t.achDax)}</td>
-            <td class="text-right font-mono">${formatNumber(t.acLtVba)}</td>
-            <td class="text-right font-mono">${formatNumber(t.acLtDax)}</td>
-            <td class="text-right font-mono">${formatSigned(t.deltaAcLt)}</td>
-            <td class="text-right font-mono">${formatNumber(t.insVba)}</td>
-            <td class="text-right font-mono">${formatNumber(t.insDax)}</td>
-            <td class="text-right font-mono">${formatSigned(t.deltaIns)}</td>
-            <td class="text-right font-mono">${formatNumber(t.insDenda)}</td>
-            <td class="text-right font-mono">${formatNumber(t.allVba)}</td>
-            <td class="text-right font-mono">${formatNumber(t.allDax)}</td>
-            <td></td>
+            <td class="text-right font-mono">${formatNumber(t.bbnSls)}</td>
+            <td class="text-right font-mono">${formatPercent(t.actSls)}</td>
+            <td class="text-right font-mono">${formatPercent(t.achPerf)}</td>
+            <td class="text-right font-mono">${formatNumber(t.totalInsentifPartial)}</td>
+            <td class="text-right font-mono">${formatNumber(t.pendapatanDenda)}</td>
+            <td class="text-right font-mono">${formatNumber(t.insentifDenda)}</td>
+            <td class="text-right font-mono">${formatNumber(t.insentifAll)}</td>
           </tr>
         `;
 
@@ -2931,196 +2562,313 @@
         document.getElementById('btnPicNext').disabled = state.picPageIndex >= totalPages - 1;
       }
 
-      function renderAuditTable() {
-        const f = state.filters;
-        const q = f.searchAudit.trim().toLowerCase();
-        const filtered = state.auditRows.filter(r => {
-          if (f.wilayah !== 'ALL' && r.wil !== f.wilayah) return false;
-          if (f.auditOnlyDiff && Math.abs(r.diffAc) < 1) return false;
-          if (q && !r.noKontrak.toLowerCase().includes(q) && !r.picId.toLowerCase().includes(q)) return false;
-          return true;
+      function renderDonutChart(allPicRows) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const counts = BUCKETS.map(b => allPicRows.filter(r => r.bucket === b.key).length);
+        const totalPic = allPicRows.length;
+
+        const legendEl = document.getElementById('donutLegend');
+        legendEl.innerHTML = BUCKETS.map((b, i) => {
+          const active = state.filters.bucket === b.key;
+          return `
+            <button type="button" data-bucket-btn="${b.key}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition ${
+                active ? 'border-slate-900 dark:border-sky-400 bg-slate-100 dark:bg-slate-800 shadow-sm'
+                       : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70'
+              }">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color}"></span>
+              <span>${b.key}</span>
+              <span class="text-slate-400 font-mono">(${counts[i]})</span>
+            </button>
+          `;
+        }).join('');
+
+        legendEl.querySelectorAll('[data-bucket-btn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.bucketBtn;
+            state.filters.bucket = state.filters.bucket === k ? null : k;
+            state.picPageIndex = 0;
+            recomputeAndRender();
+          });
         });
 
-        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-        if (state.auditPageIndex >= totalPages) state.auditPageIndex = 0;
-        const start = state.auditPageIndex * PAGE_SIZE;
-        const end = Math.min(filtered.length, start + PAGE_SIZE);
-        const slice = filtered.slice(start, end);
+        const centerTextPlugin = {
+          id: 'chartPicCenter',
+          afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+            const cx = (chartArea.left + chartArea.right) / 2;
+            const cy = (chartArea.top + chartArea.bottom) / 2;
+            const dark = document.documentElement.classList.contains('dark');
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 34px "Inter", sans-serif';
+            ctx.fillStyle = dark ? '#F8FAFC' : '#1E293B';
+            ctx.fillText(String(chart.config.options._centerCount ?? 0), cx, cy);
+            ctx.restore();
+          }
+        };
 
-        document.getElementById('auditScopeBadge').textContent = `(${formatNumber(filtered.length)} baris audit tersimpan)`;
-        const tbody = document.getElementById('auditContractBody');
-
-        if (!slice.length) {
-          tbody.innerHTML = `<tr><td colspan="24" class="text-center py-8 !bg-transparent !text-slate-500">Tidak ada baris kontrak audit sesuai filter.</td></tr>`;
+        const ctx = document.getElementById('chartPicDonut').getContext('2d');
+        if (state.donutChart) {
+          state.donutChart.data.datasets[0].data = counts;
+          state.donutChart.data.datasets[0].borderColor = isDark ? '#131D33' : '#FFFFFF';
+          state.donutChart.options._centerCount = totalPic;
+          state.donutChart.update();
         } else {
-          tbody.innerHTML = slice.map(r => {
-            const isDiff = Math.abs(r.diffAc) >= 1;
-            return `
-              <tr>
-                <td class="font-mono">${escapeHtml(r.noKontrak)}</td>
-                <td>${escapeHtml(r.wil)}</td>
-                <td>${escapeHtml(r.tipe)}</td>
-                <td class="text-right font-mono">${r.pembKe}</td>
-                <td class="text-right font-mono">${formatNumber(r.h)}</td>
-                <td class="text-right font-mono">${formatNumber(r.ambc)}</td>
-                <td class="text-center font-mono">${escapeHtml(r.duedate || '-')}</td>
-                <td class="text-right font-mono">${r.ltTime !== null && r.ltTime !== undefined ? r.ltTime : '-'}</td>
-                <td class="text-center font-bold">${escapeHtml(r.tipeLt)}</td>
-                <td class="text-right font-mono">${r.pctLt ? formatPercent(r.pctLt) : '-'}</td>
-                <td class="text-right font-mono">${formatNumber(r.acLtColV)}</td>
-                <td class="text-right font-mono">${formatNumber(r.kth)}</td>
-                <td class="text-right font-mono">${formatNumber(r.acFix)}</td>
-                <td class="text-center font-bold">${escapeHtml(r.assign)}</td>
-                <td class="text-right font-mono">${formatNumber(r.acTerbentuk)}</td>
-                <td class="text-right font-mono font-bold text-[#D95D39] dark:text-[#F97352]">${formatNumber(r.acLeadTimeVba)}</td>
-                <td class="text-center font-mono">${escapeHtml(r.tglPenugasan || '-')}</td>
-                <td class="font-mono">${escapeHtml(r.picId)}</td>
-                <td>${escapeHtml(r.statDp)}</td>
-                <td class="text-right font-mono">${formatNumber(r.kkh)}</td>
-                <td>${escapeHtml(r.statExcRs)}</td>
-                <td class="text-right font-mono font-bold text-[#0D9488] dark:text-teal-400">${formatNumber(r.acLtDax)}</td>
-                <td class="text-right font-mono font-bold ${isDiff ? 'text-[#DC2626] dark:text-rose-400' : 'text-emerald-600'}">${formatSigned(r.diffAc)}</td>
-                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDiff ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'}">${escapeHtml(r.cause)}</span></td>
-              </tr>
-            `;
-          }).join('');
+          state.donutChart = new Chart(ctx, {
+            type: 'doughnut',
+            plugins: [centerTextPlugin],
+            data: {
+              labels: BUCKETS.map(b => b.key),
+              datasets: [{
+                data: counts,
+                backgroundColor: BUCKETS.map(b => b.color),
+                borderColor: isDark ? '#131D33' : '#FFFFFF',
+                borderWidth: 3,
+                hoverOffset: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '56%',
+              _centerCount: totalPic,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => {
+                      const pct = totalPic > 0 ? ((c.raw / totalPic) * 100).toFixed(1) : '0.0';
+                      return ` ${c.label}: ${formatNumber(c.raw)} PIC (${pct}%)`;
+                    }
+                  }
+                }
+              },
+              onClick: (_ev, els) => {
+                if (!els.length) return;
+                const k = BUCKETS[els[0].index].key;
+                state.filters.bucket = state.filters.bucket === k ? null : k;
+                state.picPageIndex = 0;
+                recomputeAndRender();
+              }
+            }
+          });
         }
-
-        document.getElementById('auditPageInfo').textContent = filtered.length ? `Menampilkan ${formatNumber(start + 1)}–${formatNumber(end)} dari ${formatNumber(filtered.length)} baris` : 'Menampilkan 0 baris';
-        document.getElementById('auditPageBadge').textContent = `${state.auditPageIndex + 1} / ${totalPages}`;
-        document.getElementById('btnAuditPrev').disabled = state.auditPageIndex <= 0;
-        document.getElementById('btnAuditNext').disabled = state.auditPageIndex >= totalPages - 1;
       }
 
-      function renderFormulaReferenceTab() {
-        const rows = [
-          ['R', 'DUEDATE_AWAL', '=VLOOKUP(D2,DP!H:EU,18,0)', 'LOOKUPVALUE(MSTLKP[DUEDATE_AWAL], ...)', 'Sama'],
-          ['S', 'LT TIME', '=IF(AD2="BELUM SELESAI","",I2-R2)', 'DATEDIFF(TglDuedate, Tgl Bayar, DAY)', 'Beda di tanggal < due date'],
-          ['T', 'TIPE LT', 'VLOOKUP(S2, HK2!$B$51:$E$56, 2, 1)', 'SWITCH(TRUE(), SelisihHari -30..>21)', 'Tergantung STAT AMBC'],
-          ['U', '% LT', 'VLOOKUP(T2, HK2!$C$51:$E$56, 3, 0)', 'SWITCH(TIPE LT, LT1 2.6% .. LT5 1%)', 'Sama'],
-          ['V', 'AC LT', '=IF(H2>K2,K2,H2)', 'Cap per baris terhadap AMBC', 'Sama'],
-          ['W', 'PINJAMAN KTH', '=XLOOKUP(D2,Lisbook!BY,BH,0,0,1)', 'MAX(MST_LISBOOK[NILAI PINJAMAN])', 'YA (First vs Max)'],
-          ['X', 'AC LEAD TIME', '=IFERROR(U2*AA2,0)', 'IndeksPersen * ACFixAdjusted', 'Akumulasi selisih'],
-          ['Y', 'AC FIX', 'MIN(H2, MIN(SUMIFS,K2)-W2-SUMIFS(<J2))', 'CumSum(<=Seq) - Current_H', 'YA (Duplicate Pemb. Ke)'],
-          ['Z', 'STATUS ASSIGN', '=IF(AB2="","N","Y")', 'IF(TGL LKP PERTAMA > 0, "Y", "N")', 'Sama'],
-          ['AA', 'AC TERBENTUK', 'NTBMUSIMAN & W2<=0 -> Y2 * 35%', 'LOMBOK/SUMBAWA & MUSIMAN & KKH=0 -> 35%', 'Tergantung W & AD'],
-          ['AB', 'TGL PENUGASAN PERTAMA', '=IF(VLOOKUP(D2,DP!H:EU,120,0)=0,"",...)', 'MSTLKP[TGL LKP PERTAMA]', 'Sama'],
-          ['AC', 'PIC_INSENTIF', '=VLOOKUP(D2,DP!$H:$EF,127,0)', 'LOOKUPVALUE(MSTLKP[PIC_INSENTIF], ...)', 'Sama'],
-          ['AD', 'STAT AMBC DP', '=VLOOKUP(D2,DP!H:EF,61,0)', 'STAT_AMBC EXC RS (Override MST_RS)', 'YA (RS Override)'],
-        ];
-        document.getElementById('formulaMapBody').innerHTML = rows.map(r => `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-            <td class="px-3 py-2 font-mono font-bold text-[#D95D39] dark:text-sky-400">${r[0]}</td>
-            <td class="px-3 py-2 font-bold">${r[1]}</td>
-            <td class="px-3 py-2 font-mono text-[11px]">${escapeHtml(r[2])}</td>
-            <td class="px-3 py-2 font-mono text-[11px]">${escapeHtml(r[3])}</td>
-            <td class="px-3 py-2 text-center">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r[4].startsWith('YA') ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${r[4]}</span>
-            </td>
-          </tr>
-        `).join('');
+      
+      // =======================================================================
+      // PERBANDINGAN: A (Dashboard Insentif) vs B (Dashboard Insentif Musiman)
+      // =======================================================================
+      state.cmp = { col: 'selisih', dir: 'desc', page: 0, search: '', onlyMus: false, chart: null };
+
+      function cmpRows() {
+        const q = state.cmp.search.trim().toLowerCase();
+        const rows = state.picRows.map((r) => ({ ...r, selisihPct: r.insentifAll > 0 ? r.selisih / r.insentifAll : 0 })).filter((r) => {
+          if (state.cmp.onlyMus && !(r.bahanMusiman > 0)) return false;
+          if (q && !r.picId.toLowerCase().includes(q) && !String(r.namaPic).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const { col, dir } = state.cmp;
+        const txt = ['picId', 'namaPic', 'wilayah'].includes(col);
+        rows.sort((a, b) => {
+          if (col === 'picId') { const na = Number(a.picId), nb = Number(b.picId); if (!isNaN(na) && !isNaN(nb)) return dir === 'asc' ? na - nb : nb - na; }
+          if (txt) return dir === 'asc' ? String(a[col]).localeCompare(String(b[col])) : String(b[col]).localeCompare(String(a[col]));
+          return dir === 'asc' ? a[col] - b[col] : b[col] - a[col];
+        });
+        return rows;
       }
 
-      function openDrilldownModal(picId) {
+      function signedNum(v) { const n = Math.round(v); return (n > 0 ? '+' : '') + formatNumber(n); }
+      function signedCls(v) { return Math.round(v) > 0 ? 'text-emerald-600 dark:text-emerald-400' : (Math.round(v) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'); }
+
+      function renderCompare() {
+        const page = document.getElementById('pageCompare');
+        if (!page || !state.picRows) return;
+
+        // Sinkron slicer wilayah/cabang dengan halaman View
+        document.getElementById('cmpWilayah').innerHTML = document.getElementById('slicerWilayah').innerHTML;
+        document.getElementById('cmpWilayah').value = state.filters.wilayah;
+        document.getElementById('cmpCabang').innerHTML = document.getElementById('slicerCabang').innerHTML;
+        document.getElementById('cmpCabang').value = state.filters.cabang;
+        document.getElementById('cmpWarn').classList.toggle('hidden', !state.cubeRows.some((r) => r.length < 12));
+
+        const rows = cmpRows();
+        const T = rows.reduce((a, r) => {
+          a.A += r.insentifAll; a.B += r.insentifAllMus; a.mus += r.bahanMusiman;
+          if (Math.round(r.selisih) > 0) a.up++; else if (Math.round(r.selisih) < 0) a.down++; else a.same++;
+          return a;
+        }, { A: 0, B: 0, mus: 0, up: 0, down: 0, same: 0 });
+        const diff = T.B - T.A;
+
+        const card = (label, val, sub, cls = '') => `
+          <div class="elevated-card rounded-2xl px-4 py-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</div>
+            <div class="text-lg font-extrabold font-mono tabular-nums ${cls}">${val}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${sub}</div>
+          </div>`;
+        document.getElementById('cmpKpi').innerHTML =
+          card('A: Dashboard Insentif', formatNumber(T.A), `${rows.length} PIC`) +
+          card('B: Insentif Musiman', formatNumber(T.B), 'indeks musiman') +
+          card('Selisih (B − A)', signedNum(diff), T.A > 0 ? `${(diff / T.A * 100).toFixed(2).replace('.', ',')}% dari A` : '-', signedCls(diff)) +
+          card('PIC Naik', formatNumber(T.up), 'B lebih besar dari A', 'text-emerald-600 dark:text-emerald-400') +
+          card('PIC Turun', formatNumber(T.down), 'B lebih kecil dari A', 'text-rose-600 dark:text-rose-400') +
+          card('Bahan Musiman', formatNumber(T.mus), `${formatNumber(T.same)} PIC tanpa selisih`);
+
+        // Tabel
+        const maxP = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1);
+        if (state.cmp.page > maxP) state.cmp.page = 0;
+        const start = state.cmp.page * PAGE_SIZE;
+        document.getElementById('cmpBody').innerHTML = rows.slice(start, start + PAGE_SIZE).map((r) => `
+          <tr>
+            <td>${escapeHtml(r.picId)}</td>
+            <td>${escapeHtml(r.namaPic)}</td>
+            <td>${escapeHtml(r.wilayah)}</td>
+            <td class="text-right font-mono">${r.bahanMusiman ? formatNumber(r.bahanMusiman) : ''}</td>
+            <td class="text-right font-mono">${formatPercent(r.achPerf)}</td>
+            <td class="text-right font-mono">${formatNumber(r.insentifAll)}</td>
+            <td class="text-right font-mono font-semibold">${formatNumber(r.insentifAllMus)}</td>
+            <td class="text-right font-mono font-bold ${signedCls(r.selisih)}">${signedNum(r.selisih)}</td>
+            <td class="text-right font-mono ${signedCls(r.selisih)}">${r.selisihPct ? (r.selisihPct > 0 ? '+' : '') + formatPercent(r.selisihPct) : ''}</td>
+          </tr>`).join('') || '<tr><td colspan="9" class="text-center py-6 text-slate-500">Tidak ada data.</td></tr>';
+        document.getElementById('cmpFoot').innerHTML = `
+          <tr><td>TOTAL</td><td></td><td></td>
+            <td class="text-right font-mono">${formatNumber(T.mus)}</td><td></td>
+            <td class="text-right font-mono">${formatNumber(T.A)}</td>
+            <td class="text-right font-mono">${formatNumber(T.B)}</td>
+            <td class="text-right font-mono">${signedNum(diff)}</td>
+            <td class="text-right font-mono">${T.A > 0 ? formatPercent(diff / T.A) : ''}</td></tr>`;
+        document.getElementById('cmpPageInfo').textContent = `Menampilkan ${rows.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, rows.length)} dari ${formatNumber(rows.length)} PIC`;
+        document.getElementById('cmpPageBadge').textContent = `${state.cmp.page + 1} / ${maxP + 1}`;
+        document.getElementById('cmpPrev').disabled = state.cmp.page <= 0;
+        document.getElementById('cmpNext').disabled = state.cmp.page >= maxP;
+        document.getElementById('cmpSortInd').textContent = '';
+        document.querySelectorAll('#cmpTable thead th[data-cmp]').forEach((th) => {
+          th.dataset.active = th.dataset.cmp === state.cmp.col ? '1' : '';
+          th.style.color = th.dataset.cmp === state.cmp.col ? '#FBBF24' : '';
+        });
+
+        // Chart per wilayah
+        if (typeof Chart === 'undefined' || page.classList.contains('hidden')) return;
+        const byW = new Map();
+        for (const r of rows) {
+          const w = r.wilayah || '-';
+          const o = byW.get(w) || { A: 0, B: 0 };
+          o.A += r.insentifAll; o.B += r.insentifAllMus; byW.set(w, o);
+        }
+        const list = Array.from(byW.entries()).sort((a, b) => Math.abs(b[1].B - b[1].A) - Math.abs(a[1].B - a[1].A)).slice(0, 14);
+        const isDark = document.documentElement.classList.contains('dark');
+        const tick = isDark ? '#CBD5E1' : '#475569';
+        const grid = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)';
+        if (state.cmp.chart) state.cmp.chart.destroy();
+        state.cmp.chart = new Chart(document.getElementById('cmpChart'), {
+          type: 'bar',
+          data: {
+            labels: list.map((x) => x[0]),
+            datasets: [
+              { label: 'A: Insentif', data: list.map((x) => x[1].A / 1e6), backgroundColor: '#2F80ED', borderRadius: 3 },
+              { label: 'B: Musiman', data: list.map((x) => x[1].B / 1e6), backgroundColor: '#D95D39', borderRadius: 3 },
+            ],
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tick, font: { size: 11 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtPct.format(c.parsed.x)} jt` } } },
+            scales: { x: { ticks: { color: tick }, grid: { color: grid } }, y: { ticks: { color: tick, font: { size: 10 } }, grid: { display: false } } },
+          },
+        });
+      }
+
+      function exportCompareExcel() {
+        const data = cmpRows().map((r) => ({
+          PIC_INSENTIF: r.picId, NAMA: r.namaPic, WILAYAH: r.wilayah, CABANG: r.cabang,
+          BAHAN_MUSIMAN: r.bahanMusiman, ACH_PERF: Number(r.achPerf.toFixed(4)),
+          A_INSENTIF_ALL: Math.round(r.insentifAll), B_INSENTIF_MUSIMAN: Math.round(r.insentifAllMus),
+          SELISIH: Math.round(r.selisih), PCT_SELISIH: Number(r.selisihPct.toFixed(4)),
+        }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Perbandingan_Musiman');
+        XLSX.writeFile(wb, `Perbandingan_Insentif_Musiman_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      }
+
+      function openPicDetailModal(picId) {
         const pic = state.picRows.find(r => r.picId === picId);
         if (!pic) return;
 
-        document.getElementById('modalTitle').textContent = `Drilldown PIC: ${pic.picId} — ${pic.namaPic}`;
-        document.getElementById('modalSubtitle').textContent = `${pic.jabatan} • ${pic.cabang} (${pic.wilayah}) • Status: ${pic.cause}`;
+        document.getElementById('modalTitle').textContent = `PIC ${pic.picId} — ${pic.namaPic}`;
+        document.getElementById('modalSubtitle').textContent = `${pic.jabatan} • ${pic.cabang} (${pic.wilayah}) • Bucket: ${pic.bucket}`;
 
         const cards = [
-          { l: 'BEBAN / SLS VBA vs DAX', v: `${pic.bebanAwal} / ${pic.bbnSlsVba} vs ${pic.bbnSlsDax}` },
-          { l: '% ACH VBA vs DAX', v: `${formatPercent(pic.achVba)} vs ${formatPercent(pic.achDax)}` },
-          { l: 'AC LT VBA vs DAX', v: `${formatNumber(pic.acLtVba)} vs ${formatNumber(pic.acLtDax)}` },
-          { l: 'Δ AC LEAD TIME', v: formatSigned(pic.deltaAcLt) },
-          { l: 'INSENTIF VBA vs DAX', v: `${formatNumber(pic.insVba)} vs ${formatNumber(pic.insDax)}` },
-          { l: 'Δ INSENTIF / DENDA', v: `${formatSigned(pic.deltaIns)} / ${formatNumber(pic.insDenda)}` },
+          { l: 'BEBAN / SELESAI', v: `${formatNumber(pic.bebanAwal)} / ${formatNumber(pic.bbnSls)}` },
+          { l: '% ACT / % ACH_PERF', v: `${formatPercent(pic.actSls)} / ${formatPercent(pic.achPerf)}` },
+          { l: 'PENGALI / GARANSI', v: `${(pic.pengali * 100).toFixed(0)}% / ${formatNumber(pic.garansi)}` },
+          { l: 'HITUNGAN vs FINAL', v: `${formatNumber(pic.hitungan)} → ${formatNumber(pic.totalInsentifPartial)}` },
+          { l: 'PENDAPATAN DENDA', v: formatNumber(pic.pendapatanDenda) },
+          { l: 'INSENTIF DENDA / ALL', v: `${formatNumber(pic.insentifDenda)} / ${formatNumber(pic.insentifAll)}` },
         ];
-        document.getElementById('modalScorecardGrid').innerHTML = cards.map(c => `
+        document.getElementById('modalBreakdownGrid').innerHTML = cards.map(c => `
           <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div class="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">${c.l}</div>
             <div class="font-mono font-bold mt-0.5">${c.v}</div>
           </div>
         `).join('');
 
-        const contracts = state.auditRows.filter(c => c.picId === picId);
+        const contracts = state.contractsByPic[picId] || [];
         const tbody = document.getElementById('modalContractBody');
         if (!contracts.length) {
-          tbody.innerHTML = `<tr><td colspan="15" class="text-center py-6 text-slate-500">Tidak ada rincian kontrak audit tersimpan untuk PIC ini (seluruh kontrak match atau di luar sampel).</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-500">Tidak ada sampel kontrak partial tersimpan untuk PIC ini.</td></tr>`;
         } else {
           tbody.innerHTML = contracts.map(c => `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
               <td class="px-2.5 py-1.5 font-mono font-bold">${escapeHtml(c.noKontrak)}</td>
+              <td class="px-2.5 py-1.5">${escapeHtml(c.wil)}</td>
+              <td class="px-2.5 py-1.5">${escapeHtml(c.tipe)}</td>
               <td class="px-2.5 py-1.5 text-right font-mono">${c.pembKe}</td>
               <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.h)}</td>
               <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.ambc)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono">${c.ltTime !== null ? c.ltTime : '-'}</td>
-              <td class="px-2.5 py-1.5 text-center font-bold">${escapeHtml(c.tipeLt)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.kth)}</td>
               <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.kkh)}</td>
-              <td class="px-2.5 py-1.5">${escapeHtml(c.statDp)}</td>
-              <td class="px-2.5 py-1.5">${escapeHtml(c.statExcRs)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.acTerbentuk)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono font-bold text-[#D95D39]">${formatNumber(c.acLeadTimeVba)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono font-bold text-[#0D9488]">${formatNumber(c.acLtDax)}</td>
-              <td class="px-2.5 py-1.5 text-right font-mono font-bold ${Math.abs(c.diffAc) >= 1 ? 'text-[#DC2626]' : 'text-emerald-600'}">${formatSigned(c.diffAc)}</td>
-              <td class="px-2.5 py-1.5 text-[11px]">${escapeHtml(c.cause)}</td>
+              <td class="px-2.5 py-1.5 text-center font-bold">${escapeHtml(c.tipeLt)}</td>
+              <td class="px-2.5 py-1.5 text-right font-mono">${formatNumber(c.acTotalPartial)}</td>
+              <td class="px-2.5 py-1.5 text-right font-mono font-bold text-[#0D9488] dark:text-teal-400">${formatNumber(c.acLtPartial)}</td>
             </tr>
           `).join('');
         }
 
-        const m = document.getElementById('drilldownModal');
+        const m = document.getElementById('picDetailModal');
         m.classList.remove('hidden');
         m.classList.add('flex');
       }
 
       // =======================================================================
-      // 7. EXPORT EXCEL MULTI-SHEET & SNAPSHOT JSON
+      // 7. EXPORT EXCEL & SNAPSHOT JSON
       // =======================================================================
-      function exportComparisonExcel() {
+      function exportExcel() {
         if (!state.filteredPicRows.length) {
           showToast('Tidak ada data untuk di-export.', 'warning');
           return;
         }
-        const wb = XLSX.utils.book_new();
-        const picSheet = state.filteredPicRows.map(r => ({
+        const sheetData = state.filteredPicRows.map(r => ({
           PIC_INSENTIF: r.picId,
           NAMA_PIC: r.namaPic,
-          WILAYAH: r.wilayah,
-          CABANG: r.cabang,
+          NAMA_WILAYAH: r.wilayah,
+          NAMA_CABANG: r.cabang,
+          TOTAL_AC_LT_PARTIAL: Math.round(r.totalAcLtPartial),
           BEBAN_AWAL: r.bebanAwal,
-          BBN_SLS_VBA: r.bbnSlsVba,
-          BBN_SLS_DAX: r.bbnSlsDax,
-          ACH_PERF_VBA_PCT: Number((r.achVba * 100).toFixed(2)),
-          ACH_PERF_DAX_PCT: Number((r.achDax * 100).toFixed(2)),
-          AC_LT_VBA: Math.round(r.acLtVba),
-          AC_LT_DAX: Math.round(r.acLtDax),
-          DELTA_AC_LT: Math.round(r.deltaAcLt),
-          INSENTIF_PARTIAL_VBA: Math.round(r.insVba),
-          INSENTIF_PARTIAL_DAX: Math.round(r.insDax),
-          DELTA_INSENTIF: Math.round(r.deltaIns),
-          INSENTIF_DENDA: Math.round(r.insDenda),
-          INSENTIF_ALL_VBA: Math.round(r.allVba),
-          INSENTIF_ALL_DAX: Math.round(r.allDax),
-          STATUS_PENYEBAB: r.cause
+          BBN_SLS: r.bbnSls,
+          PCT_ACT_SLS: Number((r.actSls * 100).toFixed(2)),
+          PCT_ACH_PERF: Number((r.achPerf * 100).toFixed(2)),
+          TOTAL_INSENTIF_PARTIAL: Math.round(r.totalInsentifPartial),
+          PENDAPATAN_DENDA: Math.round(r.pendapatanDenda),
+          INSENTIF_DENDA: Math.round(r.insentifDenda),
+          INSENTIF_ALL: Math.round(r.insentifAll),
+          CHART_PERCENTAGE: r.bucket
         }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(picSheet), 'Perbandingan_PIC');
-
-        if (state.auditRows.length) {
-          const auditSheet = state.auditRows.map(c => ({
-            NO_KONTRAK: c.noKontrak, WILAYAH: c.wil, TIPE: c.tipe, PEMBAYARAN_KE: c.pembKe,
-            AC_PER_TGL: c.h, AMBC: c.ambc, DUEDATE_AWAL: c.duedate, LT_TIME: c.ltTime,
-            TIPE_LT: c.tipeLt, PCT_LT: c.pctLt, AC_LT_V: c.acLtColV, PINJAMAN_KTH_VBA: c.kth,
-            AC_FIX_VBA: c.acFix, STATUS_ASSIGN: c.assign, AC_TERBENTUK_VBA: c.acTerbentuk,
-            AC_LEAD_TIME_VBA: c.acLeadTimeVba, TGL_PENUGASAN: c.tglPenugasan, PIC_INSENTIF: c.picId,
-            STAT_AMBC_DP: c.statDp, PINJAMAN_KKH_DAX: c.kkh, STAT_EXC_RS_DAX: c.statExcRs,
-            AC_LT_PARTIAL_DAX: c.acLtDax, DELTA_AC_LT: c.diffAc, PENYEBAB: c.cause
-          }));
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditSheet), 'Audit_13_Kolom_VBA');
-        }
-
-        XLSX.writeFile(wb, `Perbandingan_VBA_vs_DAX_${new Date().toISOString().slice(0, 10)}.xlsx`);
-        showToast('Export Excel Perbandingan (.xlsx) berhasil diunduh!', 'success');
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetData), 'Rekap_Insentif_PIC');
+        XLSX.writeFile(wb, `Dashboard_Insentif_PIC_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast('Export Excel (.xlsx) berhasil diunduh!', 'success');
       }
 
       function downloadSnapshotJson() {
@@ -3129,26 +2877,27 @@
           updatedAt: state.updatedAt || new Date().toISOString(),
           meta: state.meta || {},
           cubeRows: state.cubeRows,
+          picOverallBucket: state.picOverallBucket,
           dendaByPic: state.dendaByPic,
-          auditRows: state.auditRows
+          contractsByPic: state.contractsByPic
         };
         const blob = new Blob([JSON.stringify(snap)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'dashboard-vba-compare.json';
+        a.download = 'dashboard-data.json';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('Snapshot dashboard-vba-compare.json berhasil diunduh!', 'success');
+        showToast('Snapshot dashboard-data.json berhasil diunduh!', 'success');
       }
 
       // =======================================================================
-      // 8. REALISTIC INDONESIAN SAMPLE DATA (45 PICs, ~600 ROWS, EDGE CASES)
+      // 8. REALISTIC BUILT-IN SIMULATED DATASET (~60 PICs, ~2,500 CONTRACTS)
       // =======================================================================
-      function buildSampleSnapshot() {
-        let seed = 20261207;
+      function buildSimulatedSnapshot() {
+        let seed = 20261015;
         const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
         const regions = [
@@ -3167,88 +2916,71 @@
         ];
 
         const cubeRows = [];
+        const picOverallBucket = {};
         const dendaByPic = {};
-        const auditRows = [];
-        let contractSeq = 2026100001;
+        const contractsByPic = {};
+        let cSeq = 2026100001;
 
-        for (let p = 0; p < 45; p++) {
-          const picId = String(10500 + p * 73);
+        for (let p = 0; p < 60; p++) {
+          const picId = String(10100 + p * 89);
           const picName = names[p % names.length];
           const reg = regions[p % regions.length];
           const cab = reg.cabs[p % reg.cabs.length];
-          const jabatan = p < 38 ? 'CREDIT MARKETING OFFICER' : 'FIELD COLLECTOR';
+          const jabatan = p < 50 ? 'CREDIT MARKETING OFFICER' : 'FIELD COLLECTOR';
           const isNtb = reg.wil.startsWith('LOMBOK') || reg.wil.startsWith('SUMBAWA');
 
-          let bbnAwal = 0, bbnSlsVba = 0, bbnSlsDax = 0, acLtVba = 0, acLtDax = 0;
-          let cntRs = 0, cntLis = 0, cntDup = 0;
+          // Distribute performance across the 4 buckets (~70% >96%, ~12% 94-96%, ~8% 92-94%, ~10% <92%)
+          const bebanAwal = 35 + Math.floor(rand() * 20);
+          let targetRate = 0.965 + rand() * 0.035;
+          if (p % 10 === 8) targetRate = 0.87 + rand() * 0.03;
+          else if (p % 12 === 5) targetRate = 0.905 + rand() * 0.015;
+          else if (p % 8 === 3) targetRate = 0.925 + rand() * 0.015;
 
-          const numContracts = 12 + (p % 4); // ~600 total rows
-          for (let c = 0; c < numContracts; c++) {
-            const noKontrak = String(contractSeq++);
-            const tipe = (isNtb && c % 2 === 0) ? 'MUSIMAN' : 'REGULER';
-            const ambc = 1200000 + Math.floor(rand() * 2500000);
-            const h = Math.round(ambc * (0.75 + rand() * 0.35));
-            const ltTime = Math.floor(rand() * 18) - 3;
-            const tipeLt = ltTime <= 3 ? 'LT 1' : (ltTime <= 7 ? 'LT 2' : (ltTime <= 14 ? 'LT 3' : 'LT 4'));
-            const rate = tipeLt === 'LT 1' ? 0.026 : (tipeLt === 'LT 2' ? 0.025 : (tipeLt === 'LT 3' ? 0.015 : 0.0125));
+          const bbnSls = Math.min(bebanAwal, Math.max(1, Math.round(bebanAwal * targetRate)));
+          const achPerf = (bbnSls / bebanAwal) / 0.98;
+          let bucket = '< 92%';
+          if (achPerf >= 0.96) bucket = '> 96%';
+          else if (achPerf >= 0.94) bucket = '94% - 96%';
+          else if (achPerf >= 0.92) bucket = '92% - 94%';
+          picOverallBucket[picId] = bucket;
 
-            // Inject intentional variance edge cases on select PICs/contracts
-            const isRsCase = (p % 4 === 0 && c === 0);
-            const isLisbookCase = (p % 5 === 1 && c === 1);
-            const isDupCase = (p % 6 === 2 && c === 2);
+          let totalAcLt = 0, totalAcLtB = 0, musCount = 0;
+          const sample = [];
+          for (let c = 0; c < bebanAwal; c++) {
+            const noKontrak = String(cSeq++);
+            const tipe = (isNtb && c % 3 === 0) ? 'MUSIMAN' : 'REGULER';
+            const ambc = 1000000 + Math.floor(rand() * 2200000);
+            const h = Math.round(ambc * (0.75 + rand() * 0.3));
+            const kkh = rand() < 0.1 ? 300000 : 0;
+            const acTot = Math.max(0, Math.min(h, ambc - kkh));
+            const isSls = c < bbnSls;
+            const tipeLt = isSls ? (rand() < 0.65 ? 'LT 1' : (rand() < 0.85 ? 'LT 2' : 'LT 3')) : '';
+            const rate = tipeLt === 'LT 1' ? 0.026 : (tipeLt === 'LT 2' ? 0.025 : (tipeLt === 'LT 3' ? 0.015 : 0));
+            const adj = (isNtb && tipe === 'MUSIMAN' && kkh === 0) ? acTot * 0.35 : acTot;
+            const acLt = rate * adj;
+            totalAcLt += acLt;
+            const rateB = tipe === 'MUSIMAN' ? (tipeLt === 'LT 1' ? 0.01 : (tipeLt === 'LT 2' ? 0.0075 : (tipeLt === 'LT 3' ? 0.0063 : 0))) : rate;
+            totalAcLtB += rateB * acTot;
+            if (tipe === 'MUSIMAN') musCount++;
 
-            const statDp = 'SELESAI';
-            const statExcRs = isRsCase ? 'BELUM SELESAI' : 'SELESAI';
-            const kth = isLisbookCase ? 400000 : 0;
-            const kkh = isLisbookCase ? 950000 : 0;
-
-            bbnAwal++;
-            bbnSlsVba++;
-            if (statExcRs === 'SELESAI') bbnSlsDax++;
-
-            const factorVba = (isNtb && tipe === 'MUSIMAN' && kth <= 0) ? 0.35 : 1;
-            const factorDax = (isNtb && tipe === 'MUSIMAN' && kkh <= 0) ? 0.35 : 1;
-
-            let acFixVba = Math.max(0, Math.min(h, Math.min(h, ambc) - kth));
-            let acTotDax = Math.max(0, Math.min(h, Math.min(h, ambc) - kkh));
-            if (isDupCase) {
-              // Simulate duplicate Pembayaran Ke = 2 where DAX deducts sibling row
-              acTotDax = Math.max(0, acFixVba - Math.round(h * 0.45));
-            }
-
-            const vbaVal = rate * acFixVba * factorVba;
-            const daxVal = statExcRs === 'SELESAI' ? (rate * acTotDax * factorDax) : 0;
-            acLtVba += vbaVal;
-            acLtDax += daxVal;
-
-            const diffAc = vbaVal - daxVal;
-            let cause = 'MATCH (Δ = 0)';
-            if (Math.abs(diffAc) >= 1) {
-              if (isRsCase) { cause = 'RS Override (STAT_AMBC DP vs EXC RS)'; cntRs++; }
-              else if (isLisbookCase) { cause = 'Lisbook First vs Max (KTH vs KKH)'; cntLis++; }
-              else if (isDupCase) { cause = 'Duplicate Pembayaran Ke (SUMIFS < vs <=)'; cntDup++; }
-            }
-
-            if (Math.abs(diffAc) >= 1 || auditRows.length < 180) {
-              auditRows.push({
-                noKontrak, wil: reg.wil, tipe, pembKe: isDupCase ? 2 : 1, h, ambc,
-                duedate: '2026-10-10', ltTime, tipeLt, pctLt: rate, acLtColV: Math.min(h, ambc),
-                kth, acFix: Math.round(acFixVba), assign: 'Y', acTerbentuk: Math.round(acFixVba * factorVba),
-                acLeadTimeVba: Math.round(vbaVal), tglPenugasan: '2026-10-02', picId, statDp,
-                kkh, statExcRs, acLtDax: Math.round(daxVal), diffAc: Math.round(diffAc), cause
+            if (sample.length < 10) {
+              sample.push({
+                noKontrak, wil: reg.wil, tipe, pembKe: 1, h, ambc, kkh,
+                tipeLt: tipeLt || '-', acTotalPartial: Math.round(acTot), acLtPartial: Math.round(acLt)
               });
             }
           }
 
-          cubeRows.push([picId, picName, 'Y', 'C0', reg.wil, 'Y', jabatan, cab, bbnAwal, bbnSlsVba, bbnSlsDax, Math.round(acLtVba), Math.round(acLtDax), cntRs, cntLis, cntDup, 0]);
-          if (rand() < 0.6) dendaByPic[picId] = Math.floor(rand() * 3300000);
+          contractsByPic[picId] = sample;
+          cubeRows.push([picId, picName, 'Y', 'C0', reg.wil, 'Y', jabatan, cab, bebanAwal, bbnSls, Math.round(totalAcLt), Math.round(totalAcLtB), musCount]);
+          if (rand() < 0.65) dendaByPic[picId] = Math.floor(rand() * 3400000);
         }
 
-        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, dendaByPic, auditRows };
+        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, dendaByPic, contractsByPic };
       }
 
       // =======================================================================
-      // 9. ROUTING, SUB-TABS, THEME & EVENT BINDINGS
+      // 9. ROUTING, THEME & EVENT BINDINGS
       // =======================================================================
       function parseRouteAndMode() {
         const params = new URLSearchParams(window.location.search);
@@ -3261,38 +2993,27 @@
         const hash = (window.location.hash || '').replace('#', '').toLowerCase();
         const qp = (params.get('page') || '').toLowerCase();
         let target = hash || qp || 'view';
-        if (target !== 'upload' || state.readonly) target = 'view';
+        if (!['upload', 'compare'].includes(target) || (target === 'upload' && state.readonly)) target = 'view';
         navigateToPage(target, false);
       }
 
       function navigateToPage(page, pushHash = true) {
         if (page === 'upload' && state.readonly) page = 'view';
         state.currentPage = page;
-        const isView = page === 'view';
-        document.getElementById('pageView').classList.toggle('hidden', !isView);
-        document.getElementById('pageUpload').classList.toggle('hidden', isView);
+        document.getElementById('pageView').classList.toggle('hidden', page !== 'view');
+        document.getElementById('pageCompare').classList.toggle('hidden', page !== 'compare');
+        document.getElementById('pageUpload').classList.toggle('hidden', page !== 'upload');
 
         const activeCls = 'bg-[#D95D39] dark:bg-sky-600 text-white shadow-sm';
         const idleCls = 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
-        document.getElementById('navBtnView').className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${isView ? activeCls : idleCls}`;
-        document.getElementById('navBtnUpload').className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${!isView ? activeCls : idleCls} ${state.readonly ? 'hidden' : ''}`;
+        const base = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap';
+        document.getElementById('navBtnView').className = `${base} ${page === 'view' ? activeCls : idleCls}`;
+        document.getElementById('navBtnCompare').className = `${base} ${page === 'compare' ? activeCls : idleCls}`;
+        document.getElementById('navBtnUpload').className = `${base} ${page === 'upload' ? activeCls : idleCls} ${state.readonly ? 'hidden' : ''}`;
 
         if (pushHash && window.location.hash !== `#${page}`) window.location.hash = `#${page}`;
-        if (isView) {
-          if (state.wilayahChart) state.wilayahChart.resize();
-          if (state.rekonChart) state.rekonChart.resize();
-        }
-      }
-
-      function switchSubTab(tab) {
-        state.activeSubTab = tab;
-        ['pic', 'audit', 'formula'].forEach(k => {
-          document.getElementById(`subTab${k.charAt(0).toUpperCase() + k.slice(1)}`).classList.toggle('hidden', k !== tab);
-          const btn = document.getElementById(`subTabBtn${k.charAt(0).toUpperCase() + k.slice(1)}`);
-          btn.className = k === tab
-            ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#D95D39] dark:bg-sky-600 text-white shadow-sm transition'
-            : 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-        });
+        if (page === 'view' && state.donutChart) state.donutChart.resize();
+        if (page === 'compare') renderCompare();
       }
 
       function applyTheme(theme) {
@@ -3301,12 +3022,30 @@
         document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
         document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
         document.getElementById('themeLabel').textContent = isDark ? 'Soft Sunrise' : 'Starry-Sky';
-        try { localStorage.setItem('vba_dax_compare_theme', theme); } catch (_) {}
-        if (state.picRows.length) renderCharts(state.picRows);
+        try { localStorage.setItem('dax_pic_theme_v1', theme); } catch (_) {}
+        if (state.picRows.length) { renderDonutChart(state.picRows); renderCompare(); }
       }
 
       function bindEvents() {
         document.getElementById('navBtnView').addEventListener('click', () => navigateToPage('view'));
+        document.getElementById('navBtnCompare').addEventListener('click', () => navigateToPage('compare'));
+        const cmpRefresh = () => { state.cmp.page = 0; saveSlicersToStorage(); recomputeAndRender(); };
+        document.getElementById('cmpWilayah').addEventListener('change', (e) => {
+          state.filters.wilayah = e.target.value; document.getElementById('slicerWilayah').value = e.target.value; updateCabangSlicer(); cmpRefresh();
+        });
+        document.getElementById('cmpCabang').addEventListener('change', (e) => {
+          state.filters.cabang = e.target.value; document.getElementById('slicerCabang').value = e.target.value; cmpRefresh();
+        });
+        document.getElementById('cmpSearch').addEventListener('input', (e) => { state.cmp.search = e.target.value; state.cmp.page = 0; renderCompare(); });
+        document.getElementById('cmpOnlyMus').addEventListener('change', (e) => { state.cmp.onlyMus = e.target.checked; state.cmp.page = 0; renderCompare(); });
+        document.getElementById('cmpExport').addEventListener('click', exportCompareExcel);
+        document.getElementById('cmpPrev').addEventListener('click', () => { if (state.cmp.page > 0) { state.cmp.page--; renderCompare(); } });
+        document.getElementById('cmpNext').addEventListener('click', () => { state.cmp.page++; renderCompare(); });
+        document.querySelectorAll('#cmpTable thead th[data-cmp]').forEach((th) => th.addEventListener('click', () => {
+          const c = th.dataset.cmp;
+          if (state.cmp.col === c) state.cmp.dir = state.cmp.dir === 'desc' ? 'asc' : 'desc'; else { state.cmp.col = c; state.cmp.dir = 'desc'; }
+          renderCompare();
+        }));
         document.getElementById('navBtnUpload').addEventListener('click', () => navigateToPage('upload'));
         document.getElementById('btnGoUploadShortcut').addEventListener('click', () => navigateToPage('upload'));
         document.getElementById('btnBackToView').addEventListener('click', () => navigateToPage('view'));
@@ -3318,30 +3057,11 @@
           url.searchParams.set('page', 'view');
           url.searchParams.set('mode', 'readonly');
           url.hash = '#view';
-          showToast(copyToClipboard(url.toString()) ? 'Link View (Read-Only) disalin!' : 'Gagal menyalin otomatis.', 'success');
+          showToast(copyToClipboard(url.toString()) ? 'Link View (Read-Only) berhasil disalin!' : 'Gagal menyalin link.', 'success');
         });
 
         document.getElementById('btnThemeToggle').addEventListener('click', () => {
           applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
-        });
-
-        // Sub-tabs
-        document.querySelectorAll('[data-subtab]').forEach(btn => {
-          btn.addEventListener('click', () => switchSubTab(btn.dataset.subtab));
-        });
-
-        // Bar Chart metric toggle
-        document.getElementById('btnChartAcLt').addEventListener('click', () => {
-          state.barChartMetric = 'acLt';
-          document.getElementById('btnChartAcLt').className = 'px-3 py-1 rounded-lg text-xs font-bold bg-[#D95D39] dark:bg-sky-600 text-white transition';
-          document.getElementById('btnChartInsentif').className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
-          renderCharts(state.picRows);
-        });
-        document.getElementById('btnChartInsentif').addEventListener('click', () => {
-          state.barChartMetric = 'insentif';
-          document.getElementById('btnChartInsentif').className = 'px-3 py-1 rounded-lg text-xs font-bold bg-[#D95D39] dark:bg-sky-600 text-white transition';
-          document.getElementById('btnChartAcLt').className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
-          renderCharts(state.picRows);
         });
 
         // Upload page events
@@ -3355,7 +3075,8 @@
         });
         document.getElementById('btnClearSavedDb').addEventListener('click', async () => {
           await clearSnapshotIdb();
-          applySnapshotToState(buildSampleSnapshot(), 'Simulasi');
+          try { localStorage.removeItem(SLICER_STORAGE_KEY); } catch (_) {}
+          applySnapshotToState(buildSimulatedSnapshot(), 'Data Simulasi');
           populateSlicers(true);
           recomputeAndRender();
           showToast('Data tersimpan di IndexedDB dihapus. Kembali ke Data Simulasi.', 'info');
@@ -3380,24 +3101,31 @@
         });
         document.getElementById('btnStartProcess').addEventListener('click', runStage2Process);
         document.getElementById('btnDownloadJson').addEventListener('click', downloadSnapshotJson);
-        document.getElementById('btnExportExcel').addEventListener('click', exportComparisonExcel);
+        document.getElementById('btnExportExcel').addEventListener('click', exportExcel);
 
         // Slicers
-        document.getElementById('slicerStatusAssign').addEventListener('change', (e) => { state.filters.statusAssign = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerCycleAwal').addEventListener('change', (e) => { state.filters.cycleAwal = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerWilayah').addEventListener('change', (e) => { state.filters.wilayah = e.target.value; updateCabangSlicer(); state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerValidasiPic').addEventListener('change', (e) => { state.filters.validasiPic = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerJabatan').addEventListener('change', (e) => { state.filters.jabatan = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerCabang').addEventListener('change', (e) => { state.filters.cabang = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('slicerRekon').addEventListener('change', (e) => { state.filters.rekon = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('btnResetFilters').addEventListener('click', () => { populateSlicers(true); recomputeAndRender(); });
+        document.getElementById('slicerStatusAssign').addEventListener('change', (e) => { state.filters.statusAssign = e.target.value; state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+        document.getElementById('slicerCycleAwal').addEventListener('change', (e) => { state.filters.cycleAwal = e.target.value; state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+        document.getElementById('slicerWilayah').addEventListener('change', (e) => { state.filters.wilayah = e.target.value; updateCabangSlicer(); state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+        document.getElementById('slicerValidasiPic').addEventListener('change', (e) => { state.filters.validasiPic = e.target.value; state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+        document.getElementById('slicerJabatan').addEventListener('change', (e) => { state.filters.jabatan = e.target.value; state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+        document.getElementById('slicerCabang').addEventListener('change', (e) => { state.filters.cabang = e.target.value; state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); });
+
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+          try { localStorage.removeItem(SLICER_STORAGE_KEY); } catch (_) {}
+          populateSlicers(true);
+          recomputeAndRender();
+        });
+        document.getElementById('btnClearBucketFilter').addEventListener('click', () => {
+          state.filters.bucket = null;
+          state.picPageIndex = 0;
+          recomputeAndRender();
+        });
 
         // Search, Sort & Pagination
         document.getElementById('searchPicInput').addEventListener('input', (e) => { state.filters.searchPic = e.target.value; state.picPageIndex = 0; recomputeAndRender(); });
-        document.getElementById('searchAuditInput').addEventListener('input', (e) => { state.filters.searchAudit = e.target.value; state.auditPageIndex = 0; renderAuditTable(); });
-        document.getElementById('chkAuditOnlyDiff').addEventListener('change', (e) => { state.filters.auditOnlyDiff = e.target.checked; state.auditPageIndex = 0; renderAuditTable(); });
 
-        document.querySelectorAll('#picCompareTable thead th[data-sort]').forEach(th => {
+        document.querySelectorAll('#picMatrixTable thead th[data-sort]').forEach(th => {
           th.addEventListener('click', () => {
             const c = th.dataset.sort;
             if (state.sort.col === c) state.sort.dir = state.sort.dir === 'desc' ? 'asc' : 'desc';
@@ -3408,60 +3136,57 @@
 
         document.getElementById('btnPicPrev').addEventListener('click', () => { if (state.picPageIndex > 0) { state.picPageIndex--; renderPicTable(); } });
         document.getElementById('btnPicNext').addEventListener('click', () => { if ((state.picPageIndex + 1) * PAGE_SIZE < state.filteredPicRows.length) { state.picPageIndex++; renderPicTable(); } });
-        document.getElementById('btnAuditPrev').addEventListener('click', () => { if (state.auditPageIndex > 0) { state.auditPageIndex--; renderAuditTable(); } });
-        document.getElementById('btnAuditNext').addEventListener('click', () => { state.auditPageIndex++; renderAuditTable(); });
 
-        // Drilldown Modal
-        document.getElementById('picCompareBody').addEventListener('click', (e) => {
+        // Detail PIC Modal
+        document.getElementById('picMatrixBody').addEventListener('click', (e) => {
           const tr = e.target.closest('tr[data-pic-row]');
-          if (tr) openDrilldownModal(tr.dataset.picRow);
+          if (tr) openPicDetailModal(tr.dataset.picRow);
         });
         document.getElementById('btnCloseModal').addEventListener('click', () => {
-          document.getElementById('drilldownModal').classList.add('hidden');
-          document.getElementById('drilldownModal').classList.remove('flex');
+          document.getElementById('picDetailModal').classList.add('hidden');
+          document.getElementById('picDetailModal').classList.remove('flex');
         });
-        document.getElementById('drilldownModal').addEventListener('click', (e) => {
-          if (e.target.id === 'drilldownModal') { e.target.classList.add('hidden'); e.target.classList.remove('flex'); }
+        document.getElementById('picDetailModal').addEventListener('click', (e) => {
+          if (e.target.id === 'picDetailModal') { e.target.classList.add('hidden'); e.target.classList.remove('flex'); }
         });
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') { document.getElementById('drilldownModal').classList.add('hidden'); document.getElementById('drilldownModal').classList.remove('flex'); }
+          if (e.key === 'Escape') { document.getElementById('picDetailModal').classList.add('hidden'); document.getElementById('picDetailModal').classList.remove('flex'); }
         });
       }
 
       async function initApp() {
         let savedTheme = 'light';
-        try { savedTheme = localStorage.getItem('vba_dax_compare_theme') || 'light'; } catch (_) {}
+        try { savedTheme = localStorage.getItem('dax_pic_theme_v1') || 'light'; } catch (_) {}
         applyTheme(savedTheme);
 
         renderSlotCards();
-        renderFormulaReferenceTab();
         bindEvents();
         parseRouteAndMode();
 
-        // Guaranteed Auto-Load Priority: 1) IndexedDB -> 2) ./dashboard-vba-compare.json -> 3) Sample Data
+        // Auto-Load Priority: 1) IndexedDB -> 2) ./dashboard-data.json -> 3) Built-in Simulated Data
         const cached = await loadSnapshotFromIdb();
         if (cached && Array.isArray(cached.cubeRows) && cached.cubeRows.length > 0) {
-          applySnapshotToState(cached, 'IndexedDB');
-          populateSlicers(true);
+          applySnapshotToState(cached, 'Data Upload Terakhir');
+          populateSlicers(true, true);
           recomputeAndRender();
           return;
         }
 
         try {
-          const resp = await fetch('./dashboard-vba-compare.json', { cache: 'no-store' });
+          const resp = await fetch('./dashboard-data.json', { cache: 'no-store' });
           if (resp.ok) {
             const snap = await resp.json();
             if (snap && Array.isArray(snap.cubeRows) && snap.cubeRows.length > 0) {
               applySnapshotToState(snap, 'Snapshot JSON');
-              populateSlicers(true);
+              populateSlicers(true, true);
               recomputeAndRender();
               return;
             }
           }
         } catch (_) {}
 
-        applySnapshotToState(buildSampleSnapshot(), 'Simulasi');
-        populateSlicers(true);
+        applySnapshotToState(buildSimulatedSnapshot(), 'Data Simulasi');
+        populateSlicers(true, false);
         recomputeAndRender();
       }
 
