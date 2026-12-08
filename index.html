@@ -201,6 +201,90 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+  
+    .hidden { display: none !important; }
+    /* ===== Halaman Perbandingan: visual interaktif ===== */
+    .cmp-hero { background: linear-gradient(120deg,#D95D39,#F59E0B); color:#fff; border-radius:1rem; padding:1rem 1.25rem; box-shadow:0 10px 30px rgba(217,93,57,.25); }
+    html.dark .cmp-hero { background: linear-gradient(120deg,#0369A1,#6366F1); box-shadow:0 10px 30px rgba(14,165,233,.2); }
+    .cmp-hero p, .cmp-hero strong { color:#fff; }
+    .vis { padding:1rem; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s; position:relative; }
+    .vis:hover { transform:translateY(-2px); }
+    .vis-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.6rem; }
+    .vis-title { font-size:.9rem; font-weight:800; }
+    .vis-body { position:relative; height:360px; }
+    .vis-tools { display:flex; align-items:center; gap:2px; opacity:0; transition:opacity .15s; position:relative; background:rgba(255,255,255,.95); border:1px solid #E5E7EB; border-radius:.65rem; padding:2px; flex-shrink:0; }
+    html.dark .vis-tools { background:rgba(15,23,42,.95); border-color:#334155; }
+    .vis:hover .vis-tools, .vis.cmp-focus .vis-tools { opacity:1; }
+    .vt { width:28px; height:28px; display:grid; place-items:center; border-radius:.45rem; color:#475569; position:relative; }
+    html.dark .vt { color:#CBD5E1; }
+    .vt:hover { background:#FDE8DF; color:#D95D39; }
+    html.dark .vt:hover { background:#0c4a6e; color:#7DD3FC; }
+    .vt.on { background:#D95D39; color:#fff; }
+    html.dark .vt.on { background:#0EA5E9; }
+    .vt:disabled { opacity:.3; pointer-events:none; }
+    .vt svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .vt-badge { position:absolute; top:-3px; right:-3px; min-width:14px; height:14px; font-size:9px; font-style:normal; font-weight:800; background:#D95D39; color:#fff; border-radius:999px; display:none; place-items:center; padding:0 3px; }
+    .vt-badge.show { display:grid; }
+    .vis-menu { position:absolute; right:0; top:100%; margin-top:4px; z-index:90; min-width:200px; background:#fff; border:1px solid #E5E7EB; border-radius:.7rem; box-shadow:0 12px 30px rgba(0,0,0,.18); padding:4px; }
+    html.dark .vis-menu { background:#0f172a; border-color:#334155; }
+    .vis-menu button { display:block; width:100%; text-align:left; padding:.4rem .6rem; border-radius:.45rem; font-size:.75rem; font-weight:600; }
+    .vis-menu button:hover { background:#FDE8DF; } html.dark .vis-menu button:hover { background:#0c4a6e; }
+    .vis.cmp-focus { position:fixed; inset:1rem; z-index:80; background:#fff; border-radius:1rem; box-shadow:0 30px 80px rgba(0,0,0,.5); overflow:auto; transform:none; }
+    html.dark .vis.cmp-focus { background:#0b1220; }
+    .vis.cmp-focus .vis-body { height:calc(100vh - 9rem); }
+    .vis.cmp-focus .cmp-wrap { max-height:calc(100vh - 11rem); }
+    #pageCompare.cmp-has-focus { z-index:60; }
+    #cmpGroupInner { min-height:100%; }
+    .crumb { font-size:.68rem; font-weight:700; padding:.1rem .55rem; border-radius:999px; background:#EFF6FF; color:#1D4ED8; display:inline-block; margin:2px 2px 0 0; }
+    button.crumb:hover { background:#DBEAFE; }
+    .crumb.lvl { background:#FEF3C7; color:#92400E; } .crumb.rst { background:#F1F5F9; color:#475569; } .crumb.on { background:#D95D39; color:#fff; }
+    html.dark .crumb { background:#0c4a6e; color:#BAE6FD; } html.dark .crumb.lvl { background:#78350F; color:#FDE68A; } html.dark .crumb.rst { background:#1e293b; color:#cbd5e1; }
+    .crumb-sep { color:#94A3B8; font-size:.7rem; margin-right:2px; }
+    .kpi { position:relative; overflow:hidden; padding:.9rem 1rem; border-radius:1rem; transition:transform .2s, box-shadow .2s; }
+    .kpi::before { content:''; position:absolute; inset:0 auto 0 0; width:4px; background:var(--ac); }
+    .kpi:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.14); }
+    .kpi.click { cursor:pointer; } .kpi.sel { outline:2px solid var(--ac); }
+    .kpi .ico { position:absolute; right:.7rem; top:.55rem; font-size:1.4rem; opacity:.3; }
+    .dd { position:relative; }
+    .dd-btn { display:flex; align-items:center; gap:.5rem; min-width:160px; padding:.4rem .7rem; border-radius:.75rem; border:1px solid #E0D2C8; background:#fff; font-size:.75rem; font-weight:600; transition:all .15s; }
+    html.dark .dd-btn { background:#0f172a; border-color:#475569; color:#e2e8f0; }
+    .dd-btn:hover { border-color:#D95D39; }
+    .dd.active .dd-btn { border-color:#D95D39; background:#FFF1EA; } html.dark .dd.active .dd-btn { background:#0c4a6e; border-color:#38bdf8; }
+    .dd-lab { font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; opacity:.6; } .dd-val { flex:1; text-align:left; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dd-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:70; width:290px; background:#fff; border:1px solid #E5E7EB; border-radius:.9rem; box-shadow:0 16px 40px rgba(0,0,0,.2); padding:.6rem; }
+    html.dark .dd-panel { background:#0f172a; border-color:#334155; }
+    .dd-search { width:100%; font-size:.75rem; padding:.4rem .6rem; border-radius:.6rem; border:1px solid #E0D2C8; background:transparent; margin-bottom:.4rem; }
+    html.dark .dd-search { border-color:#475569; }
+    .dd-actions { display:flex; gap:.4rem; margin-bottom:.4rem; } .dd-actions button { font-size:.68rem; font-weight:700; padding:.2rem .6rem; border-radius:.5rem; background:#F1F5F9; } html.dark .dd-actions button { background:#1e293b; }
+    .dd-list { max-height:260px; overflow:auto; }
+    .dd-item { display:flex; align-items:center; gap:.5rem; padding:.28rem .4rem; border-radius:.4rem; font-size:.75rem; cursor:pointer; }
+    .dd-item:hover { background:#FDE8DF; } html.dark .dd-item:hover { background:#0c4a6e; }
+    .chip { font-size:.7rem; font-weight:700; padding:.2rem .6rem; border-radius:999px; background:#FDE8DF; color:#B84A2B; margin:2px 4px 2px 0; transition:all .15s; }
+    .chip:hover { background:#F9C9B6; } .chip.clear { background:#FEE2E2; color:#B91C1C; } .chip.info { background:#E0F2FE; color:#0369A1; cursor:default; }
+    html.dark .chip { background:#0c4a6e; color:#BAE6FD; }
+    .seg { display:inline-flex; background:#F1F5F9; border-radius:.75rem; padding:2px; } html.dark .seg { background:#1e293b; }
+    .seg button { padding:.3rem .7rem; font-size:.72rem; font-weight:700; border-radius:.6rem; }
+    .seg button.on { background:#D95D39; color:#fff; } html.dark .seg button.on { background:#0EA5E9; }
+    .flash { animation: cmpflash 1.2s ease; } @keyframes cmpflash { 0%,100% { box-shadow:none; } 30% { box-shadow:0 0 0 3px #D95D39; } }
+    .cmp-wrap { max-height:68vh; overflow:auto; border-radius:14px; border:1px solid var(--table-border); position:relative; }
+    .cmp-table { border-collapse:separate; border-spacing:0; width:100%; font-size:.78rem; font-variant-numeric:tabular-nums; }
+    .cmp-table th { position:sticky; top:0; z-index:20; background:#111827; color:#F8FAFC; padding:.65rem .75rem; white-space:nowrap; cursor:pointer; user-select:none; font-weight:700; text-align:left; border-bottom:2px solid #334155; transition:background .15s; }
+    .cmp-table th:hover { background:#1f2937; } .cmp-table th.r, .cmp-table td.r { text-align:right; }
+    .cmp-table th .ar { margin-left:5px; font-style:normal; font-size:.65rem; opacity:.4; } .cmp-table th.on { color:#FBBF24; } .cmp-table th.on .ar { opacity:1; }
+    .cmp-table td { padding:.5rem .75rem; white-space:nowrap; border-bottom:1px solid var(--table-border); background:#fff; }
+    html.dark .cmp-table td { background:#0f172a; }
+    .cmp-table tbody tr:nth-child(even) td { background:#FAF6F2; } html.dark .cmp-table tbody tr:nth-child(even) td { background:#131c30; }
+    .cmp-table tbody tr { cursor:pointer; }
+    .cmp-table tbody tr:hover td { background:#FDE8DF; } html.dark .cmp-table tbody tr:hover td { background:#164e63; }
+    .cmp-table .c1 { position:sticky; left:0; z-index:12; min-width:96px; font-weight:800; }
+    .cmp-table .c1w { min-width:240px; }
+    .cmp-table .c2 { position:sticky; left:96px; z-index:12; min-width:210px; max-width:240px; overflow:hidden; text-overflow:ellipsis; box-shadow:2px 0 0 rgba(0,0,0,.06); }
+    .cmp-table th.c1, .cmp-table th.c2 { z-index:30; }
+    .cmp-table tfoot td { position:sticky; bottom:0; z-index:20; background:#111827 !important; color:#fff; font-weight:800; border-top:2px solid #475569; }
+    .cmp-table tfoot td.c1, .cmp-table tfoot td.c2 { z-index:30; }
+    .pill { display:inline-block; padding:.05rem .5rem; border-radius:999px; font-weight:700; font-size:.72rem; }
+    .pill.up { background:#D1FAE5; color:#047857; } .pill.dn { background:#FFE4E6; color:#BE123C; } .pill.z { background:#F1F5F9; color:#64748B; }
+    html.dark .pill.up { background:#064e3b; color:#6ee7b7; } html.dark .pill.dn { background:#4c0519; color:#fda4af; } html.dark .pill.z { background:#1e293b; color:#94a3b8; }
   </style>
 </head>
 <body class="min-h-screen relative">
@@ -437,82 +521,57 @@
        Sumber kolom/sheet sama: MSTLKP, DSET_CRPARTIAL, MST_RS, MST_LISBOOK, MSTDENDA, MSTHRD
        ========================================================================= -->
   <main id="pageCompare" class="hidden relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-4 space-y-4">
-    <section class="elevated-card rounded-2xl px-4 py-3 space-y-1">
-      <h2 class="text-sm sm:text-base font-extrabold">Perbandingan: Dashboard Insentif vs Dashboard Insentif Musiman</h2>
-      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+    <div id="cmpOverlay" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm"></div>
+    <section class="cmp-hero space-y-1">
+      <h2 class="text-base sm:text-lg font-extrabold">Perbandingan: Dashboard Insentif vs Dashboard Insentif Musiman</h2>
+      <p class="text-xs leading-relaxed">
         <strong>A — Dashboard Insentif</strong>: indeks LT reguler (<span id="cmpIdxReg"></span>) untuk semua kontrak; kontrak MUSIMAN wilayah NTB tanpa KKH dikali <span id="cmpNtb"></span>.
         <strong>B — Dashboard Insentif Musiman</strong>: kontrak MUSIMAN memakai indeks musiman (<span id="cmpIdxMus"></span>) tanpa pengali NTB; kontrak REGULER tetap indeks reguler.
         Pengali, garansi, target per cabang, dan insentif denda sama untuk keduanya. Semua angka dapat diubah di menu <strong>Housekeeping</strong>.
       </p>
-      <p id="cmpWarn" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-300">
-        ⚠ Snapshot tersimpan dibuat sebelum fitur ini, jadi skema B belum terhitung. Upload &amp; proses ulang data (MSTLKP + DSET_CRPARTIAL) agar hasil Musiman muncul.
-      </p>
+      <p class="text-[11px] opacity-90">Tip: arahkan kursor ke visual untuk toolbar (drill up/down, level berikutnya, perluas hierarki, focus mode). Klik batang/baris untuk memfilter atau masuk ke level berikutnya.</p>
+      <p id="cmpWarn" class="hidden text-xs font-bold bg-black/25 rounded-lg px-2 py-1 inline-block">⚠ Snapshot lama: skema B belum terhitung. Upload &amp; proses ulang data (MSTLKP + DSET_CRPARTIAL).</p>
     </section>
 
-    <section class="elevated-card rounded-2xl p-3 flex flex-wrap items-end gap-3">
-      <div class="min-w-[160px]">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Wilayah</label>
-        <select id="cmpWilayah" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"></select>
+    <section id="cmpFilterBar" class="elevated-card rounded-2xl p-3 space-y-2">
+      <div class="flex flex-wrap items-end gap-2">
+        <div id="cmpDD" class="flex flex-wrap gap-2"></div>
+        <div class="seg" id="cmpArah">
+          <button type="button" data-arah="ALL" class="on">Semua</button><button type="button" data-arah="UP">▲ Naik</button><button type="button" data-arah="DOWN">▼ Turun</button><button type="button" data-arah="SAME">＝ Sama</button>
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2 py-1.5"><input id="cmpOnlyMus" type="checkbox" class="accent-[#D95D39]" /> Hanya bahan musiman</label>
       </div>
-      <div class="min-w-[160px]">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Cabang</label>
-        <select id="cmpCabang" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"></select>
-      </div>
-      <input id="cmpSearch" type="text" placeholder="Cari ID / Nama PIC..."
-        class="w-full sm:w-52 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
-      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-        <input id="cmpOnlyMus" type="checkbox" class="accent-[#D95D39]" /> Hanya PIC dengan bahan musiman
-      </label>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 ml-auto">Slicer lain (Status Assign, Cycle, Validasi, Jabatan) mengikuti halaman View Dashboard.</p>
+      <div id="cmpChips"></div>
     </section>
 
     <section id="cmpKpi" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></section>
 
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-      <div class="xl:col-span-8 elevated-card rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-extrabold">Insentif ALL per PIC: A vs B</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Klik judul kolom untuk mengurutkan.</p>
-          </div>
-          <button id="cmpExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm transition whitespace-nowrap">Export Excel</button>
-        </div>
-        <div class="pbi-table-wrap">
-          <table class="pbi-table" id="cmpTable">
-            <thead>
-              <tr>
-                <th data-cmp="picId" class="text-left">PIC_INSENTIF</th>
-                <th data-cmp="namaPic" class="text-left">NAMA</th>
-                <th data-cmp="wilayah" class="text-left">WILAYAH</th>
-                <th data-cmp="bahanMusiman" class="text-right">BAHAN MUSIMAN</th>
-                <th data-cmp="achPerf" class="text-right">% ACH_PERF</th>
-                <th data-cmp="insentifAll" class="text-right">A: INSENTIF ALL</th>
-                <th data-cmp="insentifAllMus" class="text-right">B: INSENTIF MUSIMAN</th>
-                <th data-cmp="selisih" class="text-right">SELISIH (B−A) <span id="cmpSortInd">▼</span></th>
-                <th data-cmp="selisihPct" class="text-right">% SELISIH</th>
-              </tr>
-            </thead>
-            <tbody id="cmpBody"></tbody>
-            <tfoot id="cmpFoot"></tfoot>
-          </table>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span id="cmpPageInfo">Menampilkan 0 PIC</span>
-          <div class="flex items-center gap-1.5">
-            <button id="cmpPrev" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">‹ Prev</button>
-            <span id="cmpPageBadge" class="px-2 font-mono font-bold">1 / 1</span>
-            <button id="cmpNext" type="button" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">Next ›</button>
-          </div>
-        </div>
+      <div id="vis-group" class="vis elevated-card rounded-2xl xl:col-span-7">
+        <div class="vis-head"><div><div class="vis-title" id="cmpGroupTitle">Total Insentif A vs B</div><div id="cmpGroupCrumb"></div></div><div data-tools="group"></div></div>
+        <div class="vis-body" style="overflow-y:auto"><div id="cmpGroupInner"><canvas id="cmpChart"></canvas></div></div>
       </div>
+      <div id="vis-status" class="vis elevated-card rounded-2xl xl:col-span-5">
+        <div class="vis-head"><div><div class="vis-title">Distribusi Arah Selisih</div><div class="text-[11px] text-slate-500 dark:text-slate-400">Klik irisan untuk memfilter</div></div><div data-tools="status"></div></div>
+        <div class="vis-body"><canvas id="cmpDonut"></canvas></div>
+      </div>
+      <div id="vis-top" class="vis elevated-card rounded-2xl xl:col-span-6">
+        <div class="vis-head"><div><div class="vis-title">15 Selisih Terbesar (B − A)</div><div class="text-[11px] text-slate-500 dark:text-slate-400">Klik batang untuk detail PIC</div></div><div data-tools="top"></div></div>
+        <div class="vis-body"><canvas id="cmpTop"></canvas></div>
+      </div>
+      <div id="vis-scatter" class="vis elevated-card rounded-2xl xl:col-span-6">
+        <div class="vis-head"><div><div class="vis-title">Sebaran A vs B per PIC (juta Rp)</div><div class="text-[11px] text-slate-500 dark:text-slate-400">Di bawah garis putus-putus = B lebih kecil dari A</div></div><div data-tools="scatter"></div></div>
+        <div class="vis-body"><canvas id="cmpScatter"></canvas></div>
+      </div>
+    </section>
 
-      <div class="xl:col-span-4 elevated-card rounded-2xl p-5 space-y-3">
-        <div class="text-center">
-          <h3 class="text-base font-extrabold text-[#1D4ED8] dark:text-sky-400">Total per Wilayah</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">A vs B (juta Rp), urut selisih terbesar</p>
-        </div>
-        <div class="relative h-[420px] w-full"><canvas id="cmpChart"></canvas></div>
+    <section id="vis-table" class="vis elevated-card rounded-2xl">
+      <div class="vis-head">
+        <div><div class="vis-title" id="cmpTableTitle">Insentif ALL per PIC: A vs B</div><div id="cmpTableCrumb"></div><div class="text-[11px] text-slate-500 dark:text-slate-400">Klik judul kolom untuk mengurutkan (kecil↔besar). Semua data ditampilkan — scroll untuk melihat seluruhnya.</div></div>
+        <div class="flex items-center gap-2"><div data-tools="table"></div><button id="cmpExport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm whitespace-nowrap">Export Excel</button></div>
       </div>
+      <div class="cmp-wrap"><table class="cmp-table"><thead id="cmpHead"></thead><tbody id="cmpBody"></tbody><tfoot id="cmpFoot"></tfoot></table></div>
+      <div id="cmpCount" class="text-xs text-slate-500 dark:text-slate-400 mt-2"></div>
     </section>
   </main>
 
@@ -897,6 +956,7 @@
         // ALLEXCEPT(MSTLKP, PIC_INSENTIF) bucket per PIC
         picOverallBucket: {},
         picOverallCnt: null,
+        picOutlet: {},
         dendaByPic: {},
         // Contract sample per PIC for Detail Modal (up to 15 per PIC)
         contractsByPic: {},
@@ -1107,7 +1167,7 @@
 
         const TABLE_WHITELISTS = {
           MST_RS: { 'NO KONTRAK LAMA': 0, 'NO_KONTRAK_LAMA': 0 },
-          MSTHRD: { 'PERSON ID': 0, 'PERSON_ID': 0 },
+          MSTHRD: { 'PERSON ID': 0, 'PERSON_ID': 0, 'NAMA OUTLET': 1, 'NAMA_OUTLET': 1 },
           MST_LISBOOK: {
             'NO. REF KKH': 0, 'NO REF KKH': 0, 'NO_REF_KKH': 0,
             'NILAI PINJAMAN': 1, 'NILAI_PINJAMAN': 1
@@ -1713,6 +1773,7 @@
 
           const rsSet = new Set();
           const hrdSet = new Set();
+          const picOutlet = Object.create(null);
           let hrdUploaded = false;
           const lisbookMaxMap = new Map();
           const dendaByPic = Object.create(null);
@@ -1751,7 +1812,7 @@
               res = await streamFile(f, TABLE_WHITELISTS.MST_RS, 1, (r) => { const id = normId(r[0]); if (id) rsSet.add(id); }, tele);
             } else if (key === 'MSTHRD') {
               hrdUploaded = true;
-              res = await streamFile(f, TABLE_WHITELISTS.MSTHRD, 1, (r) => { const id = normId(r[0]); if (id) hrdSet.add(id); }, tele);
+              res = await streamFile(f, TABLE_WHITELISTS.MSTHRD, 2, (r) => { const id = normId(r[0]); if (id) { hrdSet.add(id); const o = String(r[1] || '').trim(); if (o) picOutlet[id] = o; } }, tele);
             } else if (key === 'MST_LISBOOK') {
               res = await streamFile(f, TABLE_WHITELISTS.MST_LISBOOK, 2, (r) => {
                 const id = normId(r[0]);
@@ -1948,6 +2009,7 @@
             cubeRows,
             picOverallBucket,
             picOverallCnt,
+            picOutlet,
             dendaByPic,
             contractsByPic,
             meta: {
@@ -2288,6 +2350,7 @@
             cubeRows: result.cubeRows,
             picOverallBucket: result.picOverallBucket,
             picOverallCnt: result.picOverallCnt,
+            picOutlet: result.picOutlet,
             dendaByPic: result.dendaByPic,
             contractsByPic: result.contractsByPic
           };
@@ -2367,6 +2430,7 @@
         state.cubeRows = snap.cubeRows || [];
         state.picOverallBucket = snap.picOverallBucket || {};
         state.picOverallCnt = snap.picOverallCnt || null;
+        state.picOutlet = snap.picOutlet || {};
         state.dendaByPic = snap.dendaByPic || {};
         state.contractsByPic = snap.contractsByPic || {};
         updateStatusStrip();
@@ -2558,7 +2622,7 @@
             pengali: insDetail.pengali, garansi: insDetail.garansi, hitungan: insDetail.hitungan,
             totalInsentifPartial: insDetail.final,
             pendapatanDenda, insentifDenda, insentifAll, bucket,
-            target: tgt, totalInsentifMus: insDetailB.final, insentifAllMus, selisih: insentifAllMus - insentifAll
+            target: tgt, outlet: (state.picOutlet && state.picOutlet[g.picId]) || '', totalInsentifMus: insDetailB.final, insentifAllMus, selisih: insentifAllMus - insentifAll
           });
         }
 
@@ -2768,144 +2832,378 @@
 
       
       // =======================================================================
-      // PERBANDINGAN: A (Dashboard Insentif) vs B (Dashboard Insentif Musiman)
+      // PERBANDINGAN A vs B — hierarki, drill, focus mode, filter dropdown
       // =======================================================================
-      state.cmp = { col: 'selisih', dir: 'desc', page: 0, search: '', onlyMus: false, chart: null };
-
-      function cmpRows() {
-        const q = state.cmp.search.trim().toLowerCase();
-        const rows = state.picRows.map((r) => ({ ...r, selisihPct: r.insentifAll > 0 ? r.selisih / r.insentifAll : 0 })).filter((r) => {
-          if (state.cmp.onlyMus && !(r.bahanMusiman > 0)) return false;
-          if (q && !r.picId.toLowerCase().includes(q) && !String(r.namaPic).toLowerCase().includes(q)) return false;
-          return true;
-        });
-        const { col, dir } = state.cmp;
-        const txt = ['picId', 'namaPic', 'wilayah'].includes(col);
-        rows.sort((a, b) => {
-          if (col === 'picId') { const na = Number(a.picId), nb = Number(b.picId); if (!isNaN(na) && !isNaN(nb)) return dir === 'asc' ? na - nb : nb - na; }
-          if (txt) return dir === 'asc' ? String(a[col]).localeCompare(String(b[col])) : String(b[col]).localeCompare(String(a[col]));
-          return dir === 'asc' ? a[col] - b[col] : b[col] - a[col];
-        });
-        return rows;
-      }
+      const HIER = [['wilayah', 'Wilayah', 'wilayah'], ['cabang', 'Cabang', 'cabang'], ['outlet', 'Outlet', 'outlet'], ['pic', 'PIC', 'picId']];
+      const CMP_DIMS = [['wilayah', 'Wilayah'], ['cabang', 'Cabang'], ['outlet', 'Outlet'], ['picId', 'ID PIC'], ['namaPic', 'Nama PIC']];
+      const CMP_COLS = [
+        { k: 'picId', l: 'ID PIC', t: 't', c: 'c1' }, { k: 'namaPic', l: 'NAMA PIC', t: 't', c: 'c2' },
+        { k: 'wilayah', l: 'WILAYAH', t: 't' }, { k: 'cabang', l: 'CABANG', t: 't' }, { k: 'outlet', l: 'OUTLET', t: 't' },
+        { k: 'bahanMusiman', l: 'BAHAN MUSIMAN', t: 'n' }, { k: 'target', l: 'TARGET', t: 'n' }, { k: 'achPerf', l: '% ACH_PERF', t: 'n' },
+        { k: 'insentifAll', l: 'A: INSENTIF ALL', t: 'n' }, { k: 'insentifAllMus', l: 'B: INSENTIF MUSIMAN', t: 'n' },
+        { k: 'selisih', l: 'SELISIH (B−A)', t: 'n' }, { k: 'selisihPct', l: '% SELISIH', t: 'n' },
+      ];
+      const newVs = (level) => ({ level, init: level, expand: 0, scope: {}, drill: false });
+      state.cmp = {
+        col: 'selisih', dir: 'desc', arah: 'ALL', onlyMus: false, focus: null, prev: {}, charts: {}, base: [], curCols: CMP_COLS,
+        sel: { wilayah: new Set(), cabang: new Set(), outlet: new Set(), picId: new Set(), namaPic: new Set() },
+        vs: { group: newVs(0), table: newVs(3) }, groupList: [], tblGroups: [], tblExport: null,
+      };
+      const SVG = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+      const ICON = {
+        up: SVG('<path d="M12 19V5M5 12l7-7 7 7"/>'), down: SVG('<path d="M12 5v14M5 12l7 7 7-7"/>'),
+        dd: SVG('<path d="M7 3v13M3 12l4 4 4-4M17 3v13M13 12l4 4 4-4"/>'), br: SVG('<path d="M12 3v6M12 9 6 15M12 9l6 6M6 15v6M18 15v6"/>'),
+        filter: SVG('<path d="M3 4h18l-7 8v7l-4 2v-9z"/>'), focus: SVG('<path d="M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7"/>'),
+        more: SVG('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
+      };
+      const C_A = '#3B82F6', C_B = '#F97316', C_UP = '#10B981', C_DN = '#F43F5E', C_Z = '#94A3B8';
 
       function signedNum(v) { const n = Math.round(v); return (n > 0 ? '+' : '') + formatNumber(n); }
       function signedCls(v) { return Math.round(v) > 0 ? 'text-emerald-600 dark:text-emerald-400' : (Math.round(v) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'); }
+      function cmpTheme() { const d = document.documentElement.classList.contains('dark'); return { tick: d ? '#CBD5E1' : '#475569', grid: d ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.15)' }; }
+
+      const cmpDimVal = (r, k) => k === 'outlet' ? (r.outlet || '(Tanpa Outlet)') : (k === 'cabang' ? (r.cabang || '-') : String(r[k] == null ? '' : r[k]));
+      const hierVal = (r, i) => i === 3 ? String(r.picId) : cmpDimVal(r, HIER[i][0]);
+      const hierLabel = (r, i) => i === 3 ? `${r.namaPic} (${r.picId})` : hierVal(r, i);
+
+      function cmpBase() {
+        return state.picRows.map((r) => ({ ...r, outlet: r.outlet || '(Tanpa Outlet)', cabang: r.cabang || '-', selisihPct: r.insentifAll > 0 ? r.selisih / r.insentifAll : 0 }));
+      }
+      function cmpFilter(rows, skip, ignoreArah) {
+        const s = state.cmp, sk = Array.isArray(skip) ? skip : [skip];
+        return rows.filter((r) => {
+          for (const [k] of CMP_DIMS) { if (sk.includes(k)) continue; const set = s.sel[k]; if (set.size && !set.has(cmpDimVal(r, k))) return false; }
+          if (s.onlyMus && !(r.bahanMusiman > 0)) return false;
+          if (!ignoreArah && s.arah !== 'ALL') { const d = Math.round(r.selisih); if (s.arah === 'UP' && d <= 0) return false; if (s.arah === 'DOWN' && d >= 0) return false; if (s.arah === 'SAME' && d !== 0) return false; }
+          return true;
+        });
+      }
+      function applyScope(rows, vs) { const keys = Object.keys(vs.scope); return keys.length ? rows.filter((r) => keys.every((i) => hierVal(r, +i) === vs.scope[i])) : rows; }
+      const vsE = (vs) => Math.min(vs.expand, 3 - vs.level);
+      const vsLevelLabel = (vs) => HIER.slice(vs.level, vs.level + vsE(vs) + 1).map((h) => h[1]).join(' › ');
+      function groupRows(rows, vs) {
+        const L = vs.level, E = vsE(vs), m = new Map();
+        for (const r of rows) {
+          const vals = [], labs = [];
+          for (let i = L; i <= L + E; i++) { vals.push(hierVal(r, i)); labs.push(hierLabel(r, i)); }
+          const key = vals.join('\u0001'); let o = m.get(key);
+          if (!o) { o = { vals, label: labs.join(' › '), n: 0, bahanMusiman: 0, insentifAll: 0, insentifAllMus: 0, selisih: 0 }; m.set(key, o); }
+          o.n++; o.bahanMusiman += r.bahanMusiman; o.insentifAll += r.insentifAll; o.insentifAllMus += r.insentifAllMus; o.selisih += r.selisih;
+        }
+        const out = Array.from(m.values()); out.forEach((o) => { o.selisihPct = o.insentifAll > 0 ? o.selisih / o.insentifAll : 0; }); return out;
+      }
+      function vsDrillDown(vs, vals) { const L = vs.level, E = vsE(vs); if (L + E >= 3) return false; vals.forEach((v, j) => { vs.scope[L + j] = v; }); vs.level = L + E + 1; vs.expand = 0; return true; }
+      function vsUp(vs) { if (vs.expand > 0) { vs.expand--; return; } if (vs.level > 0) { vs.level--; Object.keys(vs.scope).forEach((k) => { if (+k >= vs.level) delete vs.scope[k]; }); } }
+      function vsNext(vs) { if (vs.level + vsE(vs) < 3) { vs.level = vs.level + vsE(vs) + 1; vs.expand = 0; } }
+      function vsExpand(vs) { if (vs.level + vsE(vs) < 3) vs.expand++; }
+      function vsReset(vs) { vs.level = vs.init; vs.expand = 0; vs.scope = {}; vs.drill = false; }
+      function sortArr(arr, col, dir, type) {
+        const m = dir === 'asc' ? 1 : -1;
+        arr.sort((a, b) => type === 't' ? m * String(a[col]).localeCompare(String(b[col]), 'id', { numeric: true }) : m * ((a[col] || 0) - (b[col] || 0)));
+        return arr;
+      }
+
+      // ---------- Toolbar visual ----------
+      function visTools(id, caps) {
+        const b = (act, title, icon, cls = '') => `<button type="button" class="vt ${cls}" data-act="${act}" data-vis="${id}" title="${title}">${icon}</button>`;
+        const mi = (act, txt) => `<button type="button" data-act="${act}" data-vis="${id}">${txt}</button>`;
+        return `<div class="vis-tools">${caps.drill ? b('up', 'Drill up', ICON.up, 'vt-up') + (caps.mode ? b('mode', 'Mode drill down: klik data untuk masuk ke level berikutnya', ICON.down, 'vt-mode') : '') + b('next', 'Pergi ke level hierarki berikutnya (semua data)', ICON.dd, 'vt-next') + b('expand', 'Perluas semua satu level ke bawah (Wilayah › Cabang › Outlet › PIC)', ICON.br, 'vt-exp') : ''}${b('filter', 'Filter aktif — klik untuk ke panel filter', ICON.filter + '<i class="vt-badge" data-badge></i>', 'vt-filter')}${b('focus', 'Focus mode (layar penuh, Esc untuk keluar)', ICON.focus, 'vt-focus')}${b('more', 'Opsi lainnya', ICON.more)}
+          <div class="vis-menu hidden" data-menu>${mi('export', '⬇ Export data')}${caps.png ? mi('png', '🖼 Unduh gambar (PNG)') : ''}${caps.drill ? mi('reset', '↺ Reset drill') : mi('reset', '↺ Reset filter arah')}</div></div>`;
+      }
+      function crumbHtml(id) {
+        const vs = state.cmp.vs[id];
+        const parts = Object.keys(vs.scope).map(Number).sort((a, b) => a - b).map((i) => `<button type="button" class="crumb" data-crumb="${id}:${i}" title="Kembali ke level ini">${HIER[i][1]}: ${escapeHtml(vs.scope[i])}</button>`);
+        const dirty = parts.length || vs.expand || vs.level !== vs.init;
+        return `<span class="crumb lvl">Level: ${vsLevelLabel(vs)}</span>` + (parts.length ? '<span class="crumb-sep">›</span>' + parts.join('<span class="crumb-sep">›</span>') : '') +
+          (vs.drill ? '<span class="crumb on">⬇ Klik data untuk drill down</span>' : '') + (dirty ? `<button type="button" class="crumb rst" data-crumb="${id}:reset">⟲ Awal</button>` : '');
+      }
+      function updateToolStates() {
+        const n = (() => { const s = state.cmp; let c = 0; CMP_DIMS.forEach(([k]) => { if (s.sel[k].size) c++; }); if (s.arah !== 'ALL') c++; if (s.onlyMus) c++; return c; })();
+        document.querySelectorAll('.vis').forEach((card) => {
+          const id = card.id.replace('vis-', ''), vs = state.cmp.vs[id];
+          const q = (c) => card.querySelector(c);
+          const bd = q('[data-badge]'); if (bd) { bd.textContent = n; bd.classList.toggle('show', n > 0); }
+          const fo = q('.vt-focus'); if (fo) fo.classList.toggle('on', state.cmp.focus === id);
+          if (vs) {
+            const up = q('.vt-up'), nx = q('.vt-next'), ex = q('.vt-exp'), md = q('.vt-mode');
+            if (up) up.disabled = !(vs.expand > 0 || vs.level > 0);
+            const atEnd = vs.level + vsE(vs) >= 3; if (nx) nx.disabled = atEnd; if (ex) ex.disabled = atEnd;
+            if (md) { md.classList.toggle('on', vs.drill); md.disabled = atEnd; }
+          }
+        });
+      }
+
+      // ---------- Dropdown filter ----------
+      function ddOptions(base, k) {
+        const set = new Set(state.cmp.sel[k]); cmpFilter(base, k).forEach((r) => set.add(cmpDimVal(r, k)));
+        return Array.from(set).sort((x, y) => String(x).localeCompare(String(y), 'id', { numeric: true }));
+      }
+      function renderDd(base) {
+        state.cmp.base = base;
+        document.querySelectorAll('#cmpDD .dd').forEach((el) => {
+          const k = el.dataset.k, sel = state.cmp.sel[k], opts = ddOptions(base, k);
+          const q = el.querySelector('.dd-search').value.trim().toLowerCase();
+          const list = opts.filter((v) => !q || String(v).toLowerCase().includes(q));
+          const lst = el.querySelector('.dd-list'), st = lst.scrollTop;
+          lst.innerHTML = list.slice(0, 600).map((v) => `<label class="dd-item"><input type="checkbox" class="accent-[#D95D39]" data-v="${escapeHtml(v)}" ${sel.has(v) ? 'checked' : ''}><span>${escapeHtml(v)}</span></label>`).join('') +
+            (list.length > 600 ? `<div class="text-[11px] text-slate-500 p-2">+${list.length - 600} lagi — ketik untuk mempersempit</div>` : '') || '<div class="text-xs text-slate-500 p-2">Tidak ada data.</div>';
+          lst.scrollTop = st; el._list = list;
+          el.querySelector('[data-val]').textContent = sel.size === 0 ? `Semua (${opts.length})` : (sel.size === 1 ? Array.from(sel)[0] : `${sel.size} dipilih`);
+          el.classList.toggle('active', sel.size > 0);
+        });
+      }
+      function renderChips() {
+        const s = state.cmp, chips = [];
+        CMP_DIMS.forEach(([k, l]) => s.sel[k].forEach((v) => chips.push(`<button type="button" class="chip" data-chip="v" data-k="${k}" data-v="${escapeHtml(v)}">${l}: ${escapeHtml(v)} ✕</button>`)));
+        if (s.arah !== 'ALL') chips.push(`<button type="button" class="chip" data-chip="arah">Arah: ${{ UP: 'Naik', DOWN: 'Turun', SAME: 'Sama' }[s.arah]} ✕</button>`);
+        if (s.onlyMus) chips.push('<button type="button" class="chip" data-chip="mus">Hanya bahan musiman ✕</button>');
+        if (chips.length) chips.push('<button type="button" class="chip clear" data-chip="all">Hapus semua filter</button>');
+        const f = state.filters, info = [];
+        if (f.wilayah && f.wilayah !== 'ALL') info.push('Wilayah=' + f.wilayah); if (f.cabang && f.cabang !== 'ALL') info.push('Cabang=' + f.cabang);
+        if (info.length) chips.push(`<span class="chip info" title="Ubah di View Dashboard">Slicer View aktif: ${escapeHtml(info.join(', '))}</span>`);
+        document.getElementById('cmpChips').innerHTML = chips.join('');
+      }
+
+      // ---------- KPI ----------
+      function renderKpi(rows, rowsNo) {
+        const T = rows.reduce((a, r) => { a.A += r.insentifAll; a.B += r.insentifAllMus; a.mus += r.bahanMusiman; return a; }, { A: 0, B: 0, mus: 0 });
+        let up = 0, dn = 0, same = 0; rowsNo.forEach((r) => { const d = Math.round(r.selisih); if (d > 0) up++; else if (d < 0) dn++; else same++; });
+        const diff = T.B - T.A, s = state.cmp;
+        const cards = [
+          { id: 'A', ico: '📘', l: 'A · Dashboard Insentif', v: T.A, f: 'n', sub: `${rows.length} PIC`, ac: C_A },
+          { id: 'B', ico: '📙', l: 'B · Insentif Musiman', v: T.B, f: 'n', sub: 'indeks musiman', ac: C_B },
+          { id: 'D', ico: '⚖️', l: 'Selisih (B − A)', v: diff, f: 's', sub: T.A > 0 ? `${(diff / T.A * 100).toFixed(2).replace('.', ',')}% dari A` : '-', ac: diff >= 0 ? C_UP : C_DN, cls: signedCls(diff) },
+          { id: 'UP', ico: '📈', l: 'PIC Naik', v: up, f: 'n', sub: 'B > A · klik untuk filter', ac: C_UP, dir: 'UP' },
+          { id: 'DN', ico: '📉', l: 'PIC Turun', v: dn, f: 'n', sub: 'B < A · klik untuk filter', ac: C_DN, dir: 'DOWN' },
+          { id: 'M', ico: '🌙', l: 'Bahan Musiman', v: T.mus, f: 'n', sub: `${formatNumber(same)} PIC tanpa selisih`, ac: '#8B5CF6' },
+        ];
+        const el = document.getElementById('cmpKpi');
+        el.innerHTML = cards.map((c) => `<div class="kpi elevated-card ${c.dir ? 'click' : ''} ${c.dir && s.arah === c.dir ? 'sel' : ''}" style="--ac:${c.ac}" ${c.dir ? `data-dir="${c.dir}"` : ''}>
+          <span class="ico">${c.ico}</span><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${c.l}</div>
+          <div class="text-lg font-extrabold font-mono tabular-nums ${c.cls || ''}" data-cu data-id="${c.id}" data-to="${c.v}" data-f="${c.f}">${c.f === 's' ? signedNum(c.v) : formatNumber(Math.round(c.v))}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.sub}</div></div>`).join('');
+        el.querySelectorAll('[data-cu]').forEach((n) => {
+          const to = +n.dataset.to, from = s.prev[n.dataset.id] == null ? 0 : s.prev[n.dataset.id]; s.prev[n.dataset.id] = to;
+          const t0 = performance.now(), fmt = (v) => n.dataset.f === 's' ? signedNum(v) : formatNumber(Math.round(v));
+          (function tick(t) { const p = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - p, 3); n.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(tick); })(t0);
+        });
+      }
+
+      // ---------- Charts ----------
+      function cmpMk(key, id, cfg) {
+        if (typeof Chart === 'undefined') return;
+        if (state.cmp.charts[key]) state.cmp.charts[key].destroy();
+        state.cmp.charts[key] = new Chart(document.getElementById(id), cfg);
+      }
+      const hoverPtr = (e, els) => { if (e.native && e.native.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; };
+      function toggleSel(dim, vals) { const set = state.cmp.sel[dim]; const all = vals.every((v) => set.has(v)); vals.forEach((v) => (all ? set.delete(v) : set.add(v))); }
+
+      function renderGroupVis(rows) {
+        const s = state.cmp, vs = s.vs.group, L = vs.level, E = vsE(vs), th = cmpTheme();
+        const skip = []; for (let i = L; i <= L + E; i++) skip.push(HIER[i][2]);
+        const groups = groupRows(applyScope(cmpFilter(s.base, skip), vs), vs).sort((a, b) => b.insentifAll - a.insentifAll);
+        s.groupList = groups;
+        document.getElementById('cmpGroupTitle').textContent = `Total Insentif A vs B — per ${vsLevelLabel(vs)}`;
+        document.getElementById('cmpGroupCrumb').innerHTML = crumbHtml('group');
+        document.getElementById('cmpGroupInner').style.height = Math.max(300, groups.length * 30 + 70) + 'px';
+        const hasSel = skip.some((d) => s.sel[d].size > 0);
+        const isSel = (g) => g.vals.every((v, j) => s.sel[HIER[L + j][2]].has(v));
+        const col = (c) => groups.map((g) => (!hasSel || isSel(g)) ? c : c + '44');
+        cmpMk('group', 'cmpChart', {
+          type: 'bar',
+          data: { labels: groups.map((g) => g.label), datasets: [
+            { label: 'A: Insentif', data: groups.map((g) => g.insentifAll / 1e6), backgroundColor: col(C_A), borderRadius: 4 },
+            { label: 'B: Musiman', data: groups.map((g) => g.insentifAllMus / 1e6), backgroundColor: col(C_B), borderRadius: 4 } ] },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 500, easing: 'easeOutQuart' }, onHover: hoverPtr,
+            onClick: (e, els) => {
+              if (!els.length) return; const g = groups[els[0].index];
+              if (vs.drill) { if (vsDrillDown(vs, g.vals)) renderCompare(); else if (typeof openPicDetailModal === 'function') openPicDetailModal(g.vals[g.vals.length - 1]); }
+              else { g.vals.forEach((v, j) => toggleSel(HIER[L + j][2], [v])); renderCompare(); }
+            },
+            plugins: { legend: { labels: { color: th.tick, font: { size: 11 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtPct.format(c.parsed.x)} jt`, afterBody: (it) => { const g = groups[it[0].dataIndex]; return `Selisih: ${signedNum(g.selisih)} · ${g.n} PIC`; } } } },
+            scales: { x: { ticks: { color: th.tick, callback: (v) => v + ' jt' }, grid: { color: th.grid } }, y: { ticks: { color: th.tick, font: { size: 10 } }, grid: { display: false } } },
+          },
+        });
+      }
+      function renderStatusVis(rowsNo) {
+        const th = cmpTheme(); let up = 0, dn = 0, z = 0;
+        rowsNo.forEach((r) => { const d = Math.round(r.selisih); if (d > 0) up++; else if (d < 0) dn++; else z++; });
+        cmpMk('status', 'cmpDonut', {
+          type: 'doughnut',
+          data: { labels: ['Naik (B > A)', 'Turun (B < A)', 'Sama'], datasets: [{ data: [up, dn, z], backgroundColor: [C_UP, C_DN, C_Z], borderWidth: 2, hoverOffset: 12 }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '62%', animation: { animateRotate: true, duration: 700 }, onHover: hoverPtr,
+            onClick: (e, els) => { if (!els.length) return; const d = ['UP', 'DOWN', 'SAME'][els[0].index]; state.cmp.arah = state.cmp.arah === d ? 'ALL' : d; renderCompare(); },
+            plugins: { legend: { position: 'bottom', labels: { color: th.tick } } } },
+          plugins: [{ id: 'ctr', afterDraw(ch) { const { ctx, chartArea: a } = ch; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = th.tick; ctx.font = '800 22px sans-serif'; ctx.fillText(String(up + dn + z), (a.left + a.right) / 2, (a.top + a.bottom) / 2 + 4); ctx.font = '11px sans-serif'; ctx.fillText('PIC', (a.left + a.right) / 2, (a.top + a.bottom) / 2 + 20); ctx.restore(); } }],
+        });
+      }
+      function renderTopVis(rows) {
+        const th = cmpTheme(), top = rows.slice().sort((a, b) => Math.abs(b.selisih) - Math.abs(a.selisih)).slice(0, 15);
+        cmpMk('top', 'cmpTop', {
+          type: 'bar',
+          data: { labels: top.map((r) => `${String(r.namaPic).slice(0, 22)} (${r.picId})`), datasets: [{ label: 'Selisih (B−A)', data: top.map((r) => Math.round(r.selisih)), backgroundColor: top.map((r) => r.selisih >= 0 ? C_UP : C_DN), borderRadius: 4 }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, onHover: hoverPtr,
+            onClick: (e, els) => { if (els.length && typeof openPicDetailModal === 'function') openPicDetailModal(String(top[els[0].index].picId)); },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `Selisih: ${signedNum(c.parsed.x)}`, afterLabel: (c) => { const r = top[c.dataIndex]; return `A ${formatNumber(Math.round(r.insentifAll))} → B ${formatNumber(Math.round(r.insentifAllMus))}`; } } } },
+            scales: { x: { ticks: { color: th.tick, callback: (v) => formatNumber(v) }, grid: { color: th.grid } }, y: { ticks: { color: th.tick, font: { size: 10 } }, grid: { display: false } } } },
+        });
+      }
+      function renderScatterVis(rows) {
+        const th = cmpTheme(), mx = Math.max(1, ...rows.map((r) => Math.max(r.insentifAll, r.insentifAllMus))) / 1e6;
+        cmpMk('scatter', 'cmpScatter', {
+          type: 'scatter',
+          data: { datasets: [
+            { label: 'PIC', data: rows.map((r) => ({ x: r.insentifAll / 1e6, y: r.insentifAllMus / 1e6, r })), pointBackgroundColor: rows.map((r) => r.selisih > 0 ? C_UP : (r.selisih < 0 ? C_DN : C_Z)), pointRadius: 5, pointHoverRadius: 9 },
+            { type: 'line', label: 'B = A', data: [{ x: 0, y: 0 }, { x: mx, y: mx }], borderColor: C_Z, borderDash: [6, 6], pointRadius: 0, borderWidth: 1.5 } ] },
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, onHover: hoverPtr,
+            onClick: (e, els) => { const el = els.find((x) => x.datasetIndex === 0); if (el && typeof openPicDetailModal === 'function') openPicDetailModal(String(rows[el.index].picId)); },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => { const r = c.raw && c.raw.r; return r ? `${r.namaPic} (${r.picId}) · A ${fmtPct.format(c.parsed.x)} jt · B ${fmtPct.format(c.parsed.y)} jt` : 'B = A'; } } } },
+            scales: { x: { title: { display: true, text: 'A (jt)', color: th.tick }, ticks: { color: th.tick }, grid: { color: th.grid } }, y: { title: { display: true, text: 'B (jt)', color: th.tick }, ticks: { color: th.tick }, grid: { color: th.grid } } } },
+        });
+      }
+
+      // ---------- Tabel (hierarki + semua data) ----------
+      function renderTableVis(rows) {
+        const s = state.cmp, vs = s.vs.table, detail = vs.level === 3;
+        document.getElementById('cmpTableTitle').textContent = detail ? 'Insentif ALL per PIC: A vs B' : `Insentif A vs B — per ${vsLevelLabel(vs)}`;
+        document.getElementById('cmpTableCrumb').innerHTML = crumbHtml('table');
+        const scoped = applyScope(rows, vs);
+        let cols, data, rowHtml;
+        const bar = (v, mx) => { const w = Math.min(100, Math.abs(v) / mx * 100).toFixed(1), c = v >= 0 ? '16,185,129' : '244,63,94'; return `background-image:linear-gradient(to left,rgba(${c},.25) ${w}%,transparent ${w}%)`; };
+        const pill = (r) => { const d = Math.round(r.selisih); return d === 0 ? '<span class="pill z">–</span>' : `<span class="pill ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${formatPercent(r.selisihPct)}</span>`; };
+        if (detail) {
+          cols = CMP_COLS; data = scoped.slice();
+        } else {
+          cols = [{ k: 'label', l: vsLevelLabel(vs).toUpperCase(), t: 't', c: 'c1 c1w' }, { k: 'n', l: 'JUMLAH PIC', t: 'n' }, { k: 'bahanMusiman', l: 'BAHAN MUSIMAN', t: 'n' },
+            { k: 'insentifAll', l: 'A: INSENTIF ALL', t: 'n' }, { k: 'insentifAllMus', l: 'B: INSENTIF MUSIMAN', t: 'n' }, { k: 'selisih', l: 'SELISIH (B−A)', t: 'n' }, { k: 'selisihPct', l: '% SELISIH', t: 'n' }];
+          data = groupRows(scoped, vs);
+        }
+        s.curCols = cols;
+        const eff = cols.some((c) => c.k === s.col) ? s.col : 'selisih';
+        sortArr(data, eff, s.dir, cols.find((c) => c.k === eff).t);
+        const mx = Math.max(1, data.reduce((m, r) => Math.max(m, Math.abs(r.selisih)), 0));
+        document.getElementById('cmpHead').innerHTML = '<tr>' + cols.map((c) => { const on = c.k === eff; return `<th data-k="${c.k}" class="${c.c || ''} ${c.t === 'n' ? 'r' : ''} ${on ? 'on' : ''}"><span>${c.l}</span><i class="ar">${on ? (s.dir === 'asc' ? '▲' : '▼') : '↕'}</i></th>`; }).join('') + '</tr>';
+        let T = { n: data.length, mus: 0, A: 0, B: 0 };
+        data.forEach((r) => { T.mus += r.bahanMusiman; T.A += r.insentifAll; T.B += r.insentifAllMus; });
+        if (detail) {
+          s.tblGroups = [];
+          document.getElementById('cmpBody').innerHTML = data.map((r) => `<tr data-pic="${escapeHtml(r.picId)}"><td class="c1">${escapeHtml(r.picId)}</td><td class="c2" title="${escapeHtml(r.namaPic)}">${escapeHtml(r.namaPic)}</td><td>${escapeHtml(r.wilayah)}</td><td>${escapeHtml(r.cabang)}</td><td>${escapeHtml(r.outlet)}</td>
+            <td class="r font-mono">${r.bahanMusiman ? formatNumber(r.bahanMusiman) : ''}</td><td class="r font-mono">${formatPercent(r.target)}</td><td class="r font-mono">${formatPercent(r.achPerf)}</td>
+            <td class="r font-mono">${formatNumber(Math.round(r.insentifAll))}</td><td class="r font-mono font-semibold">${formatNumber(Math.round(r.insentifAllMus))}</td>
+            <td class="r font-mono font-bold ${signedCls(r.selisih)}" style="${bar(r.selisih, mx)}">${signedNum(r.selisih)}</td><td class="r">${pill(r)}</td></tr>`).join('') || '<tr><td colspan="12" class="text-center py-6">Tidak ada data.</td></tr>';
+          document.getElementById('cmpFoot').innerHTML = `<tr><td class="c1">TOTAL</td><td class="c2">${formatNumber(T.n)} PIC</td><td></td><td></td><td></td><td class="r font-mono">${formatNumber(T.mus)}</td><td></td><td></td><td class="r font-mono">${formatNumber(Math.round(T.A))}</td><td class="r font-mono">${formatNumber(Math.round(T.B))}</td><td class="r font-mono">${signedNum(T.B - T.A)}</td><td class="r font-mono">${T.A > 0 ? formatPercent((T.B - T.A) / T.A) : ''}</td></tr>`;
+          document.getElementById('cmpCount').textContent = `Menampilkan SEMUA ${formatNumber(data.length)} PIC — klik baris untuk detail PIC.`;
+          s.tblExport = { sheet: 'Perbandingan_PIC', data: data.map((r) => ({ PIC_INSENTIF: r.picId, NAMA: r.namaPic, WILAYAH: r.wilayah, CABANG: r.cabang, OUTLET: r.outlet, BAHAN_MUSIMAN: r.bahanMusiman, TARGET: +r.target.toFixed(4), ACH_PERF: +r.achPerf.toFixed(4), A_INSENTIF_ALL: Math.round(r.insentifAll), B_INSENTIF_MUSIMAN: Math.round(r.insentifAllMus), SELISIH: Math.round(r.selisih), PCT_SELISIH: +r.selisihPct.toFixed(4) })) };
+        } else {
+          s.tblGroups = data;
+          const canDown = vs.level + vsE(vs) < 3;
+          document.getElementById('cmpBody').innerHTML = data.map((r, i) => `<tr data-gi="${i}"><td class="c1 c1w">${canDown ? '▸ ' : ''}${escapeHtml(r.label)}</td><td class="r font-mono">${formatNumber(r.n)}</td><td class="r font-mono">${r.bahanMusiman ? formatNumber(r.bahanMusiman) : ''}</td>
+            <td class="r font-mono">${formatNumber(Math.round(r.insentifAll))}</td><td class="r font-mono font-semibold">${formatNumber(Math.round(r.insentifAllMus))}</td>
+            <td class="r font-mono font-bold ${signedCls(r.selisih)}" style="${bar(r.selisih, mx)}">${signedNum(r.selisih)}</td><td class="r">${pill(r)}</td></tr>`).join('') || '<tr><td colspan="7" class="text-center py-6">Tidak ada data.</td></tr>';
+          document.getElementById('cmpFoot').innerHTML = `<tr><td class="c1 c1w">TOTAL (${formatNumber(T.n)})</td><td class="r font-mono">${formatNumber(data.reduce((a, r) => a + r.n, 0))}</td><td class="r font-mono">${formatNumber(T.mus)}</td><td class="r font-mono">${formatNumber(Math.round(T.A))}</td><td class="r font-mono">${formatNumber(Math.round(T.B))}</td><td class="r font-mono">${signedNum(T.B - T.A)}</td><td class="r font-mono">${T.A > 0 ? formatPercent((T.B - T.A) / T.A) : ''}</td></tr>`;
+          document.getElementById('cmpCount').textContent = `Menampilkan SEMUA ${formatNumber(data.length)} ${vsLevelLabel(vs)}${canDown ? ' — klik baris untuk drill down ke level berikutnya.' : ''}`;
+          s.tblExport = { sheet: 'Perbandingan_Hierarki', data: data.map((r) => ({ [vsLevelLabel(vs)]: r.label, JUMLAH_PIC: r.n, BAHAN_MUSIMAN: r.bahanMusiman, A_INSENTIF_ALL: Math.round(r.insentifAll), B_INSENTIF_MUSIMAN: Math.round(r.insentifAllMus), SELISIH: Math.round(r.selisih), PCT_SELISIH: +r.selisihPct.toFixed(4) })) };
+        }
+      }
 
       function renderCompare() {
         const page = document.getElementById('pageCompare');
-        if (!page || !state.picRows) return;
+        if (!page || !state.picRows || page.classList.contains('hidden')) return;
         const pf = (arr) => arr.map((v) => fmtPct.format(v * 100)).join(' / ') + '%';
         document.getElementById('cmpIdxReg').textContent = pf(params.ltReg);
         document.getElementById('cmpIdxMus').textContent = pf(params.ltMus);
         document.getElementById('cmpNtb').textContent = fmtPct.format(params.ntbFactor * 100) + '%';
-
-        // Sinkron slicer wilayah/cabang dengan halaman View
-        document.getElementById('cmpWilayah').innerHTML = document.getElementById('slicerWilayah').innerHTML;
-        document.getElementById('cmpWilayah').value = state.filters.wilayah;
-        document.getElementById('cmpCabang').innerHTML = document.getElementById('slicerCabang').innerHTML;
-        document.getElementById('cmpCabang').value = state.filters.cabang;
         document.getElementById('cmpWarn').classList.toggle('hidden', !state.cubeRows.some((r) => r.length < 12));
-
-        const rows = cmpRows();
-        const T = rows.reduce((a, r) => {
-          a.A += r.insentifAll; a.B += r.insentifAllMus; a.mus += r.bahanMusiman;
-          if (Math.round(r.selisih) > 0) a.up++; else if (Math.round(r.selisih) < 0) a.down++; else a.same++;
-          return a;
-        }, { A: 0, B: 0, mus: 0, up: 0, down: 0, same: 0 });
-        const diff = T.B - T.A;
-
-        const card = (label, val, sub, cls = '') => `
-          <div class="elevated-card rounded-2xl px-4 py-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</div>
-            <div class="text-lg font-extrabold font-mono tabular-nums ${cls}">${val}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${sub}</div>
-          </div>`;
-        document.getElementById('cmpKpi').innerHTML =
-          card('A: Dashboard Insentif', formatNumber(T.A), `${rows.length} PIC`) +
-          card('B: Insentif Musiman', formatNumber(T.B), 'indeks musiman') +
-          card('Selisih (B − A)', signedNum(diff), T.A > 0 ? `${(diff / T.A * 100).toFixed(2).replace('.', ',')}% dari A` : '-', signedCls(diff)) +
-          card('PIC Naik', formatNumber(T.up), 'B lebih besar dari A', 'text-emerald-600 dark:text-emerald-400') +
-          card('PIC Turun', formatNumber(T.down), 'B lebih kecil dari A', 'text-rose-600 dark:text-rose-400') +
-          card('Bahan Musiman', formatNumber(T.mus), `${formatNumber(T.same)} PIC tanpa selisih`);
-
-        // Tabel
-        const maxP = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1);
-        if (state.cmp.page > maxP) state.cmp.page = 0;
-        const start = state.cmp.page * PAGE_SIZE;
-        document.getElementById('cmpBody').innerHTML = rows.slice(start, start + PAGE_SIZE).map((r) => `
-          <tr>
-            <td>${escapeHtml(r.picId)}</td>
-            <td>${escapeHtml(r.namaPic)}</td>
-            <td>${escapeHtml(r.wilayah)}</td>
-            <td class="text-right font-mono">${r.bahanMusiman ? formatNumber(r.bahanMusiman) : ''}</td>
-            <td class="text-right font-mono">${formatPercent(r.achPerf)}</td>
-            <td class="text-right font-mono">${formatNumber(r.insentifAll)}</td>
-            <td class="text-right font-mono font-semibold">${formatNumber(r.insentifAllMus)}</td>
-            <td class="text-right font-mono font-bold ${signedCls(r.selisih)}">${signedNum(r.selisih)}</td>
-            <td class="text-right font-mono ${signedCls(r.selisih)}">${r.selisihPct ? (r.selisihPct > 0 ? '+' : '') + formatPercent(r.selisihPct) : ''}</td>
-          </tr>`).join('') || '<tr><td colspan="9" class="text-center py-6 text-slate-500">Tidak ada data.</td></tr>';
-        document.getElementById('cmpFoot').innerHTML = `
-          <tr><td>TOTAL</td><td></td><td></td>
-            <td class="text-right font-mono">${formatNumber(T.mus)}</td><td></td>
-            <td class="text-right font-mono">${formatNumber(T.A)}</td>
-            <td class="text-right font-mono">${formatNumber(T.B)}</td>
-            <td class="text-right font-mono">${signedNum(diff)}</td>
-            <td class="text-right font-mono">${T.A > 0 ? formatPercent(diff / T.A) : ''}</td></tr>`;
-        document.getElementById('cmpPageInfo').textContent = `Menampilkan ${rows.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, rows.length)} dari ${formatNumber(rows.length)} PIC`;
-        document.getElementById('cmpPageBadge').textContent = `${state.cmp.page + 1} / ${maxP + 1}`;
-        document.getElementById('cmpPrev').disabled = state.cmp.page <= 0;
-        document.getElementById('cmpNext').disabled = state.cmp.page >= maxP;
-        document.getElementById('cmpSortInd').textContent = '';
-        document.querySelectorAll('#cmpTable thead th[data-cmp]').forEach((th) => {
-          th.dataset.active = th.dataset.cmp === state.cmp.col ? '1' : '';
-          th.style.color = th.dataset.cmp === state.cmp.col ? '#FBBF24' : '';
-        });
-
-        // Chart per wilayah
-        if (typeof Chart === 'undefined' || page.classList.contains('hidden')) return;
-        const byW = new Map();
-        for (const r of rows) {
-          const w = r.wilayah || '-';
-          const o = byW.get(w) || { A: 0, B: 0 };
-          o.A += r.insentifAll; o.B += r.insentifAllMus; byW.set(w, o);
-        }
-        const list = Array.from(byW.entries()).sort((a, b) => Math.abs(b[1].B - b[1].A) - Math.abs(a[1].B - a[1].A)).slice(0, 14);
-        const isDark = document.documentElement.classList.contains('dark');
-        const tick = isDark ? '#CBD5E1' : '#475569';
-        const grid = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)';
-        if (state.cmp.chart) state.cmp.chart.destroy();
-        state.cmp.chart = new Chart(document.getElementById('cmpChart'), {
-          type: 'bar',
-          data: {
-            labels: list.map((x) => x[0]),
-            datasets: [
-              { label: 'A: Insentif', data: list.map((x) => x[1].A / 1e6), backgroundColor: '#2F80ED', borderRadius: 3 },
-              { label: 'B: Musiman', data: list.map((x) => x[1].B / 1e6), backgroundColor: '#D95D39', borderRadius: 3 },
-            ],
-          },
-          options: {
-            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: tick, font: { size: 11 } } },
-              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtPct.format(c.parsed.x)} jt` } } },
-            scales: { x: { ticks: { color: tick }, grid: { color: grid } }, y: { ticks: { color: tick, font: { size: 10 } }, grid: { display: false } } },
-          },
-        });
+        document.querySelectorAll('#cmpArah button').forEach((b) => b.classList.toggle('on', b.dataset.arah === state.cmp.arah));
+        document.getElementById('cmpOnlyMus').checked = state.cmp.onlyMus;
+        const base = cmpBase();
+        state.cmp.base = base;
+        const rowsNo = cmpFilter(base, null, true), rows = cmpFilter(base, null, false);
+        renderDd(base); renderChips(); renderKpi(rows, rowsNo);
+        renderGroupVis(rows); renderStatusVis(rowsNo); renderTopVis(rows); renderScatterVis(rows); renderTableVis(rows);
+        updateToolStates();
       }
 
+      // ---------- Export / Focus / Aksi ----------
+      function cmpDownload(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 500); }
+      function cmpCsv(name, objs) {
+        if (!objs.length) return showToast('Tidak ada data untuk diexport.', 'error');
+        const h = Object.keys(objs[0]), esc = (v) => { const t = String(v == null ? '' : v); return /[",\n;]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+        cmpDownload(name, new Blob(['\ufeff' + [h.join(',')].concat(objs.map((o) => h.map((k) => esc(o[k])).join(','))).join('\n')], { type: 'text/csv' }));
+      }
       function exportCompareExcel() {
-        const data = cmpRows().map((r) => ({
-          PIC_INSENTIF: r.picId, NAMA: r.namaPic, WILAYAH: r.wilayah, CABANG: r.cabang,
-          BAHAN_MUSIMAN: r.bahanMusiman, ACH_PERF: Number(r.achPerf.toFixed(4)),
-          A_INSENTIF_ALL: Math.round(r.insentifAll), B_INSENTIF_MUSIMAN: Math.round(r.insentifAllMus),
-          SELISIH: Math.round(r.selisih), PCT_SELISIH: Number(r.selisihPct.toFixed(4)),
-        }));
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Perbandingan_Musiman');
+        const ex = state.cmp.tblExport; if (!ex || !ex.data.length) return showToast('Tidak ada data untuk diexport.', 'error');
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ex.data), ex.sheet);
         XLSX.writeFile(wb, `Perbandingan_Insentif_Musiman_${new Date().toISOString().slice(0, 10)}.xlsx`);
       }
+      function cmpFocus(id) {
+        const s = state.cmp, page = document.getElementById('pageCompare');
+        document.querySelectorAll('.vis.cmp-focus').forEach((c) => c.classList.remove('cmp-focus'));
+        if (s.focus === id || !id) { s.focus = null; } else { s.focus = id; document.getElementById('vis-' + id).classList.add('cmp-focus'); }
+        document.getElementById('cmpOverlay').classList.toggle('hidden', !s.focus);
+        page.classList.toggle('cmp-has-focus', !!s.focus);
+        updateToolStates();
+        setTimeout(() => Object.values(s.charts).forEach((c) => c && c.resize()), 80);
+      }
+      function handleVisAct(act, id, btn) {
+        const s = state.cmp, vs = s.vs[id];
+        if (act === 'more') { const m = btn.closest('.vis-tools').querySelector('[data-menu]'); const open = m.classList.contains('hidden'); document.querySelectorAll('[data-menu]').forEach((x) => x.classList.add('hidden')); if (open) m.classList.remove('hidden'); return; }
+        document.querySelectorAll('[data-menu]').forEach((x) => x.classList.add('hidden'));
+        if (act === 'focus') return cmpFocus(id);
+        if (act === 'filter') { if (s.focus) cmpFocus(null); const fb = document.getElementById('cmpFilterBar'); fb.scrollIntoView({ behavior: 'smooth', block: 'center' }); fb.classList.remove('flash'); void fb.offsetWidth; fb.classList.add('flash'); return; }
+        if (act === 'up') vsUp(vs); else if (act === 'next') vsNext(vs); else if (act === 'expand') vsExpand(vs); else if (act === 'mode') vs.drill = !vs.drill;
+        else if (act === 'reset') { if (vs) vsReset(vs); else s.arah = 'ALL'; }
+        else if (act === 'png') { const cv = document.querySelector(`#vis-${id} canvas`); if (cv) { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `visual_${id}.png`; a.click(); } return; }
+        else if (act === 'export') {
+          if (id === 'group') cmpCsv('hierarki_a_vs_b.csv', s.groupList.map((g) => ({ [vsLevelLabel(vs)]: g.label, JUMLAH_PIC: g.n, A_INSENTIF_ALL: Math.round(g.insentifAll), B_INSENTIF_MUSIMAN: Math.round(g.insentifAllMus), SELISIH: Math.round(g.selisih) })));
+          else if (id === 'table') exportCompareExcel();
+          else cmpCsv('perbandingan_pic.csv', cmpFilter(s.base, null, false).map((r) => ({ PIC: r.picId, NAMA: r.namaPic, WILAYAH: r.wilayah, CABANG: r.cabang, OUTLET: r.outlet, A: Math.round(r.insentifAll), B: Math.round(r.insentifAllMus), SELISIH: Math.round(r.selisih) })));
+          return;
+        }
+        renderCompare();
+      }
 
-      
+      function bindCompare() {
+        const s = state.cmp, page = document.getElementById('pageCompare');
+        document.getElementById('cmpDD').innerHTML = CMP_DIMS.map(([k, l]) => `<div class="dd" data-k="${k}"><button type="button" class="dd-btn" data-ddt><span class="dd-lab">${l}</span><span class="dd-val" data-val>Semua</span><span>▾</span></button>
+          <div class="dd-panel hidden"><input class="dd-search" type="text" placeholder="Cari ${l}..." /><div class="dd-actions"><button type="button" data-dda="all">Pilih semua tampil</button><button type="button" data-dda="none">Hapus pilihan</button></div><div class="dd-list"></div></div></div>`).join('');
+        document.querySelectorAll('[data-tools]').forEach((el) => {
+          const id = el.dataset.tools;
+          el.outerHTML = visTools(id, { drill: id === 'group' || id === 'table', mode: id === 'group', png: id !== 'table' });
+        });
+        const dd = document.getElementById('cmpDD');
+        dd.addEventListener('click', (e) => {
+          const t = e.target.closest('[data-ddt]'), a = e.target.closest('[data-dda]');
+          if (t) { const p = t.parentElement.querySelector('.dd-panel'), open = p.classList.contains('hidden'); dd.querySelectorAll('.dd-panel').forEach((x) => x.classList.add('hidden')); if (open) { p.classList.remove('hidden'); p.querySelector('.dd-search').focus(); } }
+          if (a) { const el = a.closest('.dd'), k = el.dataset.k; if (a.dataset.dda === 'none') s.sel[k].clear(); else (el._list || []).forEach((v) => s.sel[k].add(v)); renderCompare(); }
+        });
+        dd.addEventListener('change', (e) => { const cb = e.target.closest('input[data-v]'); if (!cb) return; const k = cb.closest('.dd').dataset.k; if (cb.checked) s.sel[k].add(cb.dataset.v); else s.sel[k].delete(cb.dataset.v); renderCompare(); });
+        dd.addEventListener('input', (e) => { if (e.target.classList.contains('dd-search')) renderDd(s.base); });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.dd')) dd.querySelectorAll('.dd-panel').forEach((x) => x.classList.add('hidden'));
+          if (!e.target.closest('.vis-tools')) document.querySelectorAll('[data-menu]').forEach((x) => x.classList.add('hidden'));
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s.focus) cmpFocus(null); });
+        document.getElementById('cmpOverlay').addEventListener('click', () => cmpFocus(null));
+        document.getElementById('cmpExport').addEventListener('click', exportCompareExcel);
+        document.getElementById('cmpOnlyMus').addEventListener('change', (e) => { s.onlyMus = e.target.checked; renderCompare(); });
+        document.getElementById('cmpArah').addEventListener('click', (e) => { const b = e.target.closest('[data-arah]'); if (b) { s.arah = b.dataset.arah; renderCompare(); } });
+        page.addEventListener('click', (e) => {
+          const act = e.target.closest('[data-act]'); if (act) return handleVisAct(act.dataset.act, act.dataset.vis, act);
+          const kpi = e.target.closest('.kpi[data-dir]'); if (kpi) { s.arah = s.arah === kpi.dataset.dir ? 'ALL' : kpi.dataset.dir; return renderCompare(); }
+          const cr = e.target.closest('[data-crumb]');
+          if (cr) { const [id, v] = cr.dataset.crumb.split(':'), vs = s.vs[id]; if (v === 'reset') vsReset(vs); else { vs.level = +v; vs.expand = 0; Object.keys(vs.scope).forEach((k) => { if (+k >= vs.level) delete vs.scope[k]; }); } return renderCompare(); }
+          const ch = e.target.closest('[data-chip]');
+          if (ch) { const t = ch.dataset.chip; if (t === 'v') s.sel[ch.dataset.k].delete(ch.dataset.v); else if (t === 'arah') s.arah = 'ALL'; else if (t === 'mus') s.onlyMus = false; else { CMP_DIMS.forEach(([k]) => s.sel[k].clear()); s.arah = 'ALL'; s.onlyMus = false; } return renderCompare(); }
+          const th = e.target.closest('#cmpHead th[data-k]');
+          if (th) { const k = th.dataset.k, def = s.curCols.find((c) => c.k === k); if (s.col === k) s.dir = s.dir === 'asc' ? 'desc' : 'asc'; else { s.col = k; s.dir = def && def.t === 't' ? 'asc' : 'desc'; } return renderCompare(); }
+          const tr = e.target.closest('#cmpBody tr');
+          if (tr) { if (tr.dataset.pic != null) { if (typeof openPicDetailModal === 'function') openPicDetailModal(tr.dataset.pic); } else if (tr.dataset.gi != null) { const g = s.tblGroups[+tr.dataset.gi]; if (g && vsDrillDown(s.vs.table, g.vals)) renderCompare(); } }
+        });
+      }
+
       // =======================================================================
       // HOUSEKEEPING UI
       // =======================================================================
@@ -3145,6 +3443,7 @@
           cubeRows: state.cubeRows,
           picOverallBucket: state.picOverallBucket,
           picOverallCnt: state.picOverallCnt,
+          picOutlet: state.picOutlet,
           dendaByPic: state.dendaByPic,
           contractsByPic: state.contractsByPic
         };
@@ -3185,6 +3484,7 @@
         const cubeRows = [];
         const picOverallBucket = {};
         const picOverallCnt = {};
+        const picOutlet = {};
         const dendaByPic = {};
         const contractsByPic = {};
         let cSeq = 2026100001;
@@ -3195,6 +3495,7 @@
           const reg = regions[p % regions.length];
           const cab = reg.cabs[p % reg.cabs.length];
           const jabatan = p < 50 ? 'CREDIT MARKETING OFFICER' : 'FIELD COLLECTOR';
+          picOutlet[picId] = cab + ' - ' + ['POS A', 'POS B', 'POS C'][p % 3];
           const isNtb = reg.wil.startsWith('LOMBOK') || reg.wil.startsWith('SUMBAWA');
 
           // Distribute performance across the 4 buckets (~70% >96%, ~12% 94-96%, ~8% 92-94%, ~10% <92%)
@@ -3247,7 +3548,7 @@
           if (rand() < 0.65) dendaByPic[picId] = Math.floor(rand() * 3400000);
         }
 
-        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, picOverallCnt, dendaByPic, contractsByPic };
+        return { version: 1, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, picOverallCnt, picOutlet, dendaByPic, contractsByPic };
       }
 
       // =======================================================================
@@ -3306,23 +3607,7 @@
         document.getElementById('navBtnView').addEventListener('click', () => navigateToPage('view'));
         document.getElementById('navBtnCompare').addEventListener('click', () => navigateToPage('compare'));
         bindHousekeeping();
-        const cmpRefresh = () => { state.cmp.page = 0; saveSlicersToStorage(); recomputeAndRender(); };
-        document.getElementById('cmpWilayah').addEventListener('change', (e) => {
-          state.filters.wilayah = e.target.value; document.getElementById('slicerWilayah').value = e.target.value; updateCabangSlicer(); cmpRefresh();
-        });
-        document.getElementById('cmpCabang').addEventListener('change', (e) => {
-          state.filters.cabang = e.target.value; document.getElementById('slicerCabang').value = e.target.value; cmpRefresh();
-        });
-        document.getElementById('cmpSearch').addEventListener('input', (e) => { state.cmp.search = e.target.value; state.cmp.page = 0; renderCompare(); });
-        document.getElementById('cmpOnlyMus').addEventListener('change', (e) => { state.cmp.onlyMus = e.target.checked; state.cmp.page = 0; renderCompare(); });
-        document.getElementById('cmpExport').addEventListener('click', exportCompareExcel);
-        document.getElementById('cmpPrev').addEventListener('click', () => { if (state.cmp.page > 0) { state.cmp.page--; renderCompare(); } });
-        document.getElementById('cmpNext').addEventListener('click', () => { state.cmp.page++; renderCompare(); });
-        document.querySelectorAll('#cmpTable thead th[data-cmp]').forEach((th) => th.addEventListener('click', () => {
-          const c = th.dataset.cmp;
-          if (state.cmp.col === c) state.cmp.dir = state.cmp.dir === 'desc' ? 'asc' : 'desc'; else { state.cmp.col = c; state.cmp.dir = 'desc'; }
-          renderCompare();
-        }));
+        bindCompare();
         document.getElementById('navBtnUpload').addEventListener('click', () => navigateToPage('upload'));
         document.getElementById('btnGoUploadShortcut').addEventListener('click', () => navigateToPage('upload'));
         document.getElementById('btnBackToView').addEventListener('click', () => navigateToPage('view'));
