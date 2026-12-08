@@ -322,6 +322,78 @@
     .pill { display:inline-block; padding:.05rem .5rem; border-radius:999px; font-weight:700; font-size:.72rem; }
     .pill.up { background:#D1FAE5; color:#047857; } .pill.dn { background:#FFE4E6; color:#BE123C; } .pill.z { background:#F1F5F9; color:#64748B; }
     html.dark .pill.up { background:#064e3b; color:#6ee7b7; } html.dark .pill.dn { background:#4c0519; color:#fda4af; } html.dark .pill.z { background:#1e293b; color:#94a3b8; }
+
+    /* =========================================================================
+       CMO LAMPIRAN VIEW & SLIDE-OVER DETAIL DRAWER
+       ========================================================================= */
+    .mode-switch { display:inline-flex; align-items:center; gap:3px; padding:3px; border-radius:.85rem; background:#EFE6E0; border:1px solid #E5D7CE; }
+    html.dark .mode-switch { background:#1e293b; border-color:#334155; }
+    .mode-switch button { display:inline-flex; align-items:center; gap:.4rem; padding:.4rem .85rem; border-radius:.65rem; font-size:.75rem; font-weight:700; color:#475569; transition:all .15s; white-space:nowrap; }
+    html.dark .mode-switch button { color:#cbd5e1; }
+    .mode-switch button:hover { color:#0f172a; } html.dark .mode-switch button:hover { color:#fff; }
+    .mode-switch button.on { background:#D95D39; color:#fff; box-shadow:0 2px 8px rgba(217,93,57,.28); }
+    html.dark .mode-switch button.on { background:#0284c7; color:#fff; box-shadow:0 2px 8px rgba(2,132,199,.35); }
+
+    .cmo-wrap.cmo-fs { position:fixed; inset:0; z-index:82; background:var(--bg-page); overflow:auto; padding:1rem; margin:0 !important; }
+    .cmo-wrap.cmo-fs .cmo-tbl-scroll { max-height:calc(100vh - 15.5rem); }
+
+    .cmo-tbl-scroll { max-height:66vh; overflow:auto; border-radius:12px; border:1px solid var(--table-border); position:relative; background:#fff; }
+    html.dark .cmo-tbl-scroll { background:#0f172a; }
+
+    .cmo-tbl { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:.74rem; font-variant-numeric:tabular-nums; }
+    .cmo-tbl thead th { position:sticky; top:0; z-index:20; white-space:nowrap; user-select:none; }
+    .cmo-tbl thead tr.col-letters th { top:0; height:22px; z-index:25; font-size:.64rem; font-family:'JetBrains Mono',monospace; font-weight:700; text-align:center; padding:2px 6px; background:#f1f5f9; color:#64748b; border-bottom:1px solid #cbd5e1; border-right:1px solid #e2e8f0; }
+    html.dark .cmo-tbl thead tr.col-letters th { background:#1e293b; color:#94a3b8; border-bottom-color:#334155; border-right-color:#334155; }
+    .cmo-tbl thead tr.col-headers th { top:22px; z-index:24; padding:7px 9px; font-weight:700; font-size:.68rem; letter-spacing:.02em; color:#fff; border-right:1px solid rgba(255,255,255,.16); border-bottom:2px solid rgba(15,23,42,.25); cursor:pointer; transition:filter .12s; }
+    .cmo-tbl thead tr.col-headers th:hover { filter:brightness(1.12); }
+    .cmo-tbl.no-letters thead tr.col-headers th { top:0; }
+
+    .cmo-tbl .sticky-rn { position:sticky; left:0; z-index:15; width:48px; min-width:48px; max-width:48px; text-align:center; }
+    .cmo-tbl .sticky-act { position:sticky; left:48px; z-index:15; width:40px; min-width:40px; max-width:40px; text-align:center; }
+    .cmo-tbl .sticky-name { position:sticky; left:88px; z-index:15; min-width:205px; max-width:230px; box-shadow:4px 0 8px -4px rgba(15,23,42,.14); }
+    html.dark .cmo-tbl .sticky-name { box-shadow:4px 0 10px -4px rgba(0,0,0,.5); }
+    .cmo-tbl thead th.sticky-rn, .cmo-tbl thead th.sticky-act, .cmo-tbl thead th.sticky-name { z-index:30; }
+
+    .cmo-tbl tbody td { padding:6px 9px; white-space:nowrap; border-bottom:1px solid var(--table-border); border-right:1px solid rgba(148,163,184,.16); background:#fff; color:var(--text-primary); }
+    html.dark .cmo-tbl tbody td { background:#0f172a; border-right-color:rgba(148,163,184,.12); }
+    .cmo-tbl tbody tr:nth-child(even) td { background:#faf7f4; }
+    html.dark .cmo-tbl tbody tr:nth-child(even) td { background:#131c30; }
+    .cmo-tbl tbody tr:hover td { background:#fceee8 !important; }
+    html.dark .cmo-tbl tbody tr:hover td { background:#164e63 !important; }
+    .cmo-tbl tbody td.cell-sel { outline:2px solid #D95D39; outline-offset:-2px; }
+    html.dark .cmo-tbl tbody td.cell-sel { outline-color:#38bdf8; }
+    .cmo-tbl tbody td.cmo-em { font-weight:800; color:#047857; background:#ecfdf5; }
+    html.dark .cmo-tbl tbody td.cmo-em { color:#6ee7b7; background:rgba(6,78,59,.32); }
+    .cmo-tbl tbody tr:nth-child(even) td.cmo-em { background:#e3faef; }
+    html.dark .cmo-tbl tbody tr:nth-child(even) td.cmo-em { background:rgba(6,78,59,.42); }
+    .cmo-tbl tbody td.cmo-mus-tint { background:rgba(249,115,22,.04); }
+    html.dark .cmo-tbl tbody td.cmo-mus-tint { background:rgba(249,115,22,.07); }
+
+    .cmo-tbl tfoot td { position:sticky; bottom:0; z-index:20; padding:7px 9px; white-space:nowrap; font-weight:800; background:#111827 !important; color:#f8fafc !important; border-top:2px solid #475569; border-right:1px solid rgba(255,255,255,.12); }
+    .cmo-tbl tfoot td.sticky-rn, .cmo-tbl tfoot td.sticky-act, .cmo-tbl tfoot td.sticky-name { z-index:30; }
+
+    .cmo-gchip { display:inline-flex; align-items:center; gap:.35rem; padding:.22rem .6rem; border-radius:999px; font-size:.68rem; font-weight:700; border:1px solid transparent; transition:all .15s; cursor:pointer; }
+    .cmo-gchip .dot { width:8px; height:8px; border-radius:999px; display:inline-block; }
+    .cmo-gchip.on { color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+    .cmo-gchip.off { background:#f1f5f9; color:#64748b; border-color:#cbd5e1; opacity:.72; }
+    html.dark .cmo-gchip.off { background:#1e293b; color:#94a3b8; border-color:#334155; }
+    .cmo-gchip.off:hover { opacity:1; }
+
+    .cmo-ach-pill { display:inline-flex; align-items:center; justify-content:center; padding:.1rem .45rem; border-radius:999px; font-weight:700; font-size:.69rem; font-family:'JetBrains Mono',monospace; }
+    .cmo-ach-pill.a0 { background:#ffe4e6; color:#be123c; }
+    .cmo-ach-pill.a1 { background:#fef3c7; color:#b45309; }
+    .cmo-ach-pill.a2 { background:#d1fae5; color:#047857; }
+    .cmo-ach-pill.a3 { background:#dbeafe; color:#1d4ed8; }
+    html.dark .cmo-ach-pill.a0 { background:#4c0519; color:#fda4af; }
+    html.dark .cmo-ach-pill.a1 { background:#451a03; color:#fcd34d; }
+    html.dark .cmo-ach-pill.a2 { background:#064e3b; color:#6ee7b7; }
+    html.dark .cmo-ach-pill.a3 { background:#172554; color:#93c5fd; }
+
+    .cmo-drawer-backdrop { position:fixed; inset:0; z-index:86; background:rgba(15,23,42,.55); backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .22s ease; }
+    .cmo-drawer-backdrop.open { opacity:1; pointer-events:auto; }
+    .cmo-drawer { position:fixed; top:0; right:0; bottom:0; z-index:88; width:min(680px, 100vw); background:#fff; border-left:1px solid #e2e8f0; box-shadow:-16px 0 48px rgba(15,23,42,.28); transform:translateX(100%); transition:transform .25s cubic-bezier(.22,1,.36,1); display:flex; flex-direction:column; }
+    html.dark .cmo-drawer { background:#0f172a; border-left-color:#334155; }
+    .cmo-drawer.open { transform:translateX(0); }
   </style>
 </head>
 <body class="min-h-screen relative">
@@ -401,6 +473,10 @@
         <p id="viewStatusText" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Memuat data terakhir dari IndexedDB...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div id="viewModeSeg" class="mode-switch" role="tablist" aria-label="Mode Tampilan Dashboard">
+          <button type="button" data-vmode="pbi" class="on">📊 Power BI Visual</button>
+          <button type="button" data-vmode="cmo">📋 Lampiran CMO</button>
+        </div>
         <button id="btnGoUploadShortcut" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 dark:hover:bg-sky-700 text-white shadow-sm transition">
           <span>Upload / Update Data</span><span>→</span>
@@ -421,6 +497,7 @@
       <div id="viewSlicerGrid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5"></div>
     </section>
 
+    <div id="viewPbiWrap">
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
       <!-- Visual 1: Matrix hierarki (Wilayah › Cabang › Outlet › PIC) -->
@@ -528,6 +605,10 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <!-- VIEW 2: LAMPIRAN CMO (DETAIL LT 1–5) -->
+    <section id="viewCmoWrap" class="cmo-wrap hidden space-y-3"></section>
   </main>
 
 
@@ -536,14 +617,20 @@
        ========================================================================= -->
   <main id="pageCompare" class="hidden relative z-10 max-w-[1640px] mx-auto px-4 sm:px-6 py-4 space-y-4">
     <div class="vis-overlay hidden"></div>
-    <section class="cmp-hero space-y-1">
-      <h2 class="text-base sm:text-lg font-extrabold">Perbandingan: Dashboard Insentif (A) vs Dashboard Insentif Musiman (B)</h2>
+    <section class="cmp-hero space-y-1.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <h2 class="text-base sm:text-lg font-extrabold">Perbandingan: Dashboard Insentif (A) vs Dashboard Insentif Musiman (B)</h2>
+        <div id="cmpModeSeg" class="mode-switch self-start lg:self-auto" role="tablist" aria-label="Mode Tampilan Perbandingan">
+          <button type="button" data-cmode="pbi" class="on">📊 Power BI Visual</button>
+          <button type="button" data-cmode="cmo">📋 Lampiran CMO (A vs B)</button>
+        </div>
+      </div>
       <p class="text-xs leading-relaxed">
         <strong>A — Dashboard Insentif (INSENTIF ALL)</strong>: <span id="cmpDescA"></span><br />
         <strong>B — Dashboard Insentif Musiman</strong>: <span id="cmpDescB"></span><br />
         Indeks, rentang TIPE LT, pengali, garansi, target per cabang &amp; insentif denda diatur <strong>terpisah per skema</strong> di menu <strong>Housekeeping</strong>.
       </p>
-      <p class="text-[11px] opacity-90">Tip: arahkan kursor ke visual untuk toolbar Power BI (drill up/down, level berikutnya, perluas hierarki, tampilkan sebagai tabel, urutkan, export, focus mode).</p>
+      <p class="text-[11px] opacity-90">Tip: arahkan kursor ke visual untuk toolbar Power BI, atau pilih tab <strong>Lampiran CMO (A vs B)</strong> untuk tabel lengkap detail LT 1–5 Reguler/Musiman &amp; panel detail CMO.</p>
       <p id="cmpWarn" class="hidden text-xs font-bold bg-black/25 rounded-lg px-2 py-1 inline-block">⚠ Snapshot lama: komponen per TIPE LT belum tersimpan. Upload &amp; proses ulang data (MSTLKP + DSET_CRPARTIAL).</p>
     </section>
 
@@ -558,6 +645,7 @@
       <div id="cmpChips"></div>
     </section>
 
+    <div id="cmpPbiWrap" class="space-y-4">
     <section id="cmpKpi" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></section>
 
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
@@ -590,6 +678,10 @@
       <div class="cmp-wrap"><table class="cmp-table"><thead id="cmpHead"></thead><tbody id="cmpBody"></tbody><tfoot id="cmpFoot"></tfoot></table></div>
       <div id="cmpCount" class="text-xs text-slate-500 dark:text-slate-400 mt-2"></div>
     </section>
+    </div>
+
+    <!-- VIEW 2: LAMPIRAN CMO A vs B (DETAIL LT 1–5) -->
+    <section id="cmpCmoWrap" class="cmo-wrap hidden space-y-3"></section>
   </main>
 
 
@@ -913,6 +1005,34 @@
       </div>
     </div>
   </div>
+
+  <!-- =========================================================================
+       SLIDE-OVER CMO DETAIL DRAWER (LAMPIRAN CMO)
+       ========================================================================= -->
+  <div id="cmoDrawerBackdrop" class="cmo-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="cmoDrawer" class="cmo-drawer" role="dialog" aria-modal="true" aria-labelledby="cmoDrawerName">
+    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 bg-[#FAF6F3] dark:bg-slate-900 flex items-start justify-between gap-3 shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 id="cmoDrawerName" class="text-base font-extrabold truncate">Detail CMO</h3>
+          <span id="cmoDrawerBadge" class="cmo-ach-pill a2">100%</span>
+        </div>
+        <p id="cmoDrawerMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cmoDrawerCopy" type="button" title="Salin Ringkasan CMO"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 transition">
+          📋 <span>Salin</span>
+        </button>
+        <button id="cmoDrawerContracts" type="button" title="Buka Rincian Kontrak PIC"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 dark:hover:bg-sky-700 text-white transition">
+          📄 <span>Kontrak</span>
+        </button>
+        <button id="cmoDrawerClose" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 font-bold transition" aria-label="Tutup">✕</button>
+      </div>
+    </div>
+    <div id="cmoDrawerBody" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs"></div>
+  </aside>
 
   <!-- =========================================================================
        APPLICATION SCRIPT
@@ -2547,6 +2667,8 @@
       // Hitung satu skema untuk satu PIC (g = agregat PIC dari cube)
       function calcScheme(g, P, legacyAc) {
         const ltAc = [0, 0, 0, 0, 0, 0], ltLt = [0, 0, 0, 0, 0];
+        const regAc = [0, 0, 0, 0, 0], regLt = [0, 0, 0, 0, 0];
+        const musAc = [0, 0, 0, 0, 0], musLt = [0, 0, 0, 0, 0];
         let ac = 0;
         if (g.hasDays) {
           for (const k in g.days) {
@@ -2554,13 +2676,19 @@
             const j = ltIdx(d, P.ltRanges);
             if (j < 0) { ltAc[5] += v; continue; }
             const idx = t === 82 ? P.ltReg[j] : (t === 77 ? P.ltMus[j] : P.ltMus[j] * P.ntbFactor); // R / M / N
-            ltAc[j] += v; ltLt[j] += idx * v; ac += idx * v;
+            const ltVal = idx * v;
+            ltAc[j] += v; ltLt[j] += ltVal; ac += ltVal;
+            if (t === 82) { regAc[j] += v; regLt[j] += ltVal; }
+            else { musAc[j] += v; musLt[j] += ltVal; }
           }
         } else if (g.hasComp) {
           for (let j = 0; j < 5; j++) {
             const R = g.comp[j], M = g.comp[5 + j], N = g.comp[10 + j];
-            const lt = P.ltReg[j] * R + P.ltMus[j] * (M + P.ntbFactor * N);
-            ltAc[j] += R + M + N; ltLt[j] += lt; ac += lt;
+            const rLt = P.ltReg[j] * R;
+            const mLt = P.ltMus[j] * (M + P.ntbFactor * N);
+            regAc[j] += R; regLt[j] += rLt;
+            musAc[j] += M + N; musLt[j] += mLt;
+            ltAc[j] += R + M + N; ltLt[j] += rLt + mLt; ac += rLt + mLt;
           }
         } else {
           ac = legacyAc || 0;
@@ -2575,7 +2703,7 @@
         const final = Math.max(hitungan, garansi);
         const pd = state.dendaByPic[g.picId] || 0;
         const denda = calcDenda(P, pd);
-        return { ac, ltAc, ltLt, target, ach, pengali, garansi, hitungan, final, pd, denda, all: final + denda };
+        return { ac, ltAc, ltLt, regAc, regLt, musAc, musLt, target, ach, pengali, garansi, hitungan, final, pd, denda, all: final + denda };
       }
 
       // =======================================================================
@@ -2875,7 +3003,10 @@
             // Skema B — Insentif Musiman
             totalAcLtMus: B.ac, achPerfMus: B.ach, targetMus: B.target, pengaliMus: B.pengali, garansiMus: B.garansi, hitunganMus: B.hitungan,
             totalInsentifMus: B.final, insentifDendaMus: B.denda, insentifAllMus: B.all, selisih: B.all - A.all,
-            ltAcA: A.ltAc, ltLtA: A.ltLt, ltAcB: B.ltAc, ltLtB: B.ltLt, hasDays: g.hasDays, hasComp: g.hasComp,
+            ltAcA: A.ltAc, ltLtA: A.ltLt, ltAcB: B.ltAc, ltLtB: B.ltLt,
+            regAcA: A.regAc, regLtA: A.regLt, musAcA: A.musAc, musLtA: A.musLt,
+            regAcB: B.regAc, regLtB: B.regLt, musAcB: B.musAc, musLtB: B.musLt,
+            hasDays: g.hasDays, hasComp: g.hasComp,
           });
         }
 
@@ -2903,6 +3034,7 @@
         renderView();
         renderCompare();
         renderHkSummary();
+        if (typeof renderCmoDrawerIfOpen === 'function') renderCmoDrawerIfOpen();
       }
 
       function rerenderPage(page) {
@@ -3393,6 +3525,10 @@
 
       function renderView() {
         if (!isPageVisible('pageView')) return;
+        if (state.viewMode === 'cmo') {
+          renderCmoView('view');
+          return;
+        }
         renderViewChips();
         renderMatrix();
         renderDonutChart();
@@ -3645,7 +3781,12 @@
         const base = cmpBase();
         state.cmp.base = base;
         const rowsNo = cmpFilter(base, null, true), rows = cmpFilter(base, null, false);
-        renderDd(base); renderChips(); renderKpi(rows, rowsNo);
+        renderDd(base); renderChips();
+        if (state.cmpMode === 'cmo') {
+          renderCmoView('compare');
+          return;
+        }
+        renderKpi(rows, rowsNo);
         renderGroupVis(); renderStatusVis(rowsNo); renderTopVis(rows); renderScatterVis(rows); renderTableVis(rows);
         ['group', 'status', 'top', 'scatter'].forEach(paintVisTable);
         updateToolStates();
@@ -3694,6 +3835,945 @@
           if (th) { const k = th.dataset.k, def = s.curCols.find((c) => c.k === k); if (s.col === k) s.dir = s.dir === 'asc' ? 'desc' : 'asc'; else { s.col = k; s.dir = def && def.t === 't' ? 'asc' : 'desc'; } return renderCompare(); }
           const tr = e.target.closest('#cmpBody tr');
           if (tr) { if (tr.dataset.pic != null) openPicDetailModal(tr.dataset.pic); else if (tr.dataset.gi != null) { const g = s.tblGroups[+tr.dataset.gi]; if (g && vsDrillDown(s.vs.table, g.vals)) renderCompare(); } }
+        });
+      }
+
+      // =======================================================================
+      // 11B. LAMPIRAN CMO VIEW (VIEW DASHBOARD & PERBANDINGAN MUSIMAN) + DRAWER
+      // =======================================================================
+      state.viewMode = 'pbi'; // 'pbi' | 'cmo'
+      state.cmpMode = 'pbi';  // 'pbi' | 'cmo'
+
+      const CMO_GROUPS = [
+        { k: 'id',        l: 'Identitas',         c: '#1f3864' },
+        { k: 'beban',     l: 'Beban & Assign',    c: '#00708c' },
+        { k: 'lt1',       l: 'LT 1',              c: '#2f5496', mc: '#3f68b2' },
+        { k: 'lt2',       l: 'LT 2',              c: '#38761d', mc: '#4b932b' },
+        { k: 'lt3',       l: 'LT 3',              c: '#c55a11', mc: '#dd6f23' },
+        { k: 'lt4',       l: 'LT 4',              c: '#7030a0', mc: '#8944be' },
+        { k: 'lt5',       l: 'LT 5',              c: '#008080', mc: '#009f9f' },
+        { k: 'ringkasan', l: 'Ringkasan Insentif',c: '#006100' },
+      ];
+      const CMO_GRP_MAP = Object.fromEntries(CMO_GROUPS.map((g) => [g.k, g]));
+      const CMO_ACH_BUCKETS = [
+        { k: 'LT90',    l: '< 90%',         c: '#f43f5e', cls: 'a0', test: (a) => a < 0.90 },
+        { k: '90_99',   l: '90% – 99,9%',   c: '#f59e0b', cls: 'a1', test: (a) => a >= 0.90 && a < 1.00 },
+        { k: '100_109', l: '100% – 109,9%', c: '#10b981', cls: 'a2', test: (a) => a >= 1.00 && a < 1.10 },
+        { k: 'GE110',   l: '≥ 110%',        c: '#2563eb', cls: 'a3', test: (a) => a >= 1.10 },
+      ];
+      function cmoAchCls(a) { return a < 0.90 ? 'a0' : (a < 1.00 ? 'a1' : (a < 1.10 ? 'a2' : 'a3')); }
+      function cmoAchStatus(a) {
+        if (a >= 1.00) return { text: 'On Target', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' };
+        if (a >= 0.94) return { text: 'Mendekati', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' };
+        return { text: 'Perlu Dorongan', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300' };
+      }
+      function cmoColLetter(idx) {
+        let n = idx + 1, s = '';
+        while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      }
+      function makeCmoState(kind) {
+        return {
+          kind,
+          wrapId: kind === 'view' ? 'viewCmoWrap' : 'cmpCmoWrap',
+          scheme: kind === 'compare' ? 'B' : 'A',
+          preset: 'exec',
+          showKpi: true,
+          showCharts: false,
+          fs: false,
+          groups: { id: true, beban: true, lt1: false, lt2: false, lt3: false, lt4: false, lt5: false, ringkasan: true },
+          q: '',
+          achF: 'ALL',
+          musF: 'ALL',
+          drillWil: null,
+          drillCab: null,
+          sortCol: kind === 'compare' ? 'selisih' : 'insentifAll',
+          sortDir: 'desc',
+          page: 0,
+          pageSize: 50,
+          fx: null,
+          charts: { bar: null, donut: null },
+          lastRows: [],
+          lastCols: [],
+          mounted: false,
+        };
+      }
+      state.cmo = { view: makeCmoState('view'), compare: makeCmoState('compare') };
+      state.cmoDrawer = { picId: null, scheme: 'A' };
+
+      function cmoBuildCols(kind, scheme, preset) {
+        const isB = scheme === 'B';
+        const P = params[scheme];
+        const cols = [
+          { k: 'picId',   g: 'id', l: 'ID PIC',  t: 't', get: (r) => r.picId },
+          { k: 'wilayah', g: 'id', l: 'WILAYAH', t: 't', get: (r) => r.wilayah },
+          { k: 'cabang',  g: 'id', l: 'CABANG',  t: 't', get: (r) => r.cabang },
+          { k: 'outlet',  g: 'id', l: 'OUTLET',  t: 't', get: (r) => r.outlet || '(Tanpa Outlet)' },
+        ];
+        if (preset === 'full') cols.push({ k: 'jabatan', g: 'id', l: 'JABATAN', t: 't', get: (r) => r.jabatan || '-' });
+
+        cols.push(
+          { k: 'bebanAwal',    g: 'beban', l: 'BAHAN ASSIGN',  t: 'n', sum: true, get: (r) => r.bebanAwal },
+          { k: 'bahanMusiman', g: 'beban', l: 'BAHAN MUSIMAN', t: 'n', sum: true, get: (r) => r.bahanMusiman },
+          { k: 'bbnSls',       g: 'beban', l: 'SELESAI',       t: 'n', sum: true, get: (r) => r.bbnSls },
+          { k: 'actSls',       g: 'beban', l: 'AR CO (%)',     t: 'p', wavg: 'act', get: (r) => r.actSls },
+          { k: 'targetVal',    g: 'beban', l: isB ? 'TARGET (B)' : 'TARGET', t: 'p', get: (r) => isB ? r.targetMus : r.target },
+          { k: 'achVal',       g: 'beban', l: isB ? 'ACH (B)' : 'ACHIEVEMENT', t: 'ach', wavg: 'ach', get: (r) => isB ? r.achPerfMus : r.achPerf }
+        );
+
+        for (let j = 0; j < 5; j++) {
+          const gk = `lt${j + 1}`, rng = rangeTxt(P.ltRanges[j]);
+          const rAcKey = isB ? 'regAcB' : 'regAcA', rLtKey = isB ? 'regLtB' : 'regLtA';
+          const mAcKey = isB ? 'musAcB' : 'musAcA', mLtKey = isB ? 'musLtB' : 'musLtA';
+          cols.push(
+            { k: `r_ac_${j}`, g: gk, l: `LT${j + 1} REG AC`,       tip: `LT ${j + 1} Reguler (${rng} hr)`, t: 'n',  sum: true, get: (r) => (r[rAcKey] ? r[rAcKey][j] : 0) },
+            { k: `r_ix_${j}`, g: gk, l: `LT${j + 1} REG IDX`,      tip: `Indeks Reguler LT ${j + 1} (${scheme})`, t: 'p2', get: () => P.ltReg[j] },
+            { k: `r_in_${j}`, g: gk, l: `LT${j + 1} REG INSENTIF`, tip: `AC LT Reguler LT ${j + 1} (${scheme})`, t: 'n',  sum: true, get: (r) => (r[rLtKey] ? r[rLtKey][j] : 0) },
+            { k: `m_ac_${j}`, g: gk, l: `LT${j + 1} MUS AC`,       tip: `LT ${j + 1} Musiman (${rng} hr)`, t: 'n',  sum: true, mus: true, get: (r) => (r[mAcKey] ? r[mAcKey][j] : 0) },
+            { k: `m_ix_${j}`, g: gk, l: `LT${j + 1} MUS IDX`,      tip: `Indeks Musiman LT ${j + 1} (${scheme})`, t: 'p2', mus: true, get: () => P.ltMus[j] },
+            { k: `m_in_${j}`, g: gk, l: `LT${j + 1} MUS INSENTIF`, tip: `AC LT Musiman LT ${j + 1} (${scheme})`, t: 'n',  sum: true, mus: true, get: (r) => (r[mLtKey] ? r[mLtKey][j] : 0) }
+          );
+        }
+
+        if (kind === 'view') {
+          cols.push(
+            { k: 'totalAcLtPartial',     g: 'ringkasan', l: 'TOTAL AC LT',      t: 'n', sum: true, get: (r) => r.totalAcLtPartial },
+            { k: 'pengali',              g: 'ringkasan', l: 'PENGALI',          t: 'p', get: (r) => r.pengali }
+          );
+          if (preset === 'full') cols.push({ k: 'garansi', g: 'ringkasan', l: 'GARANSI', t: 'n', sum: true, get: (r) => r.garansi });
+          cols.push({ k: 'totalInsentifPartial', g: 'ringkasan', l: 'INSENTIF PARTIAL', t: 'n', sum: true, get: (r) => r.totalInsentifPartial });
+          if (preset === 'full') cols.push({ k: 'pendapatanDenda', g: 'ringkasan', l: 'PEND. DENDA', t: 'n', sum: true, get: (r) => r.pendapatanDenda });
+          cols.push(
+            { k: 'insentifDenda', g: 'ringkasan', l: 'INSENTIF DENDA', t: 'n', sum: true, get: (r) => r.insentifDenda },
+            { k: 'insentifAll',   g: 'ringkasan', l: 'INSENTIF ALL',   t: 'n', sum: true, em: true, get: (r) => r.insentifAll }
+          );
+        } else {
+          cols.push({ k: 'acLtCur', g: 'ringkasan', l: `TOTAL AC LT (${scheme})`, t: 'n', sum: true, get: (r) => isB ? r.totalAcLtMus : r.totalAcLtPartial });
+          if (preset === 'full') {
+            cols.push(
+              { k: 'pengaliCur',  g: 'ringkasan', l: `PENGALI (${scheme})`,          t: 'p', get: (r) => isB ? r.pengaliMus : r.pengali },
+              { k: 'insPartCur',  g: 'ringkasan', l: `INSENTIF PARTIAL (${scheme})`, t: 'n', sum: true, get: (r) => isB ? r.totalInsentifMus : r.totalInsentifPartial },
+              { k: 'insDendaCur', g: 'ringkasan', l: `INSENTIF DENDA (${scheme})`,   t: 'n', sum: true, get: (r) => isB ? r.insentifDendaMus : r.insentifDenda }
+            );
+          }
+          cols.push(
+            { k: 'insentifAll',    g: 'ringkasan', l: 'A: INSENTIF ALL',     t: 'n',  sum: true, get: (r) => r.insentifAll },
+            { k: 'insentifAllMus', g: 'ringkasan', l: 'B: INSENTIF MUSIMAN', t: 'n',  sum: true, em: true, get: (r) => r.insentifAllMus },
+            { k: 'selisih',        g: 'ringkasan', l: 'SELISIH (B−A)',       t: 's',  sum: true, get: (r) => r.selisih },
+            { k: 'selisihPct',     g: 'ringkasan', l: '% SELISIH',           t: 'sp', get: (r) => r.insentifAll > 0 ? r.selisih / r.insentifAll : 0 }
+          );
+        }
+        return cols;
+      }
+
+      function cmoFmtCell(col, val) {
+        if (col.t === 't') return escapeHtml(val == null ? '-' : String(val));
+        if (col.t === 'n') { const n = Math.round(val || 0); return n === 0 ? '<span class="opacity-45">0</span>' : formatNumber(n); }
+        if (col.t === 'p') return formatPercent(val || 0);
+        if (col.t === 'p2') return `${fmtPct.format((val || 0) * 100)}%`;
+        if (col.t === 'ach') return `<span class="cmo-ach-pill ${cmoAchCls(val || 0)}">${formatPercent(val || 0)}</span>`;
+        if (col.t === 's') return `<span class="font-bold ${signedCls(val || 0)}">${signedNum(val || 0)}</span>`;
+        if (col.t === 'sp') {
+          const pct = val || 0, pStr = (pct > 0 ? '+' : '') + formatPercent(pct);
+          return Math.abs(pct) < 1e-6 ? '<span class="pill z">0,00%</span>' : `<span class="pill ${pct > 0 ? 'up' : 'dn'}">${pStr}</span>`;
+        }
+        return escapeHtml(String(val ?? ''));
+      }
+      function cmoRawTxt(col, val) {
+        if (col.t === 't') return String(val ?? '-');
+        if (col.t === 'n') return formatNumber(Math.round(val || 0));
+        if (col.t === 'p' || col.t === 'ach' || col.t === 'sp') return formatPercent(val || 0);
+        if (col.t === 'p2') return `${fmtPct.format((val || 0) * 100)}%`;
+        if (col.t === 's') return signedNum(val || 0);
+        return String(val ?? '');
+      }
+
+      function mountCmoView(kind) {
+        const cs = state.cmo[kind], wrap = document.getElementById(cs.wrapId);
+        if (!wrap || cs.mounted) return;
+        cs.mounted = true;
+        const p = kind === 'view' ? 'vCmo' : 'cCmo';
+        const isCmp = kind === 'compare';
+
+        wrap.innerHTML = `
+          <!-- Header & Quick Action Bar -->
+          <div class="elevated-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold flex items-center gap-2">
+                  <span>📋 Dashboard Lampiran Insentif CMO${isCmp ? ' (Komparasi A vs B)' : ''}</span>
+                  <span id="${p}CountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300">0 PIC</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Klik <strong>👁</strong> atau dua kali pada baris untuk membuka panel detail CMO &amp; rincian LT 1–5 Reguler vs Musiman.</p>
+              </div>
+              ${isCmp ? `
+              <div class="seg" id="${p}SchemeSeg" title="Pilih skema untuk 30 kolom detail LT 1–5">
+                <button type="button" data-cmo-scheme="B" class="on">Detail LT: B (Musiman)</button>
+                <button type="button" data-cmo-scheme="A">Detail LT: A (ALL)</button>
+              </div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-cmo-act="kpi" id="${p}BtnKpi" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[#E5D7CE] dark:border-slate-700 bg-[#FFF1EA] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300 transition">📊 Ringkasan KPI</button>
+              <button type="button" data-cmo-act="charts" id="${p}BtnCharts" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[#E5D7CE] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">📈 Analytics &amp; Charts</button>
+              <button type="button" data-cmo-act="fs" id="${p}BtnFs" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[#E5D7CE] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">⛶ Layar Penuh</button>
+              <button type="button" data-cmo-act="xlsx" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm transition">⬇ Excel (.xlsx)</button>
+              <button type="button" data-cmo-act="csv" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white shadow-sm transition">⬇ CSV</button>
+            </div>
+          </div>
+
+          <!-- 5 Dynamic KPI Cards -->
+          <div id="${p}KpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+          <!-- Collapsible Analytics & Charts Panel -->
+          <div id="${p}ChartsPanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="elevated-card rounded-2xl p-4 lg:col-span-7">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <div id="${p}BarTitle" class="text-xs font-extrabold uppercase tracking-wide">Total Insentif per Wilayah</div>
+                  <div id="${p}BarCrumb" class="text-[11px] text-slate-500 dark:text-slate-400">Klik batang untuk drill down ke Cabang › Outlet</div>
+                </div>
+                <button type="button" data-cmo-act="drillReset" id="${p}DrillReset" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">← Kembali ke Wilayah</button>
+              </div>
+              <div style="height:260px"><canvas id="${p}BarCanvas"></canvas></div>
+            </div>
+            <div class="elevated-card rounded-2xl p-4 lg:col-span-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wide">Distribusi Achievement</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Klik irisan untuk memfilter tabel berdasarkan kategori ACH</div>
+                </div>
+                <button type="button" data-cmo-act="achReset" id="${p}AchReset" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 transition">Reset Filter ACH ✕</button>
+              </div>
+              <div style="height:260px"><canvas id="${p}DonutCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Table Card: Quick Filters + Presets + Group Chips + fx Bar + Sticky Lampiran Table -->
+          <div class="elevated-card rounded-2xl p-3.5 space-y-2.5">
+            <!-- Row 1: Search, Quick Filters & Presets -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <input id="${p}Search" type="text" placeholder="Cari Nama / ID PIC / Cabang / Outlet..."
+                    class="w-56 sm:w-64 text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500" />
+                  <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  </svg>
+                </div>
+                <select id="${p}AchSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold">
+                  <option value="ALL">Semua Achievement</option>
+                  <option value="LT90">&lt; 90%</option>
+                  <option value="90_99">90% – 99,9%</option>
+                  <option value="100_109">100% – 109,9%</option>
+                  <option value="GE110">≥ 110%</option>
+                </select>
+                <select id="${p}MusSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold">
+                  <option value="ALL">Semua Bahan</option>
+                  <option value="HAS">Ada Bahan Musiman (&gt; 0)</option>
+                  <option value="NONE">Tanpa Musiman (= 0)</option>
+                </select>
+                <button type="button" data-cmo-act="resetLocal" id="${p}ResetLocal" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Reset Filter Lokal ✕</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="seg" id="${p}PresetSeg" title="Preset tampilan kolom">
+                  <button type="button" data-cmo-preset="exec" class="on">Ringkas (Executive)</button>
+                  <button type="button" data-cmo-preset="full">Lengkap (Semua Kolom + Huruf)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Color-coded Column Group Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Kelompok Kolom:</span>
+              <div id="${p}GroupChips" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <!-- Row 3: Compact Excel Formula / Cell Inspector Bar (fx) -->
+            <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-mono">
+              <span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-extrabold text-[#D95D39] dark:text-sky-400 italic">fx</span>
+              <span id="${p}FxRef" class="font-bold text-slate-700 dark:text-slate-200 min-w-[42px]">—</span>
+              <span id="${p}FxVal" class="text-slate-600 dark:text-slate-300 truncate">Klik sel mana pun di tabel untuk inspeksi referensi &amp; nilai</span>
+            </div>
+
+            <!-- Sticky Lampiran Table -->
+            <div class="cmo-tbl-scroll custom-scroll">
+              <table id="${p}Table" class="cmo-tbl no-letters">
+                <thead id="${p}Head"></thead>
+                <tbody id="${p}Body"></tbody>
+                <tfoot id="${p}Foot"></tfoot>
+              </table>
+            </div>
+
+            <!-- Footer Pagination & Page Size -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span id="${p}Info">Menampilkan 0 baris</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                  Baris/hal:
+                  <select id="${p}PageSize" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 font-bold">
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                    <option value="250">250</option>
+                    <option value="0">Semua</option>
+                  </select>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-cmo-act="prev" id="${p}Prev" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">‹ Prev</button>
+                  <span id="${p}PageBadge" class="px-2 font-mono font-bold text-slate-700 dark:text-slate-200">1 / 1</span>
+                  <button type="button" data-cmo-act="next" id="${p}Next" class="px-2.5 py-1 rounded-lg border border-[#E0D2C8] dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-40 font-semibold">Next ›</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Event bindings for this mounted CMO view
+        wrap.addEventListener('click', (e) => {
+          const schBtn = e.target.closest('[data-cmo-scheme]');
+          if (schBtn) { cs.scheme = schBtn.dataset.cmoScheme; renderCmoView(kind); return; }
+
+          const preBtn = e.target.closest('[data-cmo-preset]');
+          if (preBtn) {
+            cs.preset = preBtn.dataset.cmoPreset;
+            const isFull = cs.preset === 'full';
+            CMO_GROUPS.forEach((g) => { cs.groups[g.k] = isFull ? true : ['id', 'beban', 'ringkasan'].includes(g.k); });
+            renderCmoView(kind);
+            return;
+          }
+
+          const gchip = e.target.closest('[data-cmo-grp]');
+          if (gchip) {
+            const gk = gchip.dataset.cmoGrp;
+            cs.groups[gk] = !cs.groups[gk];
+            renderCmoView(kind);
+            return;
+          }
+
+          const actBtn = e.target.closest('[data-cmo-act]');
+          if (actBtn) {
+            const act = actBtn.dataset.cmoAct;
+            if (act === 'kpi') { cs.showKpi = !cs.showKpi; renderCmoView(kind); }
+            else if (act === 'charts') { cs.showCharts = !cs.showCharts; renderCmoView(kind); }
+            else if (act === 'fs') { toggleCmoFullscreen(kind); }
+            else if (act === 'xlsx') { exportCmoData(kind, 'xlsx'); }
+            else if (act === 'csv') { exportCmoData(kind, 'csv'); }
+            else if (act === 'drillReset') { cs.drillWil = null; cs.drillCab = null; cs.page = 0; renderCmoView(kind); }
+            else if (act === 'achReset') { cs.achF = 'ALL'; cs.page = 0; renderCmoView(kind); }
+            else if (act === 'resetLocal') { cs.q = ''; cs.achF = 'ALL'; cs.musF = 'ALL'; cs.drillWil = null; cs.drillCab = null; cs.page = 0; document.getElementById(`${p}Search`).value = ''; renderCmoView(kind); }
+            else if (act === 'prev' && cs.page > 0) { cs.page--; renderCmoTableOnly(kind); }
+            else if (act === 'next') {
+              const totP = cs.pageSize > 0 ? Math.max(1, Math.ceil(cs.lastRows.length / cs.pageSize)) : 1;
+              if (cs.page + 1 < totP) { cs.page++; renderCmoTableOnly(kind); }
+            }
+            return;
+          }
+
+          const openBtn = e.target.closest('[data-cmo-open]');
+          if (openBtn) { openCmoDrawer(openBtn.dataset.cmoOpen, cs.scheme); return; }
+
+          const th = e.target.closest('th[data-cmo-sort]');
+          if (th) {
+            const k = th.dataset.cmoSort, t = th.dataset.cmoType;
+            if (cs.sortCol === k) cs.sortDir = cs.sortDir === 'asc' ? 'desc' : 'asc';
+            else { cs.sortCol = k; cs.sortDir = t === 't' ? 'asc' : 'desc'; }
+            cs.page = 0;
+            renderCmoTableOnly(kind);
+            return;
+          }
+
+          const td = e.target.closest('td[data-fx-ref]');
+          if (td) {
+            wrap.querySelectorAll('td.cell-sel').forEach((c) => c.classList.remove('cell-sel'));
+            td.classList.add('cell-sel');
+            document.getElementById(`${p}FxRef`).textContent = td.dataset.fxRef;
+            document.getElementById(`${p}FxVal`).textContent = `${td.dataset.fxCol}: ${td.dataset.fxVal}`;
+          }
+        });
+
+        wrap.addEventListener('dblclick', (e) => {
+          const tr = e.target.closest('tr[data-cmo-pic]');
+          if (tr) openCmoDrawer(tr.dataset.cmoPic, cs.scheme);
+        });
+
+        document.getElementById(`${p}Search`).addEventListener('input', (e) => { cs.q = e.target.value; cs.page = 0; renderCmoView(kind); });
+        document.getElementById(`${p}AchSel`).addEventListener('change', (e) => { cs.achF = e.target.value; cs.page = 0; renderCmoView(kind); });
+        document.getElementById(`${p}MusSel`).addEventListener('change', (e) => { cs.musF = e.target.value; cs.page = 0; renderCmoView(kind); });
+        document.getElementById(`${p}PageSize`).addEventListener('change', (e) => { cs.pageSize = parseInt(e.target.value, 10) || 0; cs.page = 0; renderCmoTableOnly(kind); });
+      }
+
+      function toggleCmoFullscreen(kind, forceOff) {
+        const cs = state.cmo[kind], wrap = document.getElementById(cs.wrapId);
+        if (!wrap) return;
+        cs.fs = forceOff === true ? false : !cs.fs;
+        wrap.classList.toggle('cmo-fs', cs.fs);
+        const p = kind === 'view' ? 'vCmo' : 'cCmo';
+        const btn = document.getElementById(`${p}BtnFs`);
+        if (btn) btn.textContent = cs.fs ? '✕ Keluar Layar Penuh' : '⛶ Layar Penuh';
+        document.body.style.overflow = cs.fs ? 'hidden' : '';
+      }
+
+      function cmoSourceRows(kind) {
+        if (kind === 'view') return state.filteredPicRows.slice();
+        return cmpFilter(state.cmp.base || cmpBase(), null, false);
+      }
+
+      function cmoFilteredRows(kind, ignoreAch) {
+        const cs = state.cmo[kind], base = cmoSourceRows(kind);
+        const q = cs.q.trim().toLowerCase(), isB = cs.scheme === 'B';
+        const achTest = (!ignoreAch && cs.achF !== 'ALL') ? (CMO_ACH_BUCKETS.find((b) => b.k === cs.achF)?.test || null) : null;
+        return base.filter((r) => {
+          if (cs.drillWil && r.wilayah !== cs.drillWil) return false;
+          if (cs.drillCab && r.cabang !== cs.drillCab) return false;
+          if (cs.musF === 'HAS' && !(r.bahanMusiman > 0)) return false;
+          if (cs.musF === 'NONE' && (r.bahanMusiman > 0)) return false;
+          if (achTest && !achTest(isB ? r.achPerfMus : r.achPerf)) return false;
+          if (q) {
+            const hay = `${r.picId} ${r.namaPic} ${r.wilayah} ${r.cabang} ${r.outlet || ''} ${r.jabatan || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCmoKpis(kind, rows, totalBaseCount) {
+        const cs = state.cmo[kind], p = kind === 'view' ? 'vCmo' : 'cCmo';
+        const grid = document.getElementById(`${p}KpiGrid`);
+        grid.classList.toggle('hidden', !cs.showKpi);
+        if (!cs.showKpi) return;
+
+        const n = rows.length, isB = cs.scheme === 'B';
+        let sumA = 0, sumB = 0, sumAssign = 0, sumSls = 0, sumMus = 0, sumAch = 0, cnt100 = 0, up = 0, dn = 0, same = 0;
+        let topRow = null;
+        for (const r of rows) {
+          sumA += r.insentifAll; sumB += r.insentifAllMus;
+          sumAssign += r.bebanAwal; sumSls += r.bbnSls; sumMus += r.bahanMusiman;
+          const ach = isB ? r.achPerfMus : r.achPerf;
+          sumAch += ach; if (ach >= 1.0) cnt100++;
+          const d = Math.round(r.selisih); if (d > 0) up++; else if (d < 0) dn++; else same++;
+          const topVal = kind === 'view' ? r.insentifAll : r.insentifAllMus;
+          const curTop = topRow ? (kind === 'view' ? topRow.insentifAll : topRow.insentifAllMus) : -1;
+          if (!topRow || topVal > curTop) topRow = r;
+        }
+        const avgAch = n > 0 ? sumAch / n : 0;
+        const arCo = sumAssign > 0 ? sumSls / sumAssign : 0;
+        const st = cmoAchStatus(avgAch);
+
+        let cards;
+        if (kind === 'view') {
+          cards = [
+            { ac: '#1f3864', ico: '👥', l: 'Total PIC / CMO', v: formatNumber(n), sub: `dari ${formatNumber(totalBaseCount)} PIC tersaring` },
+            { ac: '#059669', ico: '💰', l: 'Total Insentif All (A)', v: `Rp ${formatNumber(Math.round(sumA))}`, sub: `Rata-rata Rp ${formatNumber(n ? Math.round(sumA / n) : 0)} / PIC`, cls: 'text-emerald-700 dark:text-emerald-400' },
+            { ac: '#2563eb', ico: '🎯', l: 'Rata-rata Achievement', v: formatPercent(avgAch), sub: `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.text}</span> · ${formatNumber(cnt100)} PIC ≥ 100%` },
+            { ac: '#00708c', ico: '📋', l: 'Selesai / Bahan Assign', v: `${formatNumber(sumSls)} / ${formatNumber(sumAssign)}`, sub: `AR CO: <strong>${formatPercent(arCo)}</strong> · Musiman: ${formatNumber(sumMus)}` },
+            { ac: '#D95D39', ico: '🏆', l: 'Top Performer', v: topRow ? `Rp ${formatNumber(Math.round(topRow.insentifAll))}` : '—', sub: topRow ? `${escapeHtml(topRow.namaPic)} · ${escapeHtml(topRow.cabang)}` : 'Tidak ada data', openPic: topRow ? topRow.picId : '' },
+          ];
+        } else {
+          const diff = sumB - sumA, diffPct = sumA > 0 ? diff / sumA : 0;
+          cards = [
+            { ac: '#1f3864', ico: '👥', l: 'Total PIC / CMO', v: formatNumber(n), sub: `▲ ${up} Naik · ▼ ${dn} Turun · ＝ ${same} Sama` },
+            { ac: C_A,       ico: '📘', l: 'A · Total Insentif ALL', v: `Rp ${formatNumber(Math.round(sumA))}`, sub: `Rata-rata Rp ${formatNumber(n ? Math.round(sumA / n) : 0)} / PIC` },
+            { ac: C_B,       ico: '📙', l: 'B · Total Insentif Musiman', v: `Rp ${formatNumber(Math.round(sumB))}`, sub: `Rata-rata Rp ${formatNumber(n ? Math.round(sumB / n) : 0)} / PIC`, cls: 'text-orange-600 dark:text-orange-400' },
+            { ac: diff >= 0 ? C_UP : C_DN, ico: '⚖️', l: 'Selisih (B − A)', v: `Rp ${signedNum(diff)}`, sub: `${diff >= 0 ? '+' : ''}${formatPercent(diffPct)} dari A · Bahan Musiman: ${formatNumber(sumMus)}`, cls: signedCls(diff) },
+            { ac: '#059669', ico: '🏆', l: 'Top Insentif B', v: topRow ? `Rp ${formatNumber(Math.round(topRow.insentifAllMus))}` : '—', sub: topRow ? `${escapeHtml(topRow.namaPic)} (${signedNum(topRow.selisih)})` : 'Tidak ada data', openPic: topRow ? topRow.picId : '' },
+          ];
+        }
+
+        grid.innerHTML = cards.map((c) => `
+          <div class="kpi elevated-card ${c.openPic ? 'click' : ''}" style="--ac:${c.ac}" ${c.openPic ? `data-cmo-open="${escapeHtml(c.openPic)}" title="Klik untuk buka detail CMO"` : ''}>
+            <span class="ico">${c.ico}</span>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${c.l}</div>
+            <div class="text-base xl:text-lg font-extrabold font-mono tabular-nums mt-0.5 truncate ${c.cls || ''}" title="${escapeHtml(c.v)}">${c.v}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${c.sub}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderCmoCharts(kind, rows, rowsNoAch) {
+        const cs = state.cmo[kind], p = kind === 'view' ? 'vCmo' : 'cCmo';
+        const panel = document.getElementById(`${p}ChartsPanel`);
+        panel.classList.toggle('hidden', !cs.showCharts);
+        if (!cs.showCharts) return;
+
+        const th = cmpTheme();
+        // 1. Bar Chart (Wilayah -> Cabang -> Outlet)
+        const levelKey = cs.drillCab ? 'outlet' : (cs.drillWil ? 'cabang' : 'wilayah');
+        const levelTitle = cs.drillCab ? `Outlet (${cs.drillWil} › ${cs.drillCab})` : (cs.drillWil ? `Cabang (${cs.drillWil})` : 'Wilayah');
+        document.getElementById(`${p}BarTitle`).textContent = kind === 'view' ? `Total Insentif ALL per ${levelTitle}` : `Insentif A vs B per ${levelTitle}`;
+        document.getElementById(`${p}BarCrumb`).textContent = cs.drillCab ? 'Level terdalam (Outlet)' : (cs.drillWil ? 'Klik batang Cabang untuk drill ke Outlet' : 'Klik batang Wilayah untuk drill ke Cabang');
+        document.getElementById(`${p}DrillReset`).classList.toggle('hidden', !cs.drillWil);
+
+        const gMap = new Map();
+        for (const r of rows) {
+          const k = levelKey === 'outlet' ? (r.outlet || '(Tanpa Outlet)') : (r[levelKey] || '-');
+          let g = gMap.get(k);
+          if (!g) { g = { k, a: 0, b: 0, n: 0 }; gMap.set(k, g); }
+          g.a += r.insentifAll; g.b += r.insentifAllMus; g.n++;
+        }
+        const groups = Array.from(gMap.values()).sort((x, y) => (kind === 'view' ? y.a - x.a : y.b - x.b)).slice(0, 15);
+
+        if (cs.charts.bar) { cs.charts.bar.destroy(); cs.charts.bar = null; }
+        const barCtx = document.getElementById(`${p}BarCanvas`).getContext('2d');
+        const barDs = kind === 'view'
+          ? [{ label: 'Insentif ALL (jt)', data: groups.map((g) => +(g.a / 1e6).toFixed(2)), backgroundColor: '#2f5496', borderRadius: 5 }]
+          : [
+              { label: 'A: Insentif ALL (jt)', data: groups.map((g) => +(g.a / 1e6).toFixed(2)), backgroundColor: C_A, borderRadius: 4 },
+              { label: 'B: Insentif Musiman (jt)', data: groups.map((g) => +(g.b / 1e6).toFixed(2)), backgroundColor: C_B, borderRadius: 4 },
+            ];
+        cs.charts.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: { labels: groups.map((g) => g.k), datasets: barDs },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+            onHover: hoverPtr,
+            onClick: (e, els) => {
+              if (!els.length) return;
+              const lbl = groups[els[0].index].k;
+              if (!cs.drillWil) { cs.drillWil = lbl; cs.page = 0; renderCmoView(kind); }
+              else if (!cs.drillCab) { cs.drillCab = lbl; cs.page = 0; renderCmoView(kind); }
+            },
+            plugins: {
+              legend: { display: kind === 'compare', labels: { color: th.tick, font: { size: 11 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtPct.format(c.parsed.y)} jt (${groups[c.dataIndex].n} PIC)` } }
+            },
+            scales: {
+              x: { ticks: { color: th.tick, font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: th.tick, callback: (v) => v + ' jt' }, grid: { color: th.grid } },
+            },
+          },
+        });
+
+        // 2. Doughnut Chart (Achievement 4 Kategori)
+        document.getElementById(`${p}AchReset`).classList.toggle('hidden', cs.achF === 'ALL');
+        const isB = cs.scheme === 'B';
+        const counts = CMO_ACH_BUCKETS.map((b) => rowsNoAch.filter((r) => b.test(isB ? r.achPerfMus : r.achPerf)).length);
+        if (cs.charts.donut) { cs.charts.donut.destroy(); cs.charts.donut = null; }
+        const dCtx = document.getElementById(`${p}DonutCanvas`).getContext('2d');
+        cs.charts.donut = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: CMO_ACH_BUCKETS.map((b) => b.l),
+            datasets: [{
+              data: counts,
+              backgroundColor: CMO_ACH_BUCKETS.map((b) => (cs.achF === 'ALL' || cs.achF === b.k) ? b.c : b.c + '44'),
+              borderWidth: 2, hoverOffset: 10,
+            }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, cutout: '60%', animation: { duration: 400 },
+            onHover: hoverPtr,
+            onClick: (e, els) => {
+              if (!els.length) return;
+              const k = CMO_ACH_BUCKETS[els[0].index].k;
+              cs.achF = cs.achF === k ? 'ALL' : k;
+              cs.page = 0;
+              renderCmoView(kind);
+            },
+            plugins: {
+              legend: { position: 'right', labels: { color: th.tick, font: { size: 11 }, boxWidth: 12 } },
+              tooltip: { callbacks: { label: (c) => `${c.label}: ${formatNumber(c.parsed)} PIC` } },
+            },
+          },
+        });
+      }
+
+      function renderCmoTableOnly(kind) {
+        const cs = state.cmo[kind], p = kind === 'view' ? 'vCmo' : 'cCmo';
+        const allCols = cmoBuildCols(kind, cs.scheme, cs.preset);
+        const visCols = allCols.filter((c) => cs.groups[c.g]);
+        cs.lastCols = visCols;
+
+        const rows = cs.lastRows.slice();
+        const sortDef = visCols.find((c) => c.k === cs.sortCol) || (cs.sortCol === 'namaPic' ? { k: 'namaPic', t: 't', get: (r) => r.namaPic } : null);
+        const mul = cs.sortDir === 'asc' ? 1 : -1;
+        if (sortDef) {
+          rows.sort((a, b) => {
+            const va = sortDef.get(a), vb = sortDef.get(b);
+            return sortDef.t === 't'
+              ? mul * String(va ?? '').localeCompare(String(vb ?? ''), 'id', { numeric: true })
+              : mul * ((va || 0) - (vb || 0));
+          });
+        }
+
+        const tbl = document.getElementById(`${p}Table`);
+        const showLetters = cs.preset === 'full';
+        tbl.classList.toggle('no-letters', !showLetters);
+
+        // Header rows
+        const lettersHtml = showLetters
+          ? `<tr class="col-letters"><th class="sticky-rn">A</th><th class="sticky-act">B</th><th class="sticky-name">C</th>${visCols.map((_, i) => `<th>${cmoColLetter(i + 3)}</th>`).join('')}</tr>`
+          : '';
+        const nameSortArrow = cs.sortCol === 'namaPic' ? (cs.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const headersHtml = `<tr class="col-headers">
+          <th class="sticky-rn" style="background:#1f3864">#</th>
+          <th class="sticky-act" style="background:#1f3864" title="Buka Detail CMO">Info</th>
+          <th class="sticky-name text-left" style="background:#1f3864" data-cmo-sort="namaPic" data-cmo-type="t">NAMA PIC / CMO${nameSortArrow}</th>
+          ${visCols.map((c) => {
+            const g = CMO_GRP_MAP[c.g];
+            const bg = c.mus && g.mc ? g.mc : g.c;
+            const ar = cs.sortCol === c.k ? (cs.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            const align = c.t === 't' ? 'text-left' : 'text-right';
+            return `<th class="${align}" style="background:${bg}" data-cmo-sort="${c.k}" data-cmo-type="${c.t}" title="${escapeHtml(c.tip || c.l)}">${escapeHtml(c.l)}${ar}</th>`;
+          }).join('')}
+        </tr>`;
+        document.getElementById(`${p}Head`).innerHTML = lettersHtml + headersHtml;
+
+        // Pagination slice
+        const total = rows.length;
+        const ps = cs.pageSize > 0 ? cs.pageSize : Math.max(1, total);
+        const totalPages = Math.max(1, Math.ceil(total / ps));
+        if (cs.page >= totalPages) cs.page = totalPages - 1;
+        const start = cs.pageSize > 0 ? cs.page * ps : 0;
+        const slice = cs.pageSize > 0 ? rows.slice(start, start + ps) : rows;
+
+        // Body
+        const bodyEl = document.getElementById(`${p}Body`);
+        if (!slice.length) {
+          bodyEl.innerHTML = `<tr><td colspan="${visCols.length + 3}" class="text-center py-8 text-slate-500">Tidak ada data PIC yang sesuai dengan filter aktif.</td></tr>`;
+        } else {
+          bodyEl.innerHTML = slice.map((r, idx) => {
+            const rn = start + idx + 1;
+            const cells = visCols.map((c, ci) => {
+              const v = c.get(r);
+              const ref = `${cmoColLetter(ci + 3)}${rn + 1}`;
+              const cls = `${c.t === 't' ? 'text-left' : 'text-right font-mono'} ${c.em ? 'cmo-em' : (c.mus ? 'cmo-mus-tint' : '')}`;
+              return `<td class="${cls}" data-fx-ref="${ref}" data-fx-col="${escapeHtml(c.l)}" data-fx-val="${escapeHtml(cmoRawTxt(c, v))}">${cmoFmtCell(c, v)}</td>`;
+            }).join('');
+            return `<tr data-cmo-pic="${escapeHtml(r.picId)}">
+              <td class="sticky-rn font-mono text-slate-500">${rn}</td>
+              <td class="sticky-act">
+                <button type="button" data-cmo-open="${escapeHtml(r.picId)}" title="Buka Detail CMO"
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-[#D95D39] hover:text-white dark:hover:bg-sky-600 transition text-xs">👁</button>
+              </td>
+              <td class="sticky-name cursor-pointer" data-cmo-open="${escapeHtml(r.picId)}" title="Klik untuk detail ${escapeHtml(r.namaPic)}">
+                <div class="font-bold truncate text-slate-900 dark:text-slate-100">${escapeHtml(r.namaPic)}</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">${escapeHtml(r.picId)} · ${escapeHtml(r.cabang)}</div>
+              </td>
+              ${cells}
+            </tr>`;
+          }).join('');
+        }
+
+        // Footer totals (across ALL filtered rows, not just current page)
+        const isB = cs.scheme === 'B';
+        let totAssign = 0, totSls = 0, totBt = 0, totA = 0, totB = 0;
+        for (const r of rows) {
+          totAssign += r.bebanAwal; totSls += r.bbnSls;
+          totBt += r.bebanAwal * (isB ? r.targetMus : r.target);
+          totA += r.insentifAll; totB += r.insentifAllMus;
+        }
+        const footCells = visCols.map((c) => {
+          if (c.sum) {
+            const s = rows.reduce((acc, r) => acc + (c.get(r) || 0), 0);
+            if (c.t === 's') return `<td class="text-right font-mono">${signedNum(s)}</td>`;
+            return `<td class="text-right font-mono">${formatNumber(Math.round(s))}</td>`;
+          }
+          if (c.wavg === 'act') return `<td class="text-right font-mono">${totAssign > 0 ? formatPercent(totSls / totAssign) : '—'}</td>`;
+          if (c.wavg === 'ach') return `<td class="text-right font-mono">${totBt > 0 ? formatPercent(totSls / totBt) : '—'}</td>`;
+          if (c.k === 'selisihPct') return `<td class="text-right font-mono">${totA > 0 ? ((totB - totA >= 0 ? '+' : '') + formatPercent((totB - totA) / totA)) : '—'}</td>`;
+          return '<td></td>';
+        }).join('');
+        document.getElementById(`${p}Foot`).innerHTML = `<tr>
+          <td class="sticky-rn">Σ</td>
+          <td class="sticky-act"></td>
+          <td class="sticky-name">TOTAL (${formatNumber(total)} PIC)</td>
+          ${footCells}
+        </tr>`;
+
+        // Pagination info
+        const fromIdx = total ? start + 1 : 0, toIdx = Math.min(total, start + slice.length);
+        document.getElementById(`${p}Info`).textContent = `Menampilkan ${formatNumber(fromIdx)}–${formatNumber(toIdx)} dari ${formatNumber(total)} PIC · ${visCols.length + 3} kolom aktif`;
+        document.getElementById(`${p}PageBadge`).textContent = `${cs.page + 1} / ${totalPages}`;
+        document.getElementById(`${p}Prev`).disabled = cs.page <= 0;
+        document.getElementById(`${p}Next`).disabled = cs.page + 1 >= totalPages;
+      }
+
+      function renderCmoView(kind) {
+        const cs = state.cmo[kind], p = kind === 'view' ? 'vCmo' : 'cCmo';
+        mountCmoView(kind);
+
+        const baseCount = cmoSourceRows(kind).length;
+        const rowsNoAch = cmoFilteredRows(kind, true);
+        const rows = cmoFilteredRows(kind, false);
+        cs.lastRows = rows;
+
+        // Sync UI button states
+        document.getElementById(`${p}CountBadge`).textContent = `${formatNumber(rows.length)} / ${formatNumber(baseCount)} PIC`;
+        document.getElementById(`${p}AchSel`).value = cs.achF;
+        document.getElementById(`${p}MusSel`).value = cs.musF;
+        const hasLocal = !!(cs.q.trim() || cs.achF !== 'ALL' || cs.musF !== 'ALL' || cs.drillWil || cs.drillCab);
+        document.getElementById(`${p}ResetLocal`).classList.toggle('hidden', !hasLocal);
+
+        const onBtn = 'bg-[#FFF1EA] text-[#B94626] border-[#F2CFC2] dark:bg-sky-900/50 dark:text-sky-300 dark:border-sky-700';
+        const offBtn = 'bg-white dark:bg-slate-800 border-[#E5D7CE] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700';
+        document.getElementById(`${p}BtnKpi`).className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${cs.showKpi ? onBtn : offBtn}`;
+        document.getElementById(`${p}BtnCharts`).className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${cs.showCharts ? onBtn : offBtn}`;
+
+        document.querySelectorAll(`#${p}PresetSeg button`).forEach((b) => b.classList.toggle('on', b.dataset.cmoPreset === cs.preset));
+        document.querySelectorAll(`#${p}SchemeSeg button`).forEach((b) => b.classList.toggle('on', b.dataset.cmoScheme === cs.scheme));
+
+        // Color-coded group toggle chips
+        document.getElementById(`${p}GroupChips`).innerHTML = CMO_GROUPS.map((g) => {
+          const on = !!cs.groups[g.k];
+          return `<button type="button" data-cmo-grp="${g.k}" class="cmo-gchip ${on ? 'on' : 'off'}" ${on ? `style="background:${g.c}"` : ''}>
+            <span class="dot" style="background:${on ? '#fff' : g.c}"></span><span>${g.l}</span>
+          </button>`;
+        }).join('');
+
+        renderCmoKpis(kind, rows, baseCount);
+        renderCmoCharts(kind, rows, rowsNoAch);
+        renderCmoTableOnly(kind);
+      }
+
+      function exportCmoData(kind, fmt) {
+        const cs = state.cmo[kind], rows = cs.lastRows, cols = cs.lastCols;
+        if (!rows.length) return showToast('Tidak ada data untuk diexport.', 'error');
+        const exportArr = rows.map((r, i) => {
+          const obj = { NO: i + 1, NAMA_PIC: r.namaPic };
+          cols.forEach((c) => {
+            const v = c.get(r);
+            obj[c.l] = (c.t === 't') ? String(v ?? '') : (c.t === 'n' || c.t === 's' ? Math.round(v || 0) : +(Number(v || 0).toFixed(4)));
+          });
+          return obj;
+        });
+        const prefix = kind === 'view' ? 'Lampiran_CMO_View' : `Lampiran_CMO_Compare_${cs.scheme}`;
+        if (fmt === 'xlsx') {
+          downloadXlsx(`${prefix}_${todayStr()}.xlsx`, 'Lampiran_CMO', exportArr);
+        } else {
+          const keys = Object.keys(exportArr[0]);
+          const csv = [keys.join(','), ...exportArr.map((row) => keys.map((k) => `"${String(row[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${prefix}_${todayStr()}.csv`; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          showToast(`Export CSV (${rows.length} PIC) berhasil.`, 'success');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SLIDE-OVER CMO DETAIL DRAWER
+      // -----------------------------------------------------------------------
+      function closeCmoDrawer() {
+        state.cmoDrawer.picId = null;
+        document.getElementById('cmoDrawer').classList.remove('open');
+        document.getElementById('cmoDrawerBackdrop').classList.remove('open');
+      }
+
+      function openCmoDrawer(picId, scheme = 'A') {
+        const r = state.picRows.find((x) => String(x.picId) === String(picId));
+        if (!r) return;
+        state.cmoDrawer = { picId: String(r.picId), scheme: scheme === 'B' ? 'B' : 'A' };
+        renderCmoDrawerContent(r);
+        document.getElementById('cmoDrawerBackdrop').classList.add('open');
+        document.getElementById('cmoDrawer').classList.add('open');
+      }
+
+      function renderCmoDrawerIfOpen() {
+        if (!state.cmoDrawer.picId) return;
+        const r = state.picRows.find((x) => String(x.picId) === String(state.cmoDrawer.picId));
+        if (r) renderCmoDrawerContent(r);
+        else closeCmoDrawer();
+      }
+
+      function renderCmoDrawerContent(r) {
+        const S = state.cmoDrawer.scheme, isB = S === 'B', P = params[S];
+        const ach = isB ? r.achPerfMus : r.achPerf;
+        const target = isB ? r.targetMus : r.target;
+        const acLt = isB ? r.totalAcLtMus : r.totalAcLtPartial;
+        const pengali = isB ? r.pengaliMus : r.pengali;
+        const garansi = isB ? r.garansiMus : r.garansi;
+        const hitungan = isB ? r.hitunganMus : r.hitungan;
+        const insPart = isB ? r.totalInsentifMus : r.totalInsentifPartial;
+        const insDenda = isB ? r.insentifDendaMus : r.insentifDenda;
+        const insAll = isB ? r.insentifAllMus : r.insentifAll;
+        const rAc = isB ? r.regAcB : r.regAcA, rLt = isB ? r.regLtB : r.regLtA;
+        const mAc = isB ? r.musAcB : r.musAcA, mLt = isB ? r.musLtB : r.musLtA;
+        const st = cmoAchStatus(ach);
+
+        document.getElementById('cmoDrawerName').textContent = r.namaPic;
+        const badge = document.getElementById('cmoDrawerBadge');
+        badge.className = `cmo-ach-pill ${cmoAchCls(ach)}`;
+        badge.textContent = `ACH ${formatPercent(ach)}`;
+        document.getElementById('cmoDrawerMeta').textContent = `ID ${r.picId} · ${r.jabatan || '-'} · ${r.wilayah} › ${r.cabang} › ${r.outlet || '-'}`;
+
+        const barW = Math.min(100, Math.max(0, (ach / 1.2) * 100));
+        const barCol = ach >= 1.0 ? '#10b981' : (ach >= 0.94 ? '#f59e0b' : '#f43f5e');
+        const diffPct = r.insentifAll > 0 ? r.selisih / r.insentifAll : 0;
+
+        let totRAc = 0, totRLt = 0, totMAc = 0, totMLt = 0;
+        const ltRowsHtml = [0, 1, 2, 3, 4].map((j) => {
+          const ra = rAc ? rAc[j] : 0, rl = rLt ? rLt[j] : 0;
+          const ma = mAc ? mAc[j] : 0, ml = mLt ? mLt[j] : 0;
+          totRAc += ra; totRLt += rl; totMAc += ma; totMLt += ml;
+          const g = CMO_GROUPS[2 + j];
+          return `<tr class="border-b border-slate-200 dark:border-slate-700/70">
+            <td class="py-1.5 px-2 font-bold whitespace-nowrap">
+              <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${g.c}"></span>LT ${j + 1}
+              <span class="block text-[10px] font-normal text-slate-500 dark:text-slate-400 font-mono">${rangeTxt(P.ltRanges[j])} hr</span>
+            </td>
+            <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(ra))}</td>
+            <td class="py-1.5 px-2 text-right font-mono text-slate-500">${fmtPct.format(P.ltReg[j] * 100)}%</td>
+            <td class="py-1.5 px-2 text-right font-mono font-semibold">${formatNumber(Math.round(rl))}</td>
+            <td class="py-1.5 px-2 text-right font-mono bg-orange-50/50 dark:bg-orange-950/20">${formatNumber(Math.round(ma))}</td>
+            <td class="py-1.5 px-2 text-right font-mono text-slate-500 bg-orange-50/50 dark:bg-orange-950/20">${fmtPct.format(P.ltMus[j] * 100)}%</td>
+            <td class="py-1.5 px-2 text-right font-mono font-semibold bg-orange-50/50 dark:bg-orange-950/20">${formatNumber(Math.round(ml))}</td>
+            <td class="py-1.5 px-2 text-right font-mono font-extrabold text-emerald-700 dark:text-emerald-400">${formatNumber(Math.round(rl + ml))}</td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('cmoDrawerBody').innerHTML = `
+          <!-- Skema Switcher + A vs B Comparison Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="seg hk-tabs">
+              <button type="button" data-drw-scheme="A" data-s="A" class="${!isB ? 'on' : ''}">Skema A · Insentif ALL</button>
+              <button type="button" data-drw-scheme="B" data-s="B" class="${isB ? 'on' : ''}">Skema B · Musiman</button>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.text}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">A · Insentif ALL</div>
+              <div class="font-mono font-extrabold text-sm text-blue-700 dark:text-blue-300">Rp ${formatNumber(Math.round(r.insentifAll))}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">B · Musiman</div>
+              <div class="font-mono font-extrabold text-sm text-orange-600 dark:text-orange-300">Rp ${formatNumber(Math.round(r.insentifAllMus))}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Selisih (B − A)</div>
+              <div class="font-mono font-extrabold text-sm ${signedCls(r.selisih)}">${signedNum(r.selisih)} <span class="text-[10px]">(${diffPct >= 0 ? '+' : ''}${formatPercent(diffPct)})</span></div>
+            </div>
+          </div>
+
+          <!-- Performance Progress Bar -->
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>Achievement Performance (Skema ${S})</span>
+              <span class="font-mono">${formatPercent(ach)} <span class="text-[11px] font-normal text-slate-500">(Target ${formatPercent(target)})</span></span>
+            </div>
+            <div class="relative h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${barW.toFixed(1)}%;background:${barCol}"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-slate-800 dark:bg-white/80" style="left:83.33%" title="Target 100%"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 pt-1">
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80"><div class="text-[10px] text-slate-500">Bahan Assign</div><div class="font-mono font-bold text-sm">${formatNumber(r.bebanAwal)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80"><div class="text-[10px] text-slate-500">Bahan Musiman</div><div class="font-mono font-bold text-sm text-orange-600 dark:text-orange-400">${formatNumber(r.bahanMusiman)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80"><div class="text-[10px] text-slate-500">Selesai</div><div class="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-400">${formatNumber(r.bbnSls)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80"><div class="text-[10px] text-slate-500">AR CO</div><div class="font-mono font-bold text-sm">${formatPercent(r.actSls)}</div></div>
+            </div>
+          </div>
+
+          <!-- Rincian Kelompok LT 1 - LT 5 (Reguler vs Musiman) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Rincian Kelompok LT 1 – LT 5 (Skema ${S})</h4>
+              <span class="text-[10px] text-slate-500 font-mono">Faktor NTB: ${fmtPct.format(P.ntbFactor * 100)}%</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white">
+                    <th class="py-1.5 px-2 text-left">LT</th>
+                    <th class="py-1.5 px-2 text-right">REG AC</th>
+                    <th class="py-1.5 px-2 text-right">IDX</th>
+                    <th class="py-1.5 px-2 text-right">REG LT</th>
+                    <th class="py-1.5 px-2 text-right bg-orange-900/70">MUS AC</th>
+                    <th class="py-1.5 px-2 text-right bg-orange-900/70">IDX</th>
+                    <th class="py-1.5 px-2 text-right bg-orange-900/70">MUS LT</th>
+                    <th class="py-1.5 px-2 text-right bg-emerald-900/70">TOTAL LT</th>
+                  </tr>
+                </thead>
+                <tbody>${ltRowsHtml}</tbody>
+                <tfoot>
+                  <tr class="bg-slate-100 dark:bg-slate-800 font-extrabold border-t-2 border-slate-300 dark:border-slate-600">
+                    <td class="py-1.5 px-2">TOTAL</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(totRAc))}</td>
+                    <td></td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(totRLt))}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(totMAc))}</td>
+                    <td></td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(totMLt))}</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-emerald-700 dark:text-emerald-400">${formatNumber(Math.round(acLt))}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Ringkasan Perhitungan Insentif -->
+          <div class="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-1">Ringkasan Perhitungan Insentif (Skema ${S})</h4>
+            <div class="flex justify-between"><span>Total AC LT Partial</span><span class="font-mono font-bold">Rp ${formatNumber(Math.round(acLt))}</span></div>
+            <div class="flex justify-between"><span>Pengali &amp; ACH_PERF</span><span class="font-mono font-bold">${formatPercent(pengali)} × ${formatPercent(ach)}</span></div>
+            <div class="flex justify-between"><span>Hitungan (AC LT × Pengali × ACH)</span><span class="font-mono">Rp ${formatNumber(Math.round(hitungan))}</span></div>
+            <div class="flex justify-between"><span>Garansi Minimal</span><span class="font-mono">Rp ${formatNumber(Math.round(garansi))}</span></div>
+            <div class="flex justify-between border-t border-emerald-200 dark:border-emerald-800 pt-1.5">
+              <span class="font-bold">Total Insentif Partial (Max)</span><span class="font-mono font-bold">Rp ${formatNumber(Math.round(insPart))}</span>
+            </div>
+            <div class="flex justify-between"><span>Pendapatan Denda</span><span class="font-mono">Rp ${formatNumber(Math.round(r.pendapatanDenda))}</span></div>
+            <div class="flex justify-between"><span>Insentif Denda</span><span class="font-mono font-bold">Rp ${formatNumber(Math.round(insDenda))}</span></div>
+            <div class="flex justify-between items-center border-t-2 border-emerald-300 dark:border-emerald-700 pt-2 mt-1">
+              <span class="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">INSENTIF ALL (${S})</span>
+              <span class="text-base font-extrabold font-mono text-emerald-700 dark:text-emerald-300">Rp ${formatNumber(Math.round(insAll))}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function copyCmoDrawerSummary() {
+        const r = state.picRows.find((x) => String(x.picId) === String(state.cmoDrawer.picId));
+        if (!r) return;
+        const txt = [
+          `RINGKASAN INSENTIF CMO — ${r.namaPic} (${r.picId})`,
+          `Jabatan: ${r.jabatan || '-'} | Wilayah: ${r.wilayah} | Cabang: ${r.cabang} | Outlet: ${r.outlet || '-'}`,
+          `Bahan Assign: ${formatNumber(r.bebanAwal)} | Bahan Musiman: ${formatNumber(r.bahanMusiman)} | Selesai: ${formatNumber(r.bbnSls)} | AR CO: ${formatPercent(r.actSls)}`,
+          `Skema A (Insentif ALL): ACH ${formatPercent(r.achPerf)} | Total AC LT Rp ${formatNumber(Math.round(r.totalAcLtPartial))} | Partial Rp ${formatNumber(Math.round(r.totalInsentifPartial))} | Denda Rp ${formatNumber(Math.round(r.insentifDenda))} | TOTAL Rp ${formatNumber(Math.round(r.insentifAll))}`,
+          `Skema B (Musiman): ACH ${formatPercent(r.achPerfMus)} | Total AC LT Rp ${formatNumber(Math.round(r.totalAcLtMus))} | Partial Rp ${formatNumber(Math.round(r.totalInsentifMus))} | Denda Rp ${formatNumber(Math.round(r.insentifDendaMus))} | TOTAL Rp ${formatNumber(Math.round(r.insentifAllMus))}`,
+          `Selisih (B - A): Rp ${signedNum(r.selisih)}`,
+        ].join('\n');
+        showToast(copyToClipboard(txt) ? 'Ringkasan CMO berhasil disalin ke clipboard!' : 'Gagal menyalin ringkasan.', 'success');
+      }
+
+      function setPageSubMode(page, mode) {
+        if (page === 'view') {
+          if (state.cmo.view.fs && mode !== 'cmo') toggleCmoFullscreen('view', true);
+          state.viewMode = mode;
+          document.querySelectorAll('#viewModeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.vmode === mode));
+          document.getElementById('viewPbiWrap').classList.toggle('hidden', mode !== 'pbi');
+          document.getElementById('viewCmoWrap').classList.toggle('hidden', mode !== 'cmo');
+          renderView();
+        } else {
+          if (state.cmo.compare.fs && mode !== 'cmo') toggleCmoFullscreen('compare', true);
+          state.cmpMode = mode;
+          document.querySelectorAll('#cmpModeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.cmode === mode));
+          document.getElementById('cmpPbiWrap').classList.toggle('hidden', mode !== 'pbi');
+          document.getElementById('cmpCmoWrap').classList.toggle('hidden', mode !== 'cmo');
+          renderCompare();
+        }
+      }
+
+      function bindCmoViews() {
+        document.getElementById('viewModeSeg').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-vmode]');
+          if (b) setPageSubMode('view', b.dataset.vmode);
+        });
+        document.getElementById('cmpModeSeg').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-cmode]');
+          if (b) setPageSubMode('compare', b.dataset.cmode);
+        });
+        document.getElementById('cmoDrawerClose').addEventListener('click', closeCmoDrawer);
+        document.getElementById('cmoDrawerBackdrop').addEventListener('click', closeCmoDrawer);
+        document.getElementById('cmoDrawerCopy').addEventListener('click', copyCmoDrawerSummary);
+        document.getElementById('cmoDrawerContracts').addEventListener('click', () => {
+          const id = state.cmoDrawer.picId;
+          closeCmoDrawer();
+          if (id) openPicDetailModal(id);
+        });
+        document.getElementById('cmoDrawerBody').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-drw-scheme]');
+          if (!b) return;
+          state.cmoDrawer.scheme = b.dataset.drwScheme;
+          renderCmoDrawerIfOpen();
         });
       }
 
@@ -3795,9 +4875,16 @@
         const w = document.getElementById('hkWarn');
         const noComp = state.cubeRows.some((r) => r.length < 28);
         const noDays = !noComp && state.cubeRows.some((r) => r.length < 30);
-        if (noComp) { w.textContent = '⚠ Snapshot lama: indeks LT, rentang TIPE LT & faktor NTB belum tersimpan. Proses ulang MSTLKP + DSET_CRPARTIAL di halaman Upload.'; w.classList.remove('hidden'); }
-        else if (noDays) { w.textContent = '⚠ Snapshot belum menyimpan selisih hari bayar: perubahan rentang TIPE LT baru berpengaruh setelah proses ulang di halaman Upload (indeks, pengali, target & denda langsung berlaku).'; w.classList.remove('hidden'); }
-        else w.classList.add('hidden');
+        const btn = `<button type="button" onclick="window.location.hash='#upload'" class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold">Proses Ulang di Upload →</button>`;
+        if (noComp) {
+          w.innerHTML = '⚠ <strong>Snapshot lama terdeteksi di browser</strong>: data ini belum menyimpan rincian per TIPE LT, sehingga perubahan <strong>Indeks Reg/Mus, Rentang TIPE LT &amp; Faktor NTB</strong> belum bisa mengubah angka sebelum Anda memproses ulang <code>MSTLKP + DSET_CRPARTIAL</code> (Target, Pengali, Garansi &amp; Denda tetap langsung berlaku).' + btn;
+          w.className = 'mt-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 leading-relaxed';
+        } else if (noDays) {
+          w.innerHTML = '⚠ <strong>Snapshot belum menyimpan selisih hari bayar</strong>: perubahan <strong>Rentang Min/Max Hari TIPE LT</strong> baru berlaku setelah proses ulang <code>MSTLKP + DSET_CRPARTIAL</code> (Indeks Reg/Mus, Faktor NTB, Target, Pengali, Garansi &amp; Denda langsung berlaku).' + btn;
+          w.className = 'mt-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 leading-relaxed';
+        } else {
+          w.className = 'hidden';
+        }
         fillHkStatic();
         const sel = document.getElementById('hkCabWil'); sel.innerHTML = '';
         renderHkCabang();
@@ -3842,7 +4929,15 @@
         recomputeAndRender();
         if (p === 'targetCabang') renderHkCabang();
         else { fillHkStatic(); if (p === 'targetDefault') renderHkCabang(); }
-        showToast(`Parameter Skema ${S} diterapkan & dihitung ulang.`, 'success');
+        const noComp = state.cubeRows.some((r) => r.length < 28);
+        const noDays = state.cubeRows.some((r) => r.length < 30);
+        if (noComp && (p === 'ltReg' || p === 'ltMus' || p === 'ntbFactor' || p === 'ltMin' || p === 'ltMax')) {
+          showToast('Parameter tersimpan, tapi data saat ini masih snapshot lama. Proses ulang MSTLKP + DSET_CRPARTIAL di halaman Upload agar angka berubah.', 'warning');
+        } else if (noDays && (p === 'ltMin' || p === 'ltMax')) {
+          showToast('Rentang TIPE LT tersimpan, tapi snapshot lama belum menyimpan selisih hari. Proses ulang di halaman Upload agar rentang berlaku.', 'warning');
+        } else {
+          showToast(`Parameter Skema ${S} diterapkan & dihitung ulang.`, 'success');
+        }
       }
 
       function bindHousekeeping() {
@@ -4134,6 +5229,9 @@
       function navigateToPage(page, pushHash = true) {
         if ((page === 'upload' || page === 'housekeeping') && state.readonly) page = 'view';
         if (state.focus) visFocus(null);
+        if (state.cmo.view.fs) toggleCmoFullscreen('view', true);
+        if (state.cmo.compare.fs) toggleCmoFullscreen('compare', true);
+        closeCmoDrawer();
         state.currentPage = page;
         document.getElementById('pageView').classList.toggle('hidden', page !== 'view');
         document.getElementById('pageCompare').classList.toggle('hidden', page !== 'compare');
@@ -4170,6 +5268,7 @@
         bindVisFramework();
         bindHousekeeping();
         bindCompare();
+        bindCmoViews();
 
         document.getElementById('navBtnView').addEventListener('click', () => navigateToPage('view'));
         document.getElementById('navBtnCompare').addEventListener('click', () => navigateToPage('compare'));
@@ -4324,6 +5423,9 @@
           closeAllDropdowns();
           const m = document.getElementById('picDetailModal');
           if (!m.classList.contains('hidden')) closeModal();
+          else if (state.cmoDrawer.picId) closeCmoDrawer();
+          else if (state.cmo.view.fs) toggleCmoFullscreen('view', true);
+          else if (state.cmo.compare.fs) toggleCmoFullscreen('compare', true);
           else if (state.focus) visFocus(null);
         });
       }
