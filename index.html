@@ -394,6 +394,15 @@
     .cmo-drawer { position:fixed; top:0; right:0; bottom:0; z-index:88; width:min(680px, 100vw); background:#fff; border-left:1px solid #e2e8f0; box-shadow:-16px 0 48px rgba(15,23,42,.28); transform:translateX(100%); transition:transform .25s cubic-bezier(.22,1,.36,1); display:flex; flex-direction:column; }
     html.dark .cmo-drawer { background:#0f172a; border-left-color:#334155; }
     .cmo-drawer.open { transform:translateX(0); }
+
+    .mf-card { border-radius:.85rem; padding:.5rem .65rem; border:1px solid var(--card-border); background:var(--card-bg); transition:border-color .15s, background .15s; }
+    .mf-card.active { border-color:#D95D39; background:#FFF6F1; }
+    html.dark .mf-card.active { border-color:#38bdf8; background:rgba(12,74,110,.32); }
+    .mf-sel { font-size:.72rem; font-weight:600; padding:.3rem .45rem; border-radius:.5rem; border:1px solid #E0D2C8; background:#fff; color:var(--text-primary); min-width:0; }
+    .mf-inp { font-size:.72rem; font-family:'JetBrains Mono',monospace; font-weight:600; padding:.3rem .45rem; border-radius:.5rem; border:1px solid #E0D2C8; background:#fff; color:var(--text-primary); width:70px; min-width:0; }
+    html.dark .mf-sel, html.dark .mf-inp { background:#0f172a; border-color:#475569; color:#e2e8f0; }
+    .mf-sel:focus, .mf-inp:focus { outline:none; border-color:#D95D39; box-shadow:0 0 0 2px rgba(217,93,57,.18); }
+    html.dark .mf-sel:focus, html.dark .mf-inp:focus { border-color:#38bdf8; box-shadow:0 0 0 2px rgba(56,189,248,.22); }
   </style>
 </head>
 <body class="min-h-screen relative">
@@ -495,6 +504,8 @@
       </div>
 
       <div id="viewSlicerGrid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5"></div>
+      <div id="viewMetricBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      <div id="viewMetricChips" class="flex flex-wrap items-center"></div>
     </section>
 
     <div id="viewPbiWrap">
@@ -642,6 +653,7 @@
         </div>
         <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2 py-1.5"><input id="cmpOnlyMus" type="checkbox" class="accent-[#D95D39]" /> Hanya bahan musiman</label>
       </div>
+      <div id="cmpMetricBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70"></div>
       <div id="cmpChips"></div>
     </section>
 
@@ -1108,6 +1120,7 @@
           bucket: null,
           xsel: null,
           searchPic: '',
+          metric: { assignPreset: 'ALL', assignMin: null, assignMax: null, musMode: 'ALL', musMin: null, musMax: null, achPreset: 'ALL', achMin: null, achMax: null, achBasis: 'A' },
         },
         sort: { col: 'totalInsentifPartial', dir: 'desc' },
         picPageIndex: 0,
@@ -2924,6 +2937,7 @@
           state.filters.bucket = null;
           state.filters.xsel = null;
           state.filters.searchPic = '';
+          resetMetricFilter(state.filters.metric);
           const sr = document.getElementById('searchPicInput');
           if (sr) sr.value = '';
           document.querySelectorAll('#viewSlicerGrid .dd-search').forEach((x) => { x.value = ''; });
@@ -3015,6 +3029,228 @@
         renderAll();
       }
 
+      // =======================================================================
+      // 8B. SHARED METRIC FILTER ENGINE (BAHAN ASSIGN, BAHAN MUSIMAN, ACHIEVEMENT)
+      // =======================================================================
+      const ASSIGN_PRESETS = [
+        { k: 'ALL',    l: 'Semua Assign', min: null, max: null },
+        { k: 'LT30',   l: '< 30',         min: null, max: 29 },
+        { k: '30_44',  l: '30 – 44',      min: 30,   max: 44 },
+        { k: '45_59',  l: '45 – 59',      min: 45,   max: 59 },
+        { k: 'GE60',   l: '≥ 60',         min: 60,   max: null },
+        { k: 'CUSTOM', l: 'Custom Range', min: null, max: null },
+      ];
+      const ACH_PRESETS = [
+        { k: 'ALL',     l: 'Semua Achievement', test: null },
+        { k: 'LT90',    l: '< 90%',             test: (a) => a < 0.90 },
+        { k: '90_99',   l: '90% – 99,9%',       test: (a) => a >= 0.90 && a < 1.00 },
+        { k: '100_109', l: '100% – 109,9%',     test: (a) => a >= 1.00 && a < 1.10 },
+        { k: 'GE110',   l: '≥ 110%',            test: (a) => a >= 1.10 },
+        { k: 'LT92',    l: '< 92% (Tier)',      test: (a) => a < 0.92 },
+        { k: '92_94',   l: '92% – 94% (Tier)',  test: (a) => a >= 0.92 && a < 0.94 },
+        { k: '94_96',   l: '94% – 96% (Tier)',  test: (a) => a >= 0.94 && a < 0.96 },
+        { k: 'GE96',    l: '≥ 96% (Tier)',      test: (a) => a >= 0.96 },
+        { k: 'CUSTOM',  l: 'Custom %',          test: null },
+      ];
+      function makeMetricFilter(basis = 'A') {
+        return { assignPreset: 'ALL', assignMin: null, assignMax: null, musMode: 'ALL', musMin: null, musMax: null, achPreset: 'ALL', achMin: null, achMax: null, achBasis: basis };
+      }
+      function resetMetricFilter(mf, part) {
+        if (!part || part === 'assign') { mf.assignPreset = 'ALL'; mf.assignMin = null; mf.assignMax = null; }
+        if (!part || part === 'mus') { mf.musMode = 'ALL'; mf.musMin = null; mf.musMax = null; }
+        if (!part || part === 'ach') { mf.achPreset = 'ALL'; mf.achMin = null; mf.achMax = null; }
+      }
+      function parseOptNum(v) {
+        const s = String(v == null ? '' : v).trim().replace(',', '.');
+        if (s === '') return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+      function matchMetricFilter(r, mf, useB, opts = {}) {
+        if (!mf) return true;
+        if (!opts.ignoreAssign) {
+          if (mf.assignMin != null && (r.bebanAwal || 0) < mf.assignMin) return false;
+          if (mf.assignMax != null && (r.bebanAwal || 0) > mf.assignMax) return false;
+        }
+        if (!opts.ignoreMus) {
+          const mus = r.bahanMusiman || 0;
+          if (mf.musMode === 'HAS' && !(mus > 0)) return false;
+          if (mf.musMode === 'NONE' && mus > 0) return false;
+          if (mf.musMin != null && mus < mf.musMin) return false;
+          if (mf.musMax != null && mus > mf.musMax) return false;
+        }
+        if (!opts.ignoreAch) {
+          const ach = useB ? (r.achPerfMus || 0) : (r.achPerf || 0);
+          const pre = ACH_PRESETS.find((x) => x.k === mf.achPreset);
+          if (pre && pre.test && !pre.test(ach)) return false;
+          if (mf.achMin != null && ach * 100 < mf.achMin - 1e-6) return false;
+          if (mf.achMax != null && ach * 100 > mf.achMax + 1e-6) return false;
+        }
+        return true;
+      }
+      function metricRangeLabel(min, max, suffix = '') {
+        if (min != null && max != null) return `${min}${suffix} – ${max}${suffix}`;
+        if (min != null) return `≥ ${min}${suffix}`;
+        if (max != null) return `≤ ${max}${suffix}`;
+        return '';
+      }
+      function metricChipsHtml(mf, attrName, showBasis) {
+        const out = [];
+        if (mf.assignMin != null || mf.assignMax != null) {
+          out.push(`<button type="button" class="chip" ${attrName}="assign">Bahan Assign: ${escapeHtml(metricRangeLabel(mf.assignMin, mf.assignMax))} ✕</button>`);
+        }
+        if (mf.musMode !== 'ALL' || mf.musMin != null || mf.musMax != null) {
+          const parts = [];
+          if (mf.musMode === 'HAS') parts.push('> 0');
+          else if (mf.musMode === 'NONE') parts.push('= 0');
+          const rng = metricRangeLabel(mf.musMin, mf.musMax);
+          if (rng) parts.push(rng);
+          out.push(`<button type="button" class="chip" ${attrName}="mus">Bahan Musiman: ${escapeHtml(parts.join(' · '))} ✕</button>`);
+        }
+        if ((mf.achPreset !== 'ALL' && mf.achPreset !== 'CUSTOM') || mf.achMin != null || mf.achMax != null) {
+          const pre = ACH_PRESETS.find((x) => x.k === mf.achPreset);
+          const parts = [];
+          if (pre && pre.test) parts.push(pre.l);
+          const rng = metricRangeLabel(mf.achMin, mf.achMax, '%');
+          if (rng) parts.push(rng);
+          const bLbl = showBasis ? ` (${mf.achBasis})` : '';
+          out.push(`<button type="button" class="chip" ${attrName}="ach">Achievement${bLbl}: ${escapeHtml(parts.join(' · '))} ✕</button>`);
+        }
+        return out;
+      }
+      function buildMetricFilterBar(targetId, scope) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const isCmp = scope === 'compare';
+        el.innerHTML = `
+          <!-- Filter 1: Bahan Assign -->
+          <div class="mf-card" data-mfc="assign">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">📋 Bahan Assign</span>
+              <button type="button" data-mf-clr="assign" class="hidden text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline">Reset</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+              <select data-mf="assignPreset" class="mf-sel flex-1">
+                ${ASSIGN_PRESETS.map((o) => `<option value="${o.k}">${o.l}</option>`).join('')}
+              </select>
+              <input type="number" min="0" step="1" data-mf="assignMin" placeholder="Min" class="mf-inp" title="Minimum Bahan Assign" />
+              <span class="text-[10px] text-slate-400">–</span>
+              <input type="number" min="0" step="1" data-mf="assignMax" placeholder="Max" class="mf-inp" title="Maksimum Bahan Assign" />
+            </div>
+          </div>
+
+          <!-- Filter 2: Bahan Musiman -->
+          <div class="mf-card" data-mfc="mus">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🌙 Bahan Musiman</span>
+              <button type="button" data-mf-clr="mus" class="hidden text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline">Reset</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+              <select data-mf="musMode" class="mf-sel flex-1">
+                <option value="ALL">Semua Bahan</option>
+                <option value="HAS">Ada Musiman (&gt; 0)</option>
+                <option value="NONE">Tanpa Musiman (= 0)</option>
+              </select>
+              <input type="number" min="0" step="1" data-mf="musMin" placeholder="Min" class="mf-inp" title="Minimum Bahan Musiman" />
+              <span class="text-[10px] text-slate-400">–</span>
+              <input type="number" min="0" step="1" data-mf="musMax" placeholder="Max" class="mf-inp" title="Maksimum Bahan Musiman" />
+            </div>
+          </div>
+
+          <!-- Filter 3: Achievement (%) -->
+          <div class="mf-card" data-mfc="ach">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🎯 Achievement (%)</span>
+                ${isCmp ? `<div class="inline-flex rounded-md overflow-hidden border border-slate-300 dark:border-slate-600 text-[9px] font-extrabold">
+                  <button type="button" data-mf-basis="A" class="px-1.5 py-0.5 transition">A</button>
+                  <button type="button" data-mf-basis="B" class="px-1.5 py-0.5 transition">B</button>
+                </div>` : ''}
+              </div>
+              <button type="button" data-mf-clr="ach" class="hidden text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline">Reset</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+              <select data-mf="achPreset" class="mf-sel flex-1">
+                ${ACH_PRESETS.map((o) => `<option value="${o.k}">${o.l}</option>`).join('')}
+              </select>
+              <input type="number" step="0.5" data-mf="achMin" placeholder="Min %" class="mf-inp" title="Minimum Achievement (%)" />
+              <span class="text-[10px] text-slate-400">–</span>
+              <input type="number" step="0.5" data-mf="achMax" placeholder="Max %" class="mf-inp" title="Maksimum Achievement (%)" />
+            </div>
+          </div>
+        `;
+      }
+      function syncMetricFilterUI(targetId, mf) {
+        const el = document.getElementById(targetId);
+        if (!el || !mf) return;
+        const setVal = (k, v) => { const n = el.querySelector(`[data-mf="${k}"]`); if (n && document.activeElement !== n) n.value = v == null ? '' : String(v); };
+        setVal('assignPreset', mf.assignPreset);
+        setVal('assignMin', mf.assignMin);
+        setVal('assignMax', mf.assignMax);
+        setVal('musMode', mf.musMode);
+        setVal('musMin', mf.musMin);
+        setVal('musMax', mf.musMax);
+        setVal('achPreset', mf.achPreset);
+        setVal('achMin', mf.achMin);
+        setVal('achMax', mf.achMax);
+
+        const musDis = mf.musMode === 'NONE';
+        ['musMin', 'musMax'].forEach((k) => { const n = el.querySelector(`[data-mf="${k}"]`); if (n) n.disabled = musDis; });
+
+        const aOn = mf.assignMin != null || mf.assignMax != null;
+        const mOn = mf.musMode !== 'ALL' || mf.musMin != null || mf.musMax != null;
+        const cOn = (mf.achPreset !== 'ALL' && mf.achPreset !== 'CUSTOM') || mf.achMin != null || mf.achMax != null;
+        [['assign', aOn], ['mus', mOn], ['ach', cOn]].forEach(([k, on]) => {
+          const card = el.querySelector(`[data-mfc="${k}"]`);
+          const clr = el.querySelector(`[data-mf-clr="${k}"]`);
+          if (card) card.classList.toggle('active', on);
+          if (clr) clr.classList.toggle('hidden', !on);
+        });
+        el.querySelectorAll('[data-mf-basis]').forEach((b) => {
+          const on = b.dataset.mfBasis === mf.achBasis;
+          b.className = `px-1.5 py-0.5 transition ${on ? (mf.achBasis === 'B' ? 'bg-orange-500 text-white' : 'bg-blue-600 text-white') : 'bg-white dark:bg-slate-800 text-slate-500'}`;
+        });
+      }
+      function bindMetricFilterBar(targetId, getMf, onChange) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const applyPreset = (k, val) => {
+          const mf = getMf();
+          if (k === 'assignPreset') {
+            mf.assignPreset = val;
+            const p = ASSIGN_PRESETS.find((x) => x.k === val);
+            if (p && val !== 'CUSTOM') { mf.assignMin = p.min; mf.assignMax = p.max; }
+          } else if (k === 'musMode') {
+            mf.musMode = val;
+            if (val === 'NONE') { mf.musMin = null; mf.musMax = null; }
+          } else if (k === 'achPreset') {
+            mf.achPreset = val;
+            if (val !== 'CUSTOM') { mf.achMin = null; mf.achMax = null; }
+          }
+          onChange();
+        };
+        el.addEventListener('change', (e) => {
+          const k = e.target.dataset.mf;
+          if (!k) return;
+          if (k === 'assignPreset' || k === 'musMode' || k === 'achPreset') applyPreset(k, e.target.value);
+        });
+        el.addEventListener('input', (e) => {
+          const k = e.target.dataset.mf;
+          if (!k || k === 'assignPreset' || k === 'musMode' || k === 'achPreset') return;
+          const mf = getMf(), num = parseOptNum(e.target.value);
+          mf[k] = num;
+          if (k === 'assignMin' || k === 'assignMax') mf.assignPreset = (mf.assignMin == null && mf.assignMax == null) ? 'ALL' : 'CUSTOM';
+          if (k === 'achMin' || k === 'achMax') mf.achPreset = (mf.achMin == null && mf.achMax == null) ? 'ALL' : 'CUSTOM';
+          onChange();
+        });
+        el.addEventListener('click', (e) => {
+          const clr = e.target.closest('[data-mf-clr]');
+          if (clr) { resetMetricFilter(getMf(), clr.dataset.mfClr); onChange(); return; }
+          const bs = e.target.closest('[data-mf-basis]');
+          if (bs) { getMf().achBasis = bs.dataset.mfBasis; onChange(); }
+        });
+      }
+
       // Cross-filter ala Power BI: tiap visual tidak memfilter dirinya sendiri
       function computeViewSets() {
         const f = state.filters, q = f.searchPic.trim().toLowerCase();
@@ -3022,9 +3258,10 @@
         const mX = (r) => matchPath(r, xp);
         const mQ = (r) => !q || String(r.picId).toLowerCase().includes(q) || String(r.namaPic).toLowerCase().includes(q) || String(r.outlet).toLowerCase().includes(q);
         const mB = (r) => !f.bucket || r.bucket === f.bucket;
+        const mM = (r) => matchMetricFilter(r, f.metric, false);
         const rows = state.picRows;
-        state.filteredPicRows = rows.filter((r) => mB(r) && mX(r) && mQ(r));
-        state.viewSets = { donut: rows.filter((r) => mX(r) && mQ(r)), group: rows.filter((r) => mB(r) && mQ(r)) };
+        state.filteredPicRows = rows.filter((r) => mB(r) && mX(r) && mQ(r) && mM(r));
+        state.viewSets = { donut: rows.filter((r) => mX(r) && mQ(r) && mM(r)), group: rows.filter((r) => mB(r) && mQ(r) && mM(r)) };
         state.totals = aggRows(state.filteredPicRows);
       }
 
@@ -3523,8 +3760,17 @@
         });
       }
 
+      function renderViewMetricBar() {
+        syncMetricFilterUI('viewMetricBar', state.filters.metric);
+        const chips = metricChipsHtml(state.filters.metric, 'data-vmchip', false);
+        if (chips.length > 1) chips.push('<button type="button" class="chip clear" data-vmchip="all">Hapus filter metrik</button>');
+        const box = document.getElementById('viewMetricChips');
+        if (box) box.innerHTML = chips.join('');
+      }
+
       function renderView() {
         if (!isPageVisible('pageView')) return;
+        renderViewMetricBar();
         if (state.viewMode === 'cmo') {
           renderCmoView('view');
           return;
@@ -3553,17 +3799,20 @@
       state.cmp = {
         col: 'selisih', dir: 'desc', arah: 'ALL', onlyMus: false, prev: {}, base: [], curCols: CMP_COLS,
         sel: { wilayah: new Set(), cabang: new Set(), outlet: new Set(), picId: new Set(), namaPic: new Set() },
+        metric: makeMetricFilter('B'),
         vs: { group: newVs(0), table: newVs(3) }, groupList: [], tblGroups: [], tblExport: null,
       };
 
       function cmpBase() {
         return state.picRows.map((r) => ({ ...r, outlet: r.outlet || '(Tanpa Outlet)', cabang: r.cabang || '-', selisihPct: r.insentifAll > 0 ? r.selisih / r.insentifAll : 0 }));
       }
-      function cmpFilter(rows, skip, ignoreArah) {
+      function cmpFilter(rows, skip, ignoreArah, metricOpts) {
         const s = state.cmp, sk = Array.isArray(skip) ? skip : [skip];
+        const useB = s.metric && s.metric.achBasis === 'B';
         return rows.filter((r) => {
           for (const [k] of CMP_DIMS) { if (sk.includes(k)) continue; const set = s.sel[k]; if (set.size && !set.has(cmpDimVal(r, k))) return false; }
           if (s.onlyMus && !(r.bahanMusiman > 0)) return false;
+          if (!matchMetricFilter(r, s.metric, useB, metricOpts)) return false;
           if (!ignoreArah && s.arah !== 'ALL') { const d = Math.round(r.selisih); if (s.arah === 'UP' && d <= 0) return false; if (s.arah === 'DOWN' && d >= 0) return false; if (s.arah === 'SAME' && d !== 0) return false; }
           return true;
         });
@@ -3589,7 +3838,7 @@
           else set.forEach((v) => chips.push(`<button type="button" class="chip" data-chip="v" data-k="${k}" data-v="${escapeHtml(v)}">${l}: ${escapeHtml(v)} ✕</button>`));
         });
         if (s.arah !== 'ALL') chips.push(`<button type="button" class="chip" data-chip="arah">Arah: ${{ UP: 'Naik', DOWN: 'Turun', SAME: 'Sama' }[s.arah]} ✕</button>`);
-        if (s.onlyMus) chips.push('<button type="button" class="chip" data-chip="mus">Hanya bahan musiman ✕</button>');
+        chips.push(...metricChipsHtml(s.metric, 'data-chip-mf', true));
         if (chips.length) chips.push('<button type="button" class="chip clear" data-chip="all">Hapus semua filter</button>');
         const f = state.filters, info = [];
         const fmtSet = (lbl, set) => { if (set && set.size) info.push(lbl + '=' + (set.size <= 2 ? Array.from(set).join(', ') : `${set.size} dipilih`)); };
@@ -3777,7 +4026,9 @@
         document.getElementById('cmpDescB').textContent = schemeDesc(params.B);
         document.getElementById('cmpWarn').classList.toggle('hidden', !state.cubeRows.some((r) => r.length < 30));
         document.querySelectorAll('#cmpArah button').forEach((b) => b.classList.toggle('on', b.dataset.arah === state.cmp.arah));
+        state.cmp.onlyMus = state.cmp.metric.musMode === 'HAS';
         document.getElementById('cmpOnlyMus').checked = state.cmp.onlyMus;
+        syncMetricFilterUI('cmpMetricBar', state.cmp.metric);
         const base = cmpBase();
         state.cmp.base = base;
         const rowsNo = cmpFilter(base, null, true), rows = cmpFilter(base, null, false);
@@ -3802,6 +4053,11 @@
         const s = state.cmp, page = document.getElementById('pageCompare');
         document.getElementById('cmpDD').innerHTML = CMP_DIMS.map(([k, l]) => `<div class="dd" data-k="${k}"><button type="button" class="dd-btn" data-ddt><span class="dd-lab">${l}</span><span class="dd-val" data-val>Semua</span><span>▾</span></button>
           <div class="dd-panel hidden"><input class="dd-search" type="text" placeholder="Cari ${l}..." /><div class="dd-actions"><button type="button" data-dda="all">☑ Select All</button><button type="button" data-dda="none">✕ Reset (Semua)</button></div><div class="dd-list"></div></div></div>`).join('');
+        buildMetricFilterBar('cmpMetricBar', 'compare');
+        bindMetricFilterBar('cmpMetricBar', () => s.metric, () => {
+          s.onlyMus = s.metric.musMode === 'HAS';
+          renderCompare();
+        });
         const dd = document.getElementById('cmpDD');
         dd.addEventListener('click', (e) => {
           const t = e.target.closest('[data-ddt]'), a = e.target.closest('[data-dda]');
@@ -3825,12 +4081,19 @@
         });
         dd.addEventListener('input', (e) => { if (e.target.classList.contains('dd-search')) renderDd(s.base); });
         document.getElementById('cmpExport').addEventListener('click', exportCompareExcel);
-        document.getElementById('cmpOnlyMus').addEventListener('change', (e) => { s.onlyMus = e.target.checked; renderCompare(); });
+        document.getElementById('cmpOnlyMus').addEventListener('change', (e) => {
+          s.onlyMus = e.target.checked;
+          s.metric.musMode = e.target.checked ? 'HAS' : 'ALL';
+          if (!e.target.checked && s.metric.musMin == null && s.metric.musMax == null) s.metric.musMode = 'ALL';
+          renderCompare();
+        });
         document.getElementById('cmpArah').addEventListener('click', (e) => { const b = e.target.closest('[data-arah]'); if (b) { s.arah = b.dataset.arah; renderCompare(); } });
         page.addEventListener('click', (e) => {
           const kpi = e.target.closest('.kpi[data-dir]'); if (kpi) { s.arah = s.arah === kpi.dataset.dir ? 'ALL' : kpi.dataset.dir; return renderCompare(); }
+          const mch = e.target.closest('[data-chip-mf]');
+          if (mch) { resetMetricFilter(s.metric, mch.dataset.chipMf); s.onlyMus = s.metric.musMode === 'HAS'; return renderCompare(); }
           const ch = e.target.closest('[data-chip]');
-          if (ch) { const t = ch.dataset.chip; if (t === 'v') s.sel[ch.dataset.k].delete(ch.dataset.v); else if (t === 'dim') s.sel[ch.dataset.k].clear(); else if (t === 'arah') s.arah = 'ALL'; else if (t === 'mus') s.onlyMus = false; else { CMP_DIMS.forEach(([k]) => s.sel[k].clear()); s.arah = 'ALL'; s.onlyMus = false; } return renderCompare(); }
+          if (ch) { const t = ch.dataset.chip; if (t === 'v') s.sel[ch.dataset.k].delete(ch.dataset.v); else if (t === 'dim') s.sel[ch.dataset.k].clear(); else if (t === 'arah') s.arah = 'ALL'; else if (t === 'mus') { s.onlyMus = false; resetMetricFilter(s.metric, 'mus'); } else { CMP_DIMS.forEach(([k]) => s.sel[k].clear()); s.arah = 'ALL'; s.onlyMus = false; resetMetricFilter(s.metric); } return renderCompare(); }
           const th = e.target.closest('#cmpHead th[data-k]');
           if (th) { const k = th.dataset.k, def = s.curCols.find((c) => c.k === k); if (s.col === k) s.dir = s.dir === 'asc' ? 'desc' : 'asc'; else { s.col = k; s.dir = def && def.t === 't' ? 'asc' : 'desc'; } return renderCompare(); }
           const tr = e.target.closest('#cmpBody tr');
@@ -4060,17 +4323,16 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                   </svg>
                 </div>
-                <select id="${p}AchSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold">
-                  <option value="ALL">Semua Achievement</option>
-                  <option value="LT90">&lt; 90%</option>
-                  <option value="90_99">90% – 99,9%</option>
-                  <option value="100_109">100% – 109,9%</option>
-                  <option value="GE110">≥ 110%</option>
+                <select id="${p}AssignSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold" title="Filter Bahan Assign">
+                  ${ASSIGN_PRESETS.map((o) => `<option value="${o.k}">${o.l}</option>`).join('')}
                 </select>
-                <select id="${p}MusSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold">
+                <select id="${p}MusSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold" title="Filter Bahan Musiman">
                   <option value="ALL">Semua Bahan</option>
                   <option value="HAS">Ada Bahan Musiman (&gt; 0)</option>
                   <option value="NONE">Tanpa Musiman (= 0)</option>
+                </select>
+                <select id="${p}AchSel" class="text-xs rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold" title="Filter Achievement">
+                  ${ACH_PRESETS.map((o) => `<option value="${o.k}">${o.l}</option>`).join('')}
                 </select>
                 <button type="button" data-cmo-act="resetLocal" id="${p}ResetLocal" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Reset Filter Lokal ✕</button>
               </div>
@@ -4128,6 +4390,13 @@
           </div>
         `;
 
+        const cmoGetMf = () => (kind === 'view' ? state.filters.metric : state.cmp.metric);
+        const cmoCommitMf = () => {
+          cs.page = 0;
+          if (kind === 'view') { computeViewSets(); renderView(); }
+          else { state.cmp.onlyMus = state.cmp.metric.musMode === 'HAS'; renderCompare(); }
+        };
+
         // Event bindings for this mounted CMO view
         wrap.addEventListener('click', (e) => {
           const schBtn = e.target.closest('[data-cmo-scheme]');
@@ -4159,8 +4428,8 @@
             else if (act === 'xlsx') { exportCmoData(kind, 'xlsx'); }
             else if (act === 'csv') { exportCmoData(kind, 'csv'); }
             else if (act === 'drillReset') { cs.drillWil = null; cs.drillCab = null; cs.page = 0; renderCmoView(kind); }
-            else if (act === 'achReset') { cs.achF = 'ALL'; cs.page = 0; renderCmoView(kind); }
-            else if (act === 'resetLocal') { cs.q = ''; cs.achF = 'ALL'; cs.musF = 'ALL'; cs.drillWil = null; cs.drillCab = null; cs.page = 0; document.getElementById(`${p}Search`).value = ''; renderCmoView(kind); }
+            else if (act === 'achReset') { resetMetricFilter(cmoGetMf(), 'ach'); cmoCommitMf(); }
+            else if (act === 'resetLocal') { cs.q = ''; cs.drillWil = null; cs.drillCab = null; document.getElementById(`${p}Search`).value = ''; resetMetricFilter(cmoGetMf()); cmoCommitMf(); }
             else if (act === 'prev' && cs.page > 0) { cs.page--; renderCmoTableOnly(kind); }
             else if (act === 'next') {
               const totP = cs.pageSize > 0 ? Math.max(1, Math.ceil(cs.lastRows.length / cs.pageSize)) : 1;
@@ -4197,8 +4466,25 @@
         });
 
         document.getElementById(`${p}Search`).addEventListener('input', (e) => { cs.q = e.target.value; cs.page = 0; renderCmoView(kind); });
-        document.getElementById(`${p}AchSel`).addEventListener('change', (e) => { cs.achF = e.target.value; cs.page = 0; renderCmoView(kind); });
-        document.getElementById(`${p}MusSel`).addEventListener('change', (e) => { cs.musF = e.target.value; cs.page = 0; renderCmoView(kind); });
+        document.getElementById(`${p}AssignSel`).addEventListener('change', (e) => {
+          const mf = cmoGetMf(), val = e.target.value;
+          mf.assignPreset = val;
+          const pr = ASSIGN_PRESETS.find((x) => x.k === val);
+          if (pr && val !== 'CUSTOM') { mf.assignMin = pr.min; mf.assignMax = pr.max; }
+          cmoCommitMf();
+        });
+        document.getElementById(`${p}MusSel`).addEventListener('change', (e) => {
+          const mf = cmoGetMf(), val = e.target.value;
+          mf.musMode = val;
+          if (val === 'NONE') { mf.musMin = null; mf.musMax = null; }
+          cmoCommitMf();
+        });
+        document.getElementById(`${p}AchSel`).addEventListener('change', (e) => {
+          const mf = cmoGetMf(), val = e.target.value;
+          mf.achPreset = val;
+          if (val !== 'CUSTOM') { mf.achMin = null; mf.achMax = null; }
+          cmoCommitMf();
+        });
         document.getElementById(`${p}PageSize`).addEventListener('change', (e) => { cs.pageSize = parseInt(e.target.value, 10) || 0; cs.page = 0; renderCmoTableOnly(kind); });
       }
 
@@ -4213,21 +4499,21 @@
         document.body.style.overflow = cs.fs ? 'hidden' : '';
       }
 
-      function cmoSourceRows(kind) {
-        if (kind === 'view') return state.filteredPicRows.slice();
-        return cmpFilter(state.cmp.base || cmpBase(), null, false);
+      function cmoSourceRows(kind, ignoreAch) {
+        if (kind === 'view') {
+          if (!ignoreAch) return state.filteredPicRows.slice();
+          const f = state.filters, q = f.searchPic.trim().toLowerCase(), xp = f.xsel && f.xsel.path;
+          return state.picRows.filter((r) => (!f.bucket || r.bucket === f.bucket) && matchPath(r, xp) && (!q || String(r.picId).toLowerCase().includes(q) || String(r.namaPic).toLowerCase().includes(q) || String(r.outlet).toLowerCase().includes(q)) && matchMetricFilter(r, f.metric, false, { ignoreAch: true }));
+        }
+        return cmpFilter(state.cmp.base || cmpBase(), null, false, ignoreAch ? { ignoreAch: true } : undefined);
       }
 
       function cmoFilteredRows(kind, ignoreAch) {
-        const cs = state.cmo[kind], base = cmoSourceRows(kind);
-        const q = cs.q.trim().toLowerCase(), isB = cs.scheme === 'B';
-        const achTest = (!ignoreAch && cs.achF !== 'ALL') ? (CMO_ACH_BUCKETS.find((b) => b.k === cs.achF)?.test || null) : null;
+        const cs = state.cmo[kind], base = cmoSourceRows(kind, ignoreAch);
+        const q = cs.q.trim().toLowerCase();
         return base.filter((r) => {
           if (cs.drillWil && r.wilayah !== cs.drillWil) return false;
           if (cs.drillCab && r.cabang !== cs.drillCab) return false;
-          if (cs.musF === 'HAS' && !(r.bahanMusiman > 0)) return false;
-          if (cs.musF === 'NONE' && (r.bahanMusiman > 0)) return false;
-          if (achTest && !achTest(isB ? r.achPerfMus : r.achPerf)) return false;
           if (q) {
             const hay = `${r.picId} ${r.namaPic} ${r.wilayah} ${r.cabang} ${r.outlet || ''} ${r.jabatan || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -4343,9 +4629,11 @@
           },
         });
 
-        // 2. Doughnut Chart (Achievement 4 Kategori)
-        document.getElementById(`${p}AchReset`).classList.toggle('hidden', cs.achF === 'ALL');
-        const isB = cs.scheme === 'B';
+        // 2. Doughnut Chart (Achievement 4 Kategori — terhubung langsung ke Filter Achievement)
+        const mf = kind === 'view' ? state.filters.metric : state.cmp.metric;
+        const achOn = (mf.achPreset !== 'ALL' && mf.achPreset !== 'CUSTOM') || mf.achMin != null || mf.achMax != null;
+        document.getElementById(`${p}AchReset`).classList.toggle('hidden', !achOn);
+        const isB = kind === 'compare' && mf.achBasis === 'B';
         const counts = CMO_ACH_BUCKETS.map((b) => rowsNoAch.filter((r) => b.test(isB ? r.achPerfMus : r.achPerf)).length);
         if (cs.charts.donut) { cs.charts.donut.destroy(); cs.charts.donut = null; }
         const dCtx = document.getElementById(`${p}DonutCanvas`).getContext('2d');
@@ -4355,7 +4643,7 @@
             labels: CMO_ACH_BUCKETS.map((b) => b.l),
             datasets: [{
               data: counts,
-              backgroundColor: CMO_ACH_BUCKETS.map((b) => (cs.achF === 'ALL' || cs.achF === b.k) ? b.c : b.c + '44'),
+              backgroundColor: CMO_ACH_BUCKETS.map((b) => (!achOn || mf.achPreset === b.k) ? b.c : b.c + '44'),
               borderWidth: 2, hoverOffset: 10,
             }],
           },
@@ -4365,9 +4653,11 @@
             onClick: (e, els) => {
               if (!els.length) return;
               const k = CMO_ACH_BUCKETS[els[0].index].k;
-              cs.achF = cs.achF === k ? 'ALL' : k;
+              mf.achPreset = mf.achPreset === k ? 'ALL' : k;
+              mf.achMin = null; mf.achMax = null;
               cs.page = 0;
-              renderCmoView(kind);
+              if (kind === 'view') { computeViewSets(); renderView(); }
+              else renderCompare();
             },
             plugins: {
               legend: { position: 'right', labels: { color: th.tick, font: { size: 11 }, boxWidth: 12 } },
@@ -4492,16 +4782,19 @@
         const cs = state.cmo[kind], p = kind === 'view' ? 'vCmo' : 'cCmo';
         mountCmoView(kind);
 
-        const baseCount = cmoSourceRows(kind).length;
+        const mf = kind === 'view' ? state.filters.metric : state.cmp.metric;
+        const baseCount = kind === 'view' ? state.picRows.length : (state.cmp.base ? state.cmp.base.length : state.picRows.length);
         const rowsNoAch = cmoFilteredRows(kind, true);
         const rows = cmoFilteredRows(kind, false);
         cs.lastRows = rows;
 
-        // Sync UI button states
+        // Sync UI button & quick select states with unified Metric Filter
         document.getElementById(`${p}CountBadge`).textContent = `${formatNumber(rows.length)} / ${formatNumber(baseCount)} PIC`;
-        document.getElementById(`${p}AchSel`).value = cs.achF;
-        document.getElementById(`${p}MusSel`).value = cs.musF;
-        const hasLocal = !!(cs.q.trim() || cs.achF !== 'ALL' || cs.musF !== 'ALL' || cs.drillWil || cs.drillCab);
+        document.getElementById(`${p}AssignSel`).value = mf.assignPreset;
+        document.getElementById(`${p}MusSel`).value = mf.musMode;
+        document.getElementById(`${p}AchSel`).value = mf.achPreset;
+        const mfActive = (mf.assignMin != null || mf.assignMax != null || mf.musMode !== 'ALL' || mf.musMin != null || mf.musMax != null || (mf.achPreset !== 'ALL' && mf.achPreset !== 'CUSTOM') || mf.achMin != null || mf.achMax != null);
+        const hasLocal = !!(cs.q.trim() || cs.drillWil || cs.drillCab || mfActive);
         document.getElementById(`${p}ResetLocal`).classList.toggle('hidden', !hasLocal);
 
         const onBtn = 'bg-[#FFF1EA] text-[#B94626] border-[#F2CFC2] dark:bg-sky-900/50 dark:text-sky-300 dark:border-sky-700';
@@ -5313,8 +5606,21 @@
         document.getElementById('btnDownloadJson').addEventListener('click', downloadSnapshotJson);
         document.getElementById('btnExportExcel').addEventListener('click', exportExcel);
 
-        // Slicers (View — Multi-Select + Select All)
+        // Slicers (View — Multi-Select + Select All) & Metric Filters (Bahan Assign, Bahan Musiman, Achievement)
         buildViewSlicers();
+        buildMetricFilterBar('viewMetricBar', 'view');
+        bindMetricFilterBar('viewMetricBar', () => state.filters.metric, () => {
+          state.picPageIndex = 0;
+          rerenderPage('view');
+        });
+        document.getElementById('viewMetricChips').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-vmchip]');
+          if (!b) return;
+          const t = b.dataset.vmchip;
+          resetMetricFilter(state.filters.metric, t === 'all' ? null : t);
+          state.picPageIndex = 0;
+          rerenderPage('view');
+        });
         const vGrid = document.getElementById('viewSlicerGrid');
         const applyViewSlicer = () => {
           state.filters.xsel = null;
