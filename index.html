@@ -266,17 +266,29 @@
     .kpi:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.14); }
     .kpi.click { cursor:pointer; } .kpi.sel { outline:2px solid var(--ac); }
     .kpi .ico { position:absolute; right:.7rem; top:.55rem; font-size:1.4rem; opacity:.3; }
+    #viewFilterBar, #cmpFilterBar { position:relative; z-index:35; }
     .dd { position:relative; }
-    .dd-btn { display:flex; align-items:center; gap:.5rem; min-width:160px; padding:.4rem .7rem; border-radius:.75rem; border:1px solid #E0D2C8; background:#fff; font-size:.75rem; font-weight:600; transition:all .15s; }
+    .dd.open { z-index:60; }
+    .slicer-card { position:relative; }
+    .slicer-card.dd-open { z-index:60; }
+    .dd-btn { display:flex; align-items:center; gap:.5rem; min-width:160px; padding:.4rem .7rem; border-radius:.75rem; border:1px solid #E0D2C8; background:#fff; font-size:.75rem; font-weight:600; transition:all .15s; cursor:pointer; }
+    .slicer-card .dd-btn { width:100%; min-width:0; padding:.38rem .55rem; border-radius:.55rem; }
     html.dark .dd-btn { background:#0f172a; border-color:#475569; color:#e2e8f0; }
     .dd-btn:hover { border-color:#D95D39; }
     .dd.active .dd-btn { border-color:#D95D39; background:#FFF1EA; } html.dark .dd.active .dd-btn { background:#0c4a6e; border-color:#38bdf8; }
     .dd-lab { font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; opacity:.6; } .dd-val { flex:1; text-align:left; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .dd-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:70; width:290px; background:#fff; border:1px solid #E5E7EB; border-radius:.9rem; box-shadow:0 16px 40px rgba(0,0,0,.2); padding:.6rem; }
+    .slicer-card .dd-val { max-width:none; }
+    .dd-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:100; width:290px; max-width:calc(100vw - 2rem); background:#fff; border:1px solid #E5E7EB; border-radius:.9rem; box-shadow:0 18px 44px rgba(0,0,0,.26); padding:.6rem; }
+    .dd-panel.flip-r { left:auto; right:0; }
     html.dark .dd-panel { background:#0f172a; border-color:#334155; }
     .dd-search { width:100%; font-size:.75rem; padding:.4rem .6rem; border-radius:.6rem; border:1px solid #E0D2C8; background:transparent; margin-bottom:.4rem; }
     html.dark .dd-search { border-color:#475569; }
-    .dd-actions { display:flex; gap:.4rem; margin-bottom:.4rem; } .dd-actions button { font-size:.68rem; font-weight:700; padding:.2rem .6rem; border-radius:.5rem; background:#F1F5F9; } html.dark .dd-actions button { background:#1e293b; }
+    .dd-actions { display:flex; align-items:center; justify-content:space-between; gap:.4rem; margin-bottom:.35rem; }
+    .dd-actions button { font-size:.68rem; font-weight:700; padding:.22rem .6rem; border-radius:.5rem; background:#F1F5F9; transition:background .15s; }
+    .dd-actions button:hover { background:#FDE8DF; color:#B84A2B; }
+    html.dark .dd-actions button { background:#1e293b; } html.dark .dd-actions button:hover { background:#0c4a6e; color:#BAE6FD; }
+    .dd-all { border-bottom:1px solid #E5E7EB; margin-bottom:.25rem; padding-bottom:.35rem !important; font-weight:700; }
+    html.dark .dd-all { border-color:#334155; }
     .dd-list { max-height:260px; overflow:auto; }
     .dd-item { display:flex; align-items:center; gap:.5rem; padding:.28rem .4rem; border-radius:.4rem; font-size:.75rem; cursor:pointer; }
     .dd-item:hover { background:#FDE8DF; } html.dark .dd-item:hover { background:#0c4a6e; }
@@ -396,46 +408,17 @@
       </div>
     </section>
 
-    <!-- 7 Power BI Slicers -->
+    <!-- 7 Power BI Multi-Select Slicers -->
     <section id="viewFilterBar" class="space-y-2 rounded-2xl">
       <div class="flex items-center justify-between flex-wrap gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filter Slicer Power BI</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filter Slicer Power BI (Multi-Select &amp; Select All)</span>
         <button id="btnResetFilters" type="button"
           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-[#E5D7CE] dark:border-slate-700 shadow-sm transition">
           Reset Filter
         </button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerStatusAssign" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">STATUS ASSIGN</label>
-          <select id="slicerStatusAssign" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerCycleAwal" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">CYCLE_AWAL</label>
-          <select id="slicerCycleAwal" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerWilayah" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">NAMA_WILAYAH</label>
-          <select id="slicerWilayah" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerCabang" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">NAMA_CABANG</label>
-          <select id="slicerCabang" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerOutlet" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">NAMA_OUTLET</label>
-          <select id="slicerOutlet" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerValidasiPic" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">VALIDASI PIC INSENTIF</label>
-          <select id="slicerValidasiPic" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-        <div class="elevated-card rounded-xl p-2.5">
-          <label for="slicerJabatan" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">JABATAN_PIC_INSENTIF</label>
-          <select id="slicerJabatan" class="w-full text-xs font-semibold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#D95D39] dark:focus:ring-sky-500"></select>
-        </div>
-      </div>
+      <div id="viewSlicerGrid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5"></div>
     </section>
 
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
@@ -995,13 +978,13 @@
         viewSets: { donut: [], group: [] },
         totals: {},
         filters: {
-          statusAssign: 'Y',
-          cycleAwal: 'C0',
-          wilayah: 'ALL',
-          validasiPic: 'Y',
-          jabatan: 'ALL',
-          cabang: 'ALL',
-          outlet: 'ALL',
+          statusAssign: new Set(['Y']),
+          cycleAwal: new Set(['C0']),
+          wilayah: new Set(),
+          validasiPic: new Set(['Y']),
+          jabatan: new Set(),
+          cabang: new Set(),
+          outlet: new Set(),
           bucket: null,
           xsel: null,
           searchPic: '',
@@ -1184,12 +1167,12 @@
         } catch (_) { return false; }
       }
 
-      const SLICER_KEYS = ['statusAssign', 'cycleAwal', 'wilayah', 'validasiPic', 'jabatan', 'cabang', 'outlet'];
+      const SLICER_KEYS = ['statusAssign', 'cycleAwal', 'wilayah', 'cabang', 'outlet', 'validasiPic', 'jabatan'];
 
       function saveSlicersToStorage() {
         try {
           const o = {};
-          SLICER_KEYS.forEach((k) => { o[k] = state.filters[k]; });
+          SLICER_KEYS.forEach((k) => { o[k] = Array.from(state.filters[k] || []); });
           localStorage.setItem(SLICER_STORAGE_KEY, JSON.stringify(o));
         } catch (_) {}
       }
@@ -2692,80 +2675,152 @@
         }
       }
 
+      const VIEW_SLICERS = [
+        { k: 'statusAssign', l: 'STATUS ASSIGN',         get: (r) => r[2],        def: 'Y' },
+        { k: 'cycleAwal',    l: 'CYCLE_AWAL',            get: (r) => r[3],        def: 'C0' },
+        { k: 'wilayah',      l: 'NAMA_WILAYAH',          get: (r) => r[4],        def: null },
+        { k: 'cabang',       l: 'NAMA_CABANG',           get: (r) => r[7],        def: null },
+        { k: 'outlet',       l: 'NAMA_OUTLET',           get: (r) => rowOutlet(r), def: null },
+        { k: 'validasiPic',  l: 'VALIDASI PIC INSENTIF', get: (r) => r[5],        def: 'Y' },
+        { k: 'jabatan',      l: 'JABATAN_PIC_INSENTIF',  get: (r) => r[6],        def: 'CREDIT MARKETING OFFICER' },
+      ];
+
+      function closeAllDropdowns() {
+        document.querySelectorAll('.dd-panel').forEach((x) => x.classList.add('hidden'));
+        document.querySelectorAll('.dd.open').forEach((x) => x.classList.remove('open'));
+        document.querySelectorAll('.slicer-card.dd-open').forEach((x) => x.classList.remove('dd-open'));
+      }
+
+      function toggleDropdownPanel(ddEl) {
+        const panel = ddEl.querySelector('.dd-panel');
+        const wasHidden = panel.classList.contains('hidden');
+        closeAllDropdowns();
+        if (!wasHidden) return;
+        panel.classList.remove('hidden', 'flip-r');
+        ddEl.classList.add('open');
+        const sc = ddEl.closest('.slicer-card');
+        if (sc) sc.classList.add('dd-open');
+        const rect = ddEl.getBoundingClientRect();
+        if (rect.left + 296 > window.innerWidth) panel.classList.add('flip-r');
+        const srch = panel.querySelector('.dd-search');
+        if (srch) srch.focus();
+      }
+
+      function paintMultiDd(el, opts, sel) {
+        const srch = el.querySelector('.dd-search');
+        const q = srch ? srch.value.trim().toLowerCase() : '';
+        const list = opts.filter((v) => !q || String(v).toLowerCase().includes(q));
+        const lst = el.querySelector('.dd-list'), st = lst.scrollTop;
+        const allChecked = list.length > 0 && list.every((v) => sel.has(v));
+        const someChecked = list.some((v) => sel.has(v));
+        const allRow = list.length
+          ? `<label class="dd-item dd-all"><input type="checkbox" class="accent-[#D95D39]" data-dd-all ${allChecked ? 'checked' : ''}><span>Select All (${formatNumber(list.length)})</span></label>`
+          : '';
+        lst.innerHTML = allRow + (list.slice(0, 600).map((v) =>
+          `<label class="dd-item"><input type="checkbox" class="accent-[#D95D39]" data-v="${escapeHtml(v)}" ${sel.has(v) ? 'checked' : ''}><span class="truncate">${escapeHtml(v)}</span></label>`
+        ).join('') + (list.length > 600 ? `<div class="text-[11px] text-slate-500 p-2">+${list.length - 600} lagi — ketik untuk mempersempit</div>` : '') || '<div class="text-xs text-slate-500 p-2">Tidak ada data.</div>');
+        const allCb = lst.querySelector('[data-dd-all]');
+        if (allCb) allCb.indeterminate = !allChecked && someChecked;
+        lst.scrollTop = st;
+        el._list = list;
+        el._opts = opts;
+        const isAllSelected = sel.size === 0 || (opts.length > 1 && sel.size === opts.length && opts.every((v) => sel.has(v)));
+        el.querySelector('[data-val]').textContent = isAllSelected
+          ? `Semua (${opts.length})`
+          : (sel.size === 1 ? Array.from(sel)[0] : `${sel.size} dipilih`);
+        el.classList.toggle('active', !isAllSelected && sel.size > 0);
+      }
+
+      function buildViewSlicers() {
+        const grid = document.getElementById('viewSlicerGrid');
+        if (!grid) return;
+        grid.innerHTML = VIEW_SLICERS.map((s) => `
+          <div class="slicer-card elevated-card rounded-xl p-2.5">
+            <div class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 truncate" title="${s.l}">${s.l}</div>
+            <div class="dd" data-vk="${s.k}">
+              <button type="button" class="dd-btn" data-ddt><span class="dd-val" data-val>Semua</span><span>▾</span></button>
+              <div class="dd-panel hidden">
+                <input class="dd-search" type="text" placeholder="Cari ${s.l}..." />
+                <div class="dd-actions">
+                  <button type="button" data-dda="all">☑ Select All</button>
+                  <button type="button" data-dda="none">✕ Reset (Semua)</button>
+                </div>
+                <div class="dd-list"></div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function viewSlicerOpts(k) {
+        const rows = state.cubeRows, f = state.filters, s = new Set();
+        const def = VIEW_SLICERS.find((x) => x.k === k);
+        if (!def) return [];
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (k === 'cabang' && f.wilayah.size && !f.wilayah.has(r[4])) continue;
+          if (k === 'outlet') {
+            if (f.wilayah.size && !f.wilayah.has(r[4])) continue;
+            if (f.cabang.size && !f.cabang.has(r[7])) continue;
+          }
+          const v = def.get(r);
+          if (v) s.add(v);
+        }
+        return Array.from(s).sort((a, b) => String(a).localeCompare(String(b), 'id', { numeric: true }));
+      }
+
+      function renderViewSlicers() {
+        // Prune cascading selections that are no longer valid
+        const cabOpts = viewSlicerOpts('cabang');
+        const cabSet = new Set(cabOpts);
+        state.filters.cabang.forEach((v) => { if (!cabSet.has(v)) state.filters.cabang.delete(v); });
+        const outOpts = viewSlicerOpts('outlet');
+        const outSet = new Set(outOpts);
+        state.filters.outlet.forEach((v) => { if (!outSet.has(v)) state.filters.outlet.delete(v); });
+
+        document.querySelectorAll('#viewSlicerGrid .dd[data-vk]').forEach((el) => {
+          const k = el.dataset.vk;
+          const opts = k === 'cabang' ? cabOpts : (k === 'outlet' ? outOpts : viewSlicerOpts(k));
+          paintMultiDd(el, opts, state.filters[k]);
+        });
+      }
+
       function populateSlicers(resetDefaults = false, restoreSaved = false) {
-        const rows = state.cubeRows;
-        const uniq = (idx) => {
-          const s = new Set();
-          for (let i = 0; i < rows.length; i++) if (rows[i][idx]) s.add(rows[i][idx]);
-          return Array.from(s).sort((a, b) => a.localeCompare(b));
-        };
-        const stOpts = uniq(2), cyOpts = uniq(3), wiOpts = uniq(4), vaOpts = uniq(5), jaOpts = uniq(6);
+        const allOpts = {};
+        VIEW_SLICERS.forEach((s) => { allOpts[s.k] = viewSlicerOpts(s.k); });
 
         if (resetDefaults) {
-          state.filters.statusAssign = stOpts.includes('Y') ? 'Y' : 'ALL';
-          state.filters.cycleAwal = cyOpts.includes('C0') ? 'C0' : 'ALL';
-          state.filters.wilayah = 'ALL';
-          state.filters.validasiPic = vaOpts.includes('Y') ? 'Y' : 'ALL';
-          state.filters.jabatan = jaOpts.includes('CREDIT MARKETING OFFICER') ? 'CREDIT MARKETING OFFICER' : 'ALL';
-          state.filters.cabang = 'ALL';
-          state.filters.outlet = 'ALL';
+          VIEW_SLICERS.forEach((s) => {
+            state.filters[s.k] = (s.def && allOpts[s.k].includes(s.def)) ? new Set([s.def]) : new Set();
+          });
           state.filters.bucket = null;
           state.filters.xsel = null;
           state.filters.searchPic = '';
-          document.getElementById('searchPicInput').value = '';
+          const sr = document.getElementById('searchPicInput');
+          if (sr) sr.value = '';
+          document.querySelectorAll('#viewSlicerGrid .dd-search').forEach((x) => { x.value = ''; });
         }
 
         if (restoreSaved) {
           const saved = loadSlicersFromStorage();
           if (saved) {
-            if (saved.statusAssign === 'ALL' || stOpts.includes(saved.statusAssign)) state.filters.statusAssign = saved.statusAssign;
-            if (saved.cycleAwal === 'ALL' || cyOpts.includes(saved.cycleAwal)) state.filters.cycleAwal = saved.cycleAwal;
-            if (saved.wilayah === 'ALL' || wiOpts.includes(saved.wilayah)) state.filters.wilayah = saved.wilayah;
-            if (saved.validasiPic === 'ALL' || vaOpts.includes(saved.validasiPic)) state.filters.validasiPic = saved.validasiPic;
-            if (saved.jabatan === 'ALL' || jaOpts.includes(saved.jabatan)) state.filters.jabatan = saved.jabatan;
-            if (saved.cabang) state.filters.cabang = saved.cabang;
-            if (saved.outlet) state.filters.outlet = saved.outlet;
+            VIEW_SLICERS.forEach((s) => {
+              const raw = saved[s.k];
+              if (raw == null) return;
+              const opts = allOpts[s.k];
+              if (Array.isArray(raw)) {
+                const valid = raw.filter((v) => opts.includes(v));
+                state.filters[s.k] = new Set(valid);
+              } else if (typeof raw === 'string') {
+                if (raw === 'ALL') state.filters[s.k] = new Set();
+                else if (opts.includes(raw)) state.filters[s.k] = new Set([raw]);
+              }
+            });
           }
         }
 
-        fillSelect('slicerStatusAssign', stOpts, state.filters.statusAssign);
-        fillSelect('slicerCycleAwal', cyOpts, state.filters.cycleAwal);
-        fillSelect('slicerWilayah', wiOpts, state.filters.wilayah);
-        fillSelect('slicerValidasiPic', vaOpts, state.filters.validasiPic);
-        fillSelect('slicerJabatan', jaOpts, state.filters.jabatan);
-        updateCabangSlicer();
+        renderViewSlicers();
         saveSlicersToStorage();
-      }
-
-      function updateCabangSlicer() {
-        const wil = state.filters.wilayah;
-        const s = new Set();
-        for (let i = 0; i < state.cubeRows.length; i++) {
-          const r = state.cubeRows[i];
-          if ((wil === 'ALL' || r[4] === wil) && r[7]) s.add(r[7]);
-        }
-        const opts = Array.from(s).sort((a, b) => a.localeCompare(b));
-        if (state.filters.cabang !== 'ALL' && !opts.includes(state.filters.cabang)) state.filters.cabang = 'ALL';
-        fillSelect('slicerCabang', opts, state.filters.cabang);
-        updateOutletSlicer();
-      }
-
-      function updateOutletSlicer() {
-        const wil = state.filters.wilayah, cab = state.filters.cabang;
-        const s = new Set();
-        for (let i = 0; i < state.cubeRows.length; i++) {
-          const r = state.cubeRows[i];
-          if ((wil === 'ALL' || r[4] === wil) && (cab === 'ALL' || r[7] === cab)) s.add(rowOutlet(r));
-        }
-        const opts = Array.from(s).sort((a, b) => a.localeCompare(b));
-        if (state.filters.outlet !== 'ALL' && !opts.includes(state.filters.outlet)) state.filters.outlet = 'ALL';
-        fillSelect('slicerOutlet', opts, state.filters.outlet);
-      }
-
-      function fillSelect(id, opts, selVal) {
-        const el = document.getElementById(id);
-        el.innerHTML = '<option value="ALL">All</option>' + opts.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
-        el.value = (selVal === 'ALL' || opts.includes(selVal)) ? selVal : 'ALL';
       }
 
       function recomputeAndRender() {
@@ -2774,14 +2829,14 @@
 
         for (let i = 0; i < state.cubeRows.length; i++) {
           const r = state.cubeRows[i];
-          if (f.statusAssign !== 'ALL' && r[2] !== f.statusAssign) continue;
-          if (f.cycleAwal !== 'ALL' && r[3] !== f.cycleAwal) continue;
-          if (f.wilayah !== 'ALL' && r[4] !== f.wilayah) continue;
-          if (f.validasiPic !== 'ALL' && r[5] !== f.validasiPic) continue;
-          if (f.jabatan !== 'ALL' && r[6] !== f.jabatan) continue;
-          if (f.cabang !== 'ALL' && r[7] !== f.cabang) continue;
+          if (f.statusAssign.size && !f.statusAssign.has(r[2])) continue;
+          if (f.cycleAwal.size && !f.cycleAwal.has(r[3])) continue;
+          if (f.wilayah.size && !f.wilayah.has(r[4])) continue;
+          if (f.validasiPic.size && !f.validasiPic.has(r[5])) continue;
+          if (f.jabatan.size && !f.jabatan.has(r[6])) continue;
+          if (f.cabang.size && !f.cabang.has(r[7])) continue;
           const outlet = rowOutlet(r);
-          if (f.outlet !== 'ALL' && outlet !== f.outlet) continue;
+          if (f.outlet.size && !f.outlet.has(outlet)) continue;
 
           const picId = String(r[0]);
           let g = picMap.get(picId);
@@ -2974,7 +3029,7 @@
           return c;
         }
         const f = state.filters; let c = 0;
-        SLICER_KEYS.forEach((k) => { if (f[k] !== 'ALL') c++; });
+        SLICER_KEYS.forEach((k) => { if (f[k] && f[k].size > 0) c++; });
         if (f.bucket) c++; if (f.xsel) c++; if (f.searchPic.trim()) c++;
         return c;
       }
@@ -3387,27 +3442,23 @@
         state.cmp.base = base;
         document.querySelectorAll('#cmpDD .dd').forEach((el) => {
           const k = el.dataset.k, sel = state.cmp.sel[k], opts = ddOptions(base, k);
-          const q = el.querySelector('.dd-search').value.trim().toLowerCase();
-          const list = opts.filter((v) => !q || String(v).toLowerCase().includes(q));
-          const lst = el.querySelector('.dd-list'), st = lst.scrollTop;
-          lst.innerHTML = list.slice(0, 600).map((v) => `<label class="dd-item"><input type="checkbox" class="accent-[#D95D39]" data-v="${escapeHtml(v)}" ${sel.has(v) ? 'checked' : ''}><span>${escapeHtml(v)}</span></label>`).join('') +
-            (list.length > 600 ? `<div class="text-[11px] text-slate-500 p-2">+${list.length - 600} lagi — ketik untuk mempersempit</div>` : '') || '<div class="text-xs text-slate-500 p-2">Tidak ada data.</div>';
-          lst.scrollTop = st; el._list = list;
-          el.querySelector('[data-val]').textContent = sel.size === 0 ? `Semua (${opts.length})` : (sel.size === 1 ? Array.from(sel)[0] : `${sel.size} dipilih`);
-          el.classList.toggle('active', sel.size > 0);
+          paintMultiDd(el, opts, sel);
         });
       }
       function renderChips() {
         const s = state.cmp, chips = [];
-        CMP_DIMS.forEach(([k, l]) => s.sel[k].forEach((v) => chips.push(`<button type="button" class="chip" data-chip="v" data-k="${k}" data-v="${escapeHtml(v)}">${l}: ${escapeHtml(v)} ✕</button>`)));
+        CMP_DIMS.forEach(([k, l]) => {
+          const set = s.sel[k];
+          if (set.size > 4) chips.push(`<button type="button" class="chip" data-chip="dim" data-k="${k}">${l}: ${set.size} dipilih ✕</button>`);
+          else set.forEach((v) => chips.push(`<button type="button" class="chip" data-chip="v" data-k="${k}" data-v="${escapeHtml(v)}">${l}: ${escapeHtml(v)} ✕</button>`));
+        });
         if (s.arah !== 'ALL') chips.push(`<button type="button" class="chip" data-chip="arah">Arah: ${{ UP: 'Naik', DOWN: 'Turun', SAME: 'Sama' }[s.arah]} ✕</button>`);
         if (s.onlyMus) chips.push('<button type="button" class="chip" data-chip="mus">Hanya bahan musiman ✕</button>');
         if (chips.length) chips.push('<button type="button" class="chip clear" data-chip="all">Hapus semua filter</button>');
         const f = state.filters, info = [];
-        if (f.wilayah && f.wilayah !== 'ALL') info.push('Wilayah=' + f.wilayah);
-        if (f.cabang && f.cabang !== 'ALL') info.push('Cabang=' + f.cabang);
-        if (f.outlet && f.outlet !== 'ALL') info.push('Outlet=' + f.outlet);
-        if (info.length) chips.push(`<span class="chip info" title="Ubah di View Dashboard">Slicer View aktif: ${escapeHtml(info.join(', '))}</span>`);
+        const fmtSet = (lbl, set) => { if (set && set.size) info.push(lbl + '=' + (set.size <= 2 ? Array.from(set).join(', ') : `${set.size} dipilih`)); };
+        fmtSet('Wilayah', f.wilayah); fmtSet('Cabang', f.cabang); fmtSet('Outlet', f.outlet);
+        if (info.length) chips.push(`<span class="chip info" title="Ubah di View Dashboard">Slicer View aktif: ${escapeHtml(info.join(' · '))}</span>`);
         document.getElementById('cmpChips').innerHTML = chips.join('');
       }
       function renderKpi(rows, rowsNo) {
@@ -3609,23 +3660,36 @@
       function bindCompare() {
         const s = state.cmp, page = document.getElementById('pageCompare');
         document.getElementById('cmpDD').innerHTML = CMP_DIMS.map(([k, l]) => `<div class="dd" data-k="${k}"><button type="button" class="dd-btn" data-ddt><span class="dd-lab">${l}</span><span class="dd-val" data-val>Semua</span><span>▾</span></button>
-          <div class="dd-panel hidden"><input class="dd-search" type="text" placeholder="Cari ${l}..." /><div class="dd-actions"><button type="button" data-dda="all">Pilih semua tampil</button><button type="button" data-dda="none">Hapus pilihan</button></div><div class="dd-list"></div></div></div>`).join('');
+          <div class="dd-panel hidden"><input class="dd-search" type="text" placeholder="Cari ${l}..." /><div class="dd-actions"><button type="button" data-dda="all">☑ Select All</button><button type="button" data-dda="none">✕ Reset (Semua)</button></div><div class="dd-list"></div></div></div>`).join('');
         const dd = document.getElementById('cmpDD');
         dd.addEventListener('click', (e) => {
           const t = e.target.closest('[data-ddt]'), a = e.target.closest('[data-dda]');
-          if (t) { const p = t.parentElement.querySelector('.dd-panel'), open = p.classList.contains('hidden'); dd.querySelectorAll('.dd-panel').forEach((x) => x.classList.add('hidden')); if (open) { p.classList.remove('hidden'); p.querySelector('.dd-search').focus(); } }
+          if (t) toggleDropdownPanel(t.closest('.dd'));
           if (a) { const el = a.closest('.dd'), k = el.dataset.k; if (a.dataset.dda === 'none') s.sel[k].clear(); else (el._list || []).forEach((v) => s.sel[k].add(v)); renderCompare(); }
         });
-        dd.addEventListener('change', (e) => { const cb = e.target.closest('input[data-v]'); if (!cb) return; const k = cb.closest('.dd').dataset.k; if (cb.checked) s.sel[k].add(cb.dataset.v); else s.sel[k].delete(cb.dataset.v); renderCompare(); });
+        dd.addEventListener('change', (e) => {
+          const el = e.target.closest('.dd'); if (!el) return;
+          const k = el.dataset.k;
+          if (e.target.matches('input[data-dd-all]')) {
+            const list = el._list || [], q = (el.querySelector('.dd-search')?.value || '').trim();
+            if (e.target.checked) list.forEach((v) => s.sel[k].add(v));
+            else if (q) list.forEach((v) => s.sel[k].delete(v));
+            else s.sel[k].clear();
+            renderCompare();
+            return;
+          }
+          const cb = e.target.closest('input[data-v]'); if (!cb) return;
+          if (cb.checked) s.sel[k].add(cb.dataset.v); else s.sel[k].delete(cb.dataset.v);
+          renderCompare();
+        });
         dd.addEventListener('input', (e) => { if (e.target.classList.contains('dd-search')) renderDd(s.base); });
-        document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) dd.querySelectorAll('.dd-panel').forEach((x) => x.classList.add('hidden')); });
         document.getElementById('cmpExport').addEventListener('click', exportCompareExcel);
         document.getElementById('cmpOnlyMus').addEventListener('change', (e) => { s.onlyMus = e.target.checked; renderCompare(); });
         document.getElementById('cmpArah').addEventListener('click', (e) => { const b = e.target.closest('[data-arah]'); if (b) { s.arah = b.dataset.arah; renderCompare(); } });
         page.addEventListener('click', (e) => {
           const kpi = e.target.closest('.kpi[data-dir]'); if (kpi) { s.arah = s.arah === kpi.dataset.dir ? 'ALL' : kpi.dataset.dir; return renderCompare(); }
           const ch = e.target.closest('[data-chip]');
-          if (ch) { const t = ch.dataset.chip; if (t === 'v') s.sel[ch.dataset.k].delete(ch.dataset.v); else if (t === 'arah') s.arah = 'ALL'; else if (t === 'mus') s.onlyMus = false; else { CMP_DIMS.forEach(([k]) => s.sel[k].clear()); s.arah = 'ALL'; s.onlyMus = false; } return renderCompare(); }
+          if (ch) { const t = ch.dataset.chip; if (t === 'v') s.sel[ch.dataset.k].delete(ch.dataset.v); else if (t === 'dim') s.sel[ch.dataset.k].clear(); else if (t === 'arah') s.arah = 'ALL'; else if (t === 'mus') s.onlyMus = false; else { CMP_DIMS.forEach(([k]) => s.sel[k].clear()); s.arah = 'ALL'; s.onlyMus = false; } return renderCompare(); }
           const th = e.target.closest('#cmpHead th[data-k]');
           if (th) { const k = th.dataset.k, def = s.curCols.find((c) => c.k === k); if (s.col === k) s.dir = s.dir === 'asc' ? 'desc' : 'asc'; else { s.col = k; s.dir = def && def.t === 't' ? 'asc' : 'desc'; } return renderCompare(); }
           const tr = e.target.closest('#cmpBody tr');
@@ -3776,7 +3840,8 @@
         saveParams();
         state.picPageIndex = 0;
         recomputeAndRender();
-        if (p === 'targetCabang') renderHkCabang(); else fillHkStatic();
+        if (p === 'targetCabang') renderHkCabang();
+        else { fillHkStatic(); if (p === 'targetDefault') renderHkCabang(); }
         showToast(`Parameter Skema ${S} diterapkan & dihitung ulang.`, 'success');
       }
 
@@ -3793,6 +3858,11 @@
           showToast(`Parameter Skema ${from} disalin ke Skema ${to}.`, 'success');
         });
         document.getElementById('pageHousekeeping').addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.p) hkApplyChange(e.target); });
+        document.getElementById('pageHousekeeping').addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          if (e.target.dataset && e.target.dataset.p) { e.preventDefault(); e.target.blur(); }
+          else if (e.target.id === 'hkBulkVal') { e.preventDefault(); document.getElementById('hkBulkApply').click(); }
+        });
         document.getElementById('hkCabSearch').addEventListener('input', renderHkCabang);
         document.getElementById('hkCabWil').addEventListener('change', renderHkCabang);
         document.getElementById('hkBulkApply').addEventListener('click', () => {
@@ -4144,18 +4214,47 @@
         document.getElementById('btnDownloadJson').addEventListener('click', downloadSnapshotJson);
         document.getElementById('btnExportExcel').addEventListener('click', exportExcel);
 
-        // Slicers (View)
-        const onSlicer = (k, cb) => (e) => { state.filters[k] = e.target.value; state.filters.xsel = null; if (cb) cb(); state.picPageIndex = 0; saveSlicersToStorage(); recomputeAndRender(); };
-        document.getElementById('slicerStatusAssign').addEventListener('change', onSlicer('statusAssign'));
-        document.getElementById('slicerCycleAwal').addEventListener('change', onSlicer('cycleAwal'));
-        document.getElementById('slicerWilayah').addEventListener('change', onSlicer('wilayah', updateCabangSlicer));
-        document.getElementById('slicerCabang').addEventListener('change', onSlicer('cabang', updateOutletSlicer));
-        document.getElementById('slicerOutlet').addEventListener('change', onSlicer('outlet'));
-        document.getElementById('slicerValidasiPic').addEventListener('change', onSlicer('validasiPic'));
-        document.getElementById('slicerJabatan').addEventListener('change', onSlicer('jabatan'));
+        // Slicers (View — Multi-Select + Select All)
+        buildViewSlicers();
+        const vGrid = document.getElementById('viewSlicerGrid');
+        const applyViewSlicer = () => {
+          state.filters.xsel = null;
+          state.picPageIndex = 0;
+          renderViewSlicers();
+          saveSlicersToStorage();
+          recomputeAndRender();
+        };
+        vGrid.addEventListener('click', (e) => {
+          const t = e.target.closest('[data-ddt]'), a = e.target.closest('[data-dda]');
+          if (t) { toggleDropdownPanel(t.closest('.dd')); return; }
+          if (a) {
+            const el = a.closest('.dd'), k = el.dataset.vk, set = state.filters[k];
+            if (a.dataset.dda === 'none') set.clear();
+            else (el._list || []).forEach((v) => set.add(v));
+            applyViewSlicer();
+          }
+        });
+        vGrid.addEventListener('change', (e) => {
+          const el = e.target.closest('.dd'); if (!el) return;
+          const k = el.dataset.vk, set = state.filters[k];
+          if (e.target.matches('input[data-dd-all]')) {
+            const list = el._list || [], q = (el.querySelector('.dd-search')?.value || '').trim();
+            if (e.target.checked) list.forEach((v) => set.add(v));
+            else if (q) list.forEach((v) => set.delete(v));
+            else set.clear();
+            applyViewSlicer();
+            return;
+          }
+          const cb = e.target.closest('input[data-v]'); if (!cb) return;
+          if (cb.checked) set.add(cb.dataset.v); else set.delete(cb.dataset.v);
+          applyViewSlicer();
+        });
+        vGrid.addEventListener('input', (e) => { if (e.target.classList.contains('dd-search')) renderViewSlicers(); });
+        document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) closeAllDropdowns(); });
 
         document.getElementById('btnResetFilters').addEventListener('click', () => {
           try { localStorage.removeItem(SLICER_STORAGE_KEY); } catch (_) {}
+          closeAllDropdowns();
           populateSlicers(true); recomputeAndRender();
         });
 
@@ -4222,6 +4321,7 @@
         document.getElementById('picDetailModal').addEventListener('click', (e) => { if (e.target.id === 'picDetailModal') closeModal(); });
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
+          closeAllDropdowns();
           const m = document.getElementById('picDetailModal');
           if (!m.classList.contains('hidden')) closeModal();
           else if (state.focus) visFocus(null);
