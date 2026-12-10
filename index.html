@@ -403,6 +403,18 @@
     html.dark .mf-sel, html.dark .mf-inp { background:#0f172a; border-color:#475569; color:#e2e8f0; }
     .mf-sel:focus, .mf-inp:focus { outline:none; border-color:#D95D39; box-shadow:0 0 0 2px rgba(217,93,57,.18); }
     html.dark .mf-sel:focus, html.dark .mf-inp:focus { border-color:#38bdf8; box-shadow:0 0 0 2px rgba(56,189,248,.22); }
+
+    /* Global Month Selector Bar */
+    .period-bar { background:rgba(255,255,255,.82); border-bottom:1px solid var(--card-border); backdrop-filter:blur(10px); }
+    html.dark .period-bar { background:rgba(15,23,42,.82); }
+    .mpill { display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .7rem; border-radius:999px; font-size:.72rem; font-weight:700; border:1px solid #E5D7CE; background:#fff; color:#475569; transition:all .15s; white-space:nowrap; cursor:pointer; }
+    html.dark .mpill { background:#1e293b; border-color:#334155; color:#cbd5e1; }
+    .mpill:hover { border-color:#D95D39; color:#B94626; }
+    html.dark .mpill:hover { border-color:#38bdf8; color:#7dd3fc; }
+    .mpill.on { background:#D95D39; border-color:#D95D39; color:#fff; box-shadow:0 2px 8px rgba(217,93,57,.28); }
+    html.dark .mpill.on { background:#0284c7; border-color:#0284c7; color:#fff; box-shadow:0 2px 8px rgba(2,132,199,.32); }
+    .mpill .code { font-family:'JetBrains Mono',monospace; font-size:.64rem; opacity:.82; padding:.05rem .3rem; border-radius:999px; background:rgba(15,23,42,.08); }
+    .mpill.on .code { background:rgba(255,255,255,.22); opacity:1; }
   </style>
 </head>
 <body class="min-h-screen relative">
@@ -468,6 +480,30 @@
       </div>
     </div>
   </header>
+
+  <!-- =========================================================================
+       GLOBAL MONTH / PERIOD SELECTOR BAR (SELEKSI BULAN)
+       ========================================================================= -->
+  <div id="periodBar" class="period-bar relative z-30">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 shrink-0">
+          <span>📅</span><span>Seleksi Bulan:</span>
+        </span>
+        <div id="periodPills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer select-none px-2 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-[#E5D7CE] dark:border-slate-700" title="Aktifkan untuk memilih lebih dari 1 bulan sekaligus">
+          <input id="chkPeriodMulti" type="checkbox" class="accent-[#D95D39]" />
+          <span>Multi-Pilih</span>
+        </label>
+        <span id="periodActiveInfo" class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400"></span>
+        <button id="btnAddMonthShortcut" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#FCEEE8] hover:bg-[#F7DDD2] text-[#B94626] dark:bg-sky-900/50 dark:hover:bg-sky-900 dark:text-sky-300 border border-[#F2CFC2] dark:border-sky-700/50 transition whitespace-nowrap">
+          + Upload Bulan
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================================
        PAGE 1: HALAMAN VIEW DASHBOARD (#view)
@@ -792,34 +828,61 @@
       </div>
     </div>
 
+    <!-- ARSIP BULAN TERSIMPAN -->
+    <section id="savedMonthsSection" class="elevated-card rounded-2xl p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-xs sm:text-sm font-extrabold flex items-center gap-2">
+            <span>📅 Data Bulan Tersimpan</span>
+            <span id="savedMonthsCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#B94626] dark:bg-sky-900/50 dark:text-sky-300">0 bulan</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Setiap bulan diproses &amp; disimpan terpisah agar seleksi bulan (1 bulan atau gabungan) akurat. Upload bulan baru otomatis ditambahkan ke daftar ini.</p>
+        </div>
+      </div>
+      <div id="savedMonthsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
     <!-- TAHAP 1 -->
     <section class="elevated-card rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-full bg-[#D95D39] dark:bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold">Tahap 1 — Upload File ke Antrean Memori (Tanpa Proses)</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">File hanya dibaca ke memori browser. Parsing &amp; kalkulasi DAX tidak dijalankan sebelum tombol Proses diklik.</p>
+            <h3 class="text-sm sm:text-base font-extrabold">Tahap 1 — Upload File Per Bulan ke Antrean Memori (Bisa Banyak Bulan Sekaligus)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Bulan terdeteksi otomatis dari akhiran nama file (mis. <code class="font-mono">DSET_LKP2608</code>, <code class="font-mono">DSET_CRPARTIAL_2609</code>, <code class="font-mono">DSET_DENDA2610</code> → Agu/Sep/Okt 2026).</p>
           </div>
         </div>
         <span id="stagedCountBadge" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#F5EBE4] dark:bg-slate-800 text-[#A84325] dark:text-slate-300">0 file di antrean</span>
       </div>
 
-      <div class="rounded-xl border border-teal-200 dark:border-teal-800/60 bg-teal-50/70 dark:bg-teal-950/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-start gap-2.5">
-          <span class="text-base leading-none mt-0.5">⚡</span>
-          <div>
-            <p class="text-xs font-extrabold text-teal-900 dark:text-teal-300">Mode Turbo (Skip MSTLISBAN otomatis — 0 ms)</p>
-            <p class="text-[11px] text-teal-700/90 dark:text-teal-400/90">MSTLISBAN tidak dipakai pada visual utama Partial. Biarkan ON agar file ~110 MB dilewati instan.</p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-teal-200 dark:border-teal-800/60 bg-teal-50/70 dark:bg-teal-950/25 px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-base leading-none mt-0.5">⚡</span>
+            <div>
+              <p class="text-xs font-extrabold text-teal-900 dark:text-teal-300">Mode Turbo (Skip DSET_LISBAN / MSTLISBAN — 0 ms)</p>
+              <p class="text-[11px] text-teal-700/90 dark:text-teal-400/90">File LISBAN tidak dipakai pada visual utama Partial. Biarkan ON agar dilewati instan.</p>
+            </div>
           </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 select-none">
+            <input id="chkTurboMode" type="checkbox" checked class="toggle-checkbox sr-only" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full p-0.5 transition-colors duration-200 flex items-center">
+              <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-200"></div>
+            </div>
+            <span id="turboStatusLabel" class="text-xs font-extrabold text-teal-700 dark:text-teal-300 w-8">ON</span>
+          </label>
         </div>
-        <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 select-none">
-          <input id="chkTurboMode" type="checkbox" checked class="toggle-checkbox sr-only" />
-          <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full p-0.5 transition-colors duration-200 flex items-center">
-            <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-200"></div>
+
+        <div class="rounded-xl border border-[#E5D9D0] dark:border-slate-700 bg-[#FAF6F3]/80 dark:bg-slate-900/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label for="uploadDefaultPeriod" class="text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">📅 Periode Default:</label>
+            <input id="uploadDefaultPeriod" type="month" value="2026-10" class="text-xs font-mono font-bold rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1" title="Dipakai jika nama file tidak mengandung kode bulan (mis. 2608)" />
           </div>
-          <span id="turboStatusLabel" class="text-xs font-extrabold text-teal-700 dark:text-teal-300 w-8">ON</span>
-        </label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+            <input id="chkMergeMonths" type="checkbox" checked class="accent-[#D95D39]" />
+            <span>Gabungkan dengan bulan tersimpan</span>
+          </label>
+        </div>
       </div>
 
       <div id="dropZone"
@@ -831,17 +894,17 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
             </svg>
           </div>
-          <p class="text-sm font-extrabold">Seret &amp; Lepas atau Klik untuk Pilih Banyak File (.xlsx, .csv, .xls, .json)</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
-            Wajib: <code class="font-mono">MSTLKP</code> &amp; <code class="font-mono">DSET_CRPARTIAL</code>. Opsional: <code class="font-mono">MST_RS</code>, <code class="font-mono">MST_LISBOOK</code>, <code class="font-mono">MSTDENDA</code>, <code class="font-mono">MSTHRD</code>, <code class="font-mono">MSTLISBAN</code>.
-          </p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-xl">
-            Outlet dibaca dari kolom <code class="font-mono">NAMA_OUTLET</code> / <code class="font-mono">OUTLET</code> di MSTLKP (fallback: <code class="font-mono">NAMA OUTLET</code> per PERSON ID di MSTHRD). Selisih hari bayar disimpan agar rentang TIPE LT bisa diubah di Housekeeping tanpa proses ulang.
+          <p class="text-sm font-extrabold">Seret &amp; Lepas atau Klik untuk Pilih Banyak File Per Bulan (.xlsx, .csv, .xls, .json)</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
+            Mendukung format <code class="font-mono">DSET_LKP2608</code> / <code class="font-mono">MSTLKP</code>, <code class="font-mono">DSET_CRPARTIAL_2608</code>, <code class="font-mono">DSET_DENDA2608</code>, <code class="font-mono">DSET_HRD2608</code>, <code class="font-mono">DSET_LISBOOK_2608</code>, <code class="font-mono">DSET_RS2608</code>, <code class="font-mono">DSET_LISBAN2608</code>. Upload banyak bulan (mis. 2608, 2609, 2610) sekaligus — otomatis dikelompokkan per bulan!
           </p>
         </div>
       </div>
 
       <div id="slotCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+
+      <!-- Ringkasan Antrean per Bulan -->
+      <div id="stagedMonthsSummary" class="hidden flex flex-wrap items-center gap-2"></div>
 
       <div id="uploadProgressPanel" class="hidden rounded-xl border border-[#E5D9D0] dark:border-slate-700 bg-slate-50/90 dark:bg-slate-900/70 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -871,6 +934,7 @@
           <thead>
             <tr class="bg-slate-900 text-white">
               <th class="px-3 py-2 text-left">Nama File</th>
+              <th class="px-3 py-2 text-left">Bulan / Periode</th>
               <th class="px-3 py-2 text-left">Target Tabel</th>
               <th class="px-3 py-2 text-right">Ukuran</th>
               <th class="px-3 py-2 text-center">Progress</th>
@@ -1087,6 +1151,11 @@
         updatedAt: null,
         meta: null,
 
+        // Multi-Month Archive: { 'YYYY-MM': { period, updatedAt, meta, cubeRows, picOverallBucket, picOverallCnt, picOutlet, dendaByPic, contractsByPic } }
+        months: {},
+        selectedPeriods: new Set(),
+        periodMulti: false,
+
         // Pre-Aggregated Slice Cube Rows (v2):
         // [0:picId, 1:picName, 2:statusAssign, 3:cycleAwal, 4:wilayah, 5:validasiPic, 6:jabatan, 7:cabang,
         //  8:bebanAwal, 9:bbnSls, 10:acLtA(legacy), 11:acLtB(legacy), 12:bahanMusiman,
@@ -1216,6 +1285,75 @@
         if (t.includes('MSTLKP') || t.includes('LKP')) return 'MSTLKP';
         if (t.includes('MST_RS') || t.includes('_RS') || /RS\d+/.test(t)) return 'MST_RS';
         return 'MSTLKP';
+      }
+
+      const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const MONTH_TOKEN_MAP = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MEI: 5, MAY: 5, JUN: 6, JUL: 7, AGU: 8, AUG: 8, SEP: 9, OKT: 10, OCT: 10, NOV: 11, DES: 12, DEC: 12 };
+
+      function currentYearMonth() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      // Deteksi periode YYYY-MM dari nama file seperti DSET_CRPARTIAL_2608, DSET_DENDA2609, DSET_LKP2610, MSTLKP_202608, dll.
+      function detectPeriodFromFileName(name) {
+        const base = String(name || '').replace(/\.[^.]+$/, '').toUpperCase();
+        let m = base.match(/(?:^|[^0-9])(20\d{2})[-_\s]?(0[1-9]|1[0-2])(?:$|[^0-9])/);
+        if (m) return `${m[1]}-${m[2]}`;
+        m = base.match(/(?:^|[^0-9])(\d{2})(0[1-9]|1[0-2])(?:$|[^0-9])/);
+        if (m) {
+          const yy = parseInt(m[1], 10);
+          if (yy >= 20 && yy <= 39) return `20${m[1]}-${m[2]}`;
+        }
+        m = base.match(/(JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AUG|SEP|OKT|OCT|NOV|DES|DEC)[-_ ]?(20\d{2}|\d{2})/);
+        if (m) {
+          const mm = String(MONTH_TOKEN_MAP[m[1]]).padStart(2, '0');
+          const yr = m[2].length === 2 ? `20${m[2]}` : m[2];
+          return `${yr}-${mm}`;
+        }
+        return null;
+      }
+
+      function isValidPeriod(p) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(p || '')); }
+      function periodCode(p) { return isValidPeriod(p) ? p.slice(2, 4) + p.slice(5, 7) : String(p || ''); }
+      function formatPeriodLabel(p, short = false) {
+        if (!isValidPeriod(p)) return String(p || '-');
+        const y = p.slice(0, 4), m = parseInt(p.slice(5, 7), 10) - 1;
+        return `${(short ? MONTH_SHORT_ID : MONTH_NAMES_ID)[m]} ${y} (${periodCode(p)})`;
+      }
+      function getSortedPeriods() { return Object.keys(state.months || {}).sort(); }
+      function getActivePeriods() {
+        const all = getSortedPeriods();
+        if (!all.length) return [];
+        const sel = all.filter((p) => state.selectedPeriods.has(p));
+        return sel.length ? sel : [all[all.length - 1]];
+      }
+      function activePeriodsLabel(short = true) {
+        const all = getSortedPeriods(), act = getActivePeriods();
+        if (!act.length) return '-';
+        if (act.length === 1) return formatPeriodLabel(act[0], short);
+        if (act.length === all.length) return `Semua Bulan (${act.length}: ${periodCode(act[0])}–${periodCode(act[act.length - 1])})`;
+        return `${act.length} Bulan (${act.map(periodCode).join(', ')})`;
+      }
+      function buildV3Snapshot() {
+        const all = getSortedPeriods();
+        const latestKey = all[all.length - 1];
+        const latest = latestKey ? state.months[latestKey] : null;
+        return {
+          version: 3,
+          updatedAt: state.updatedAt || new Date().toISOString(),
+          activePeriods: getActivePeriods(),
+          months: state.months,
+          // Kompatibilitas mundur dengan pembaca v2
+          meta: latest ? latest.meta : (state.meta || {}),
+          cubeRows: latest ? latest.cubeRows : (state.cubeRows || []),
+          picOverallBucket: latest ? latest.picOverallBucket : (state.picOverallBucket || {}),
+          picOverallCnt: latest ? latest.picOverallCnt : (state.picOverallCnt || null),
+          picOutlet: latest ? latest.picOutlet : (state.picOutlet || {}),
+          dendaByPic: latest ? latest.dendaByPic : (state.dendaByPic || {}),
+          contractsByPic: latest ? latest.contractsByPic : (state.contractsByPic || {}),
+        };
       }
 
       function downloadBlob(name, blob) {
@@ -2214,19 +2352,73 @@
       }
 
       // =======================================================================
-      // 5. STAGE 1 UPLOAD & STAGE 2 PROCESS HANDLERS
+      // 5. STAGE 1 UPLOAD, MULTI-MONTH STAGING & STAGE 2 PROCESS HANDLERS
       // =======================================================================
+      function getUploadDefaultPeriod() {
+        const inp = document.getElementById('uploadDefaultPeriod');
+        return (inp && isValidPeriod(inp.value)) ? inp.value : currentYearMonth();
+      }
+
+      function renderSavedMonths() {
+        const grid = document.getElementById('savedMonthsGrid');
+        const badge = document.getElementById('savedMonthsCountBadge');
+        if (!grid || !badge) return;
+        const periods = getSortedPeriods();
+        badge.textContent = `${periods.length} bulan`;
+        const isSim = state.dataSource === 'Data Simulasi';
+        if (!periods.length) {
+          grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-2">Belum ada data bulan tersimpan.</div>';
+          return;
+        }
+        grid.innerHTML = periods.map((p) => {
+          const m = state.months[p];
+          const picCnt = new Set((m.cubeRows || []).map((r) => String(r[0]))).size;
+          const active = state.selectedPeriods.has(p);
+          return `
+            <div class="rounded-xl p-3 border transition flex flex-col justify-between gap-2 ${active ? 'border-[#D95D39] dark:border-sky-500 bg-[#FFF6F1] dark:bg-sky-950/30' : 'border-[#E5D9D0] dark:border-slate-700 bg-white/80 dark:bg-slate-900/60'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold">${escapeHtml(formatPeriodLabel(p, false))}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">${formatNumber(picCnt)} PIC · ${formatNumber((m.cubeRows || []).length)} slice${isSim ? ' · Simulasi' : ''}</div>
+                </div>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${active ? 'bg-[#D95D39] dark:bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${periodCode(p)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                <button type="button" data-sm-view="${p}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#D95D39] hover:bg-[#C04B29] dark:bg-sky-600 dark:hover:bg-sky-700 text-white transition">Lihat Bulan Ini →</button>
+                ${periods.length > 1 && !isSim ? `<button type="button" data-sm-del="${p}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">Hapus</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function groupStagedByPeriod() {
+        const map = new Map();
+        for (const f of state.stagedFiles) {
+          const p = isValidPeriod(f.period) ? f.period : getUploadDefaultPeriod();
+          if (!map.has(p)) map.set(p, []);
+          map.get(p).push(f);
+        }
+        return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([period, files]) => {
+          const doneFiles = files.filter((x) => x.status === 'done');
+          const hasLkp = doneFiles.some((x) => x.tableKey === 'MSTLKP');
+          const hasCr = doneFiles.some((x) => x.tableKey === 'DSET_CRPARTIAL');
+          return { period, files, doneFiles, hasLkp, hasCr, ready: hasLkp && hasCr };
+        });
+      }
+
       function renderSlotCards() {
         const grid = document.getElementById('slotCardsGrid');
         grid.innerHTML = DATASET_SLOTS.map((slot) => {
-          const staged = state.stagedFiles.find(f => f.tableKey === slot.key && f.status === 'done');
+          const matches = state.stagedFiles.filter((f) => f.tableKey === slot.key && f.status === 'done');
           const isTurbo = slot.key === 'MSTLISBAN' && state.turboMode;
+          const cnt = matches.length;
           return `
             <label class="cursor-pointer rounded-xl p-2.5 border transition flex flex-col justify-between gap-1 ${
-              staged ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/30'
-                     : 'border-[#E5D9D0] dark:border-slate-700 bg-white/80 dark:bg-slate-900/60 hover:border-[#D95D39] dark:hover:border-sky-500'
+              cnt ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/30'
+                  : 'border-[#E5D9D0] dark:border-slate-700 bg-white/80 dark:bg-slate-900/60 hover:border-[#D95D39] dark:hover:border-sky-500'
             }">
-              <input type="file" accept=".xlsx,.xls,.csv" data-slot="${slot.key}" class="hidden slot-file-input" />
+              <input type="file" multiple accept=".xlsx,.xls,.csv" data-slot="${slot.key}" class="hidden slot-file-input" />
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[11px] font-bold truncate">${slot.label}</span>
                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${
@@ -2235,8 +2427,8 @@
                 }">${slot.required ? 'Wajib' : (isTurbo ? 'Turbo Skip' : 'Opsional')}</span>
               </div>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">${slot.hint}</p>
-              <div class="text-[10px] font-bold truncate ${staged ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}">
-                ${staged ? `✓ ${escapeHtml(staged.name)}` : 'Pilih File'}
+              <div class="text-[10px] font-bold truncate ${cnt ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}">
+                ${cnt > 1 ? `✓ ${cnt} bulan (${matches.map((x) => periodCode(x.period)).join(', ')})` : (cnt === 1 ? `✓ ${escapeHtml(matches[0].name)}` : 'Pilih File')}
               </div>
             </label>
           `;
@@ -2252,21 +2444,44 @@
       function renderStagedFilesTable() {
         const wrap = document.getElementById('stagedFilesWrap');
         const tbody = document.getElementById('stagedFilesBody');
-        document.getElementById('stagedCountBadge').textContent = `${state.stagedFiles.length} file di antrean`;
+        const sumEl = document.getElementById('stagedMonthsSummary');
+        const groups = groupStagedByPeriod();
+        const readyGroups = groups.filter((g) => g.ready);
+        document.getElementById('stagedCountBadge').textContent = `${state.stagedFiles.length} file (${groups.length} bulan) di antrean`;
 
         if (!state.stagedFiles.length) {
           wrap.classList.add('hidden');
+          if (sumEl) sumEl.classList.add('hidden');
           document.getElementById('btnStartProcess').disabled = true;
           document.getElementById('btnResetQueue').disabled = true;
           return;
         }
         wrap.classList.remove('hidden');
 
-        tbody.innerHTML = state.stagedFiles.map((f) => {
-          const opts = DATASET_SLOTS.map(s => `<option value="${s.key}" ${s.key === f.tableKey ? 'selected' : ''}>${s.label}</option>`).join('');
+        if (sumEl) {
+          sumEl.classList.remove('hidden');
+          sumEl.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ringkasan Antrean per Bulan:</span>` +
+            groups.map((g) => {
+              const miss = [];
+              if (!g.hasLkp) miss.push('MSTLKP/DSET_LKP');
+              if (!g.hasCr) miss.push('DSET_CRPARTIAL');
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                g.ready
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700'
+                  : 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-700'
+              }">${g.ready ? '✓' : '⚠'} ${escapeHtml(formatPeriodLabel(g.period, true))} · ${g.files.length} file ${g.ready ? '(Siap Proses)' : `(Kurang ${miss.join(' & ')})`}</span>`;
+            }).join('');
+        }
+
+        const sortedStaged = state.stagedFiles.slice().sort((a, b) => String(a.period).localeCompare(String(b.period)) || String(a.tableKey).localeCompare(String(b.tableKey)));
+        tbody.innerHTML = sortedStaged.map((f) => {
+          const opts = DATASET_SLOTS.map((s) => `<option value="${s.key}" ${s.key === f.tableKey ? 'selected' : ''}>${s.label}</option>`).join('');
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-              <td class="px-3 py-2 font-medium max-w-[220px] truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</td>
+              <td class="px-3 py-2 font-medium max-w-[230px] truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</td>
+              <td class="px-3 py-2">
+                <input type="month" data-period-id="${f.id}" value="${escapeHtml(f.period)}" class="period-input text-[11px] font-mono font-bold rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-1.5 py-0.5" ${state.isUploading || state.isProcessing ? 'disabled' : ''} />
+              </td>
               <td class="px-3 py-2">
                 <select data-file-id="${f.id}" class="reassign-select text-[11px] font-semibold rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-1.5 py-0.5" ${state.isUploading || state.isProcessing ? 'disabled' : ''}>${opts}</select>
               </td>
@@ -2288,16 +2503,23 @@
           `;
         }).join('');
 
+        tbody.querySelectorAll('.period-input').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const item = state.stagedFiles.find((x) => x.id === inp.dataset.periodId);
+            if (item && isValidPeriod(e.target.value)) { item.period = e.target.value; renderSlotCards(); renderStagedFilesTable(); }
+          });
+        });
+
         tbody.querySelectorAll('.reassign-select').forEach((sel) => {
           sel.addEventListener('change', (e) => {
-            const item = state.stagedFiles.find(x => x.id === sel.dataset.fileId);
+            const item = state.stagedFiles.find((x) => x.id === sel.dataset.fileId);
             if (item) { item.tableKey = e.target.value; renderSlotCards(); renderStagedFilesTable(); }
           });
         });
 
         tbody.querySelectorAll('.delete-staged-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.stagedFiles = state.stagedFiles.filter(x => x.id !== btn.dataset.delId);
+            state.stagedFiles = state.stagedFiles.filter((x) => x.id !== btn.dataset.delId);
             if (!state.stagedFiles.length) {
               document.getElementById('uploadCompleteBanner').classList.add('hidden');
               document.getElementById('uploadProgressPanel').classList.add('hidden');
@@ -2307,8 +2529,11 @@
           });
         });
 
-        const allDone = state.stagedFiles.length > 0 && state.stagedFiles.every(f => f.status === 'done');
-        document.getElementById('btnStartProcess').disabled = !allDone || state.isUploading || state.isProcessing;
+        const allDone = state.stagedFiles.length > 0 && state.stagedFiles.every((f) => f.status === 'done');
+        const btnProc = document.getElementById('btnStartProcess');
+        btnProc.disabled = !allDone || !readyGroups.length || state.isUploading || state.isProcessing;
+        const lbl = btnProc.querySelector('span');
+        if (lbl) lbl.textContent = readyGroups.length > 1 ? `Proses ${readyGroups.length} Bulan & Update Dashboard` : 'Proses Data & Update Dashboard';
         document.getElementById('btnResetQueue').disabled = state.isUploading || state.isProcessing;
       }
 
@@ -2321,7 +2546,7 @@
           res.set(new Uint8Array(await file.slice(off, end).arrayBuffer()), off);
           off = end;
           onProg(off, file.size);
-          await new Promise(r => setTimeout(r, 8));
+          await new Promise((r) => setTimeout(r, 8));
         }
         return res.buffer;
       }
@@ -2329,12 +2554,13 @@
       async function loadSnapshotJsonFile(file) {
         try {
           const snap = JSON.parse(await file.text());
-          if (!snap || !Array.isArray(snap.cubeRows)) throw new Error('Format JSON tidak valid.');
+          const ok = snap && ((snap.months && typeof snap.months === 'object' && Object.keys(snap.months).length > 0) || Array.isArray(snap.cubeRows));
+          if (!ok) throw new Error('Format JSON tidak valid.');
           applySnapshotToState(snap, 'Snapshot JSON');
-          await saveSnapshotToIdb(snap);
+          await saveSnapshotToIdb(buildV3Snapshot());
           populateSlicers(true);
           recomputeAndRender();
-          showToast(`Snapshot ${file.name} berhasil dimuat & disimpan ke IndexedDB!`, 'success');
+          showToast(`Snapshot ${file.name} (${getSortedPeriods().length} bulan) berhasil dimuat & disimpan!`, 'success');
           navigateToPage('view');
         } catch (err) {
           showToast(`Gagal memuat JSON: ${err.message}`, 'error');
@@ -2347,7 +2573,7 @@
           await loadSnapshotJsonFile(fileList[0]);
           return;
         }
-        const valid = fileList.filter(f => !f.name.toLowerCase().endsWith('.json'));
+        const valid = fileList.filter((f) => !f.name.toLowerCase().endsWith('.json'));
         if (!valid.length) return;
 
         state.isUploading = true;
@@ -2356,11 +2582,13 @@
         document.getElementById('updateSummaryCard').classList.add('hidden');
         document.getElementById('uploadProgressPanel').classList.remove('hidden');
 
+        const defPeriod = getUploadDefaultPeriod();
         const batch = [];
         for (const file of valid) {
           const key = forcedKey || detectTableFromFileName(file.name);
-          const idx = state.stagedFiles.findIndex(x => x.tableKey === key);
-          const entry = { id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: file.name, size: file.size, tableKey: key, buffer: null, pct: 0, durationSec: null, completedAt: null, status: 'uploading', fileObj: file };
+          const period = detectPeriodFromFileName(file.name) || defPeriod;
+          const idx = state.stagedFiles.findIndex((x) => x.period === period && x.tableKey === key);
+          const entry = { id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: file.name, size: file.size, tableKey: key, period, buffer: null, pct: 0, durationSec: null, completedAt: null, status: 'uploading', fileObj: file };
           if (idx >= 0) state.stagedFiles[idx] = entry;
           else state.stagedFiles.push(entry);
           batch.push(entry);
@@ -2380,7 +2608,7 @@
 
         for (let i = 0; i < batch.length; i++) {
           const entry = batch[i];
-          lblEl.textContent = `Mengupload (${i + 1}/${batch.length}): ${entry.name}`;
+          lblEl.textContent = `Mengupload (${i + 1}/${batch.length}): ${entry.name} [${formatPeriodLabel(entry.period, true)}]`;
           const fStart = performance.now();
           entry.buffer = await readFileInChunks(entry.fileObj, (loaded, tot) => {
             entry.pct = tot > 0 ? Math.min(99, Math.round((loaded / tot) * 100)) : 100;
@@ -2406,16 +2634,18 @@
         timerEl.textContent = formatStopwatch(totalMs);
         barEl.style.width = '100%';
         pctEl.textContent = '100%';
-        lblEl.textContent = 'Seluruh file berhasil masuk antrean memori (belum diproses).';
+        lblEl.textContent = 'Seluruh file berhasil masuk antrean memori (dikelompokkan per bulan, belum diproses).';
         state.isUploading = false;
         state.lastUploadDurationSec = totalMs / 1000;
 
+        const groups = groupStagedByPeriod();
+        const readyCnt = groups.filter((g) => g.ready).length;
         const totalSz = state.stagedFiles.reduce((s, f) => s + f.size, 0);
-        document.getElementById('uploadCompleteStats').textContent = `${state.stagedFiles.length} file (${formatBytes(totalSz)}) • Durasi Upload: ${state.lastUploadDurationSec.toFixed(2)} detik.`;
+        document.getElementById('uploadCompleteStats').textContent = `${state.stagedFiles.length} file (${formatBytes(totalSz)}) • ${groups.length} bulan terdeteksi (${readyCnt} siap proses) • Durasi: ${state.lastUploadDurationSec.toFixed(2)} dtk.`;
         document.getElementById('uploadCompleteTime').textContent = `Selesai: ${getWibClock()}`;
         document.getElementById('uploadCompleteBanner').classList.remove('hidden');
         renderStagedFilesTable();
-        showToast('Selesai Upload (100%). Klik "Proses Data & Update Dashboard" untuk memproses.', 'success');
+        showToast(`Selesai Upload ${state.stagedFiles.length} file (${readyCnt} bulan siap proses).`, 'success');
       }
 
       function appendLog(msg, pct) {
@@ -2427,12 +2657,57 @@
         ul.scrollTop = ul.scrollHeight;
       }
 
+      async function runSingleMonthPipeline(files, onProg) {
+        const payload = [];
+        const transfers = [];
+        for (const f of files) {
+          if (f.tableKey === 'MSTLISBAN' && state.turboMode) {
+            payload.push({ name: f.name, size: f.size, tableKey: f.tableKey, buffer: null });
+            continue;
+          }
+          const u8 = new Uint8Array(f.buffer);
+          const isLegacyXls = f.name.toLowerCase().endsWith('.xls') && !(u8[0] === 0x50 && u8[1] === 0x4b);
+          let bufCopy, nameOut = f.name;
+          if (isLegacyXls) {
+            const wb = XLSX.read(f.buffer, { type: 'array' });
+            const sh = wb.SheetNames.find((s) => s.toUpperCase() === f.tableKey) || wb.SheetNames[0];
+            bufCopy = new TextEncoder().encode(XLSX.utils.sheet_to_csv(wb.Sheets[sh])).buffer;
+            nameOut = f.name + '.csv';
+          } else {
+            bufCopy = f.buffer.slice(0);
+          }
+          payload.push({ name: nameOut, size: f.size, tableKey: f.tableKey, buffer: bufCopy });
+          transfers.push(bufCopy);
+        }
+
+        try {
+          return await new Promise((resolve, reject) => {
+            const blob = new Blob([buildWorkerScript(createDaxStreamingEngine.toString(), FFLATE_CDN_URL)], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const worker = new Worker(url);
+            worker.onmessage = (ev) => {
+              const d = ev.data;
+              if (d.type === 'progress' || d.type === 'log') onProg(d);
+              else if (d.type === 'done') { worker.terminate(); URL.revokeObjectURL(url); resolve(d.result); }
+              else if (d.type === 'error') { worker.terminate(); URL.revokeObjectURL(url); reject(new Error(d.message)); }
+            };
+            worker.onerror = (err) => { worker.terminate(); URL.revokeObjectURL(url); reject(err); };
+            worker.postMessage({ files: payload, turboMode: state.turboMode }, transfers);
+          });
+        } catch (_) {
+          const fbPayload = files.map((f) => ({ name: f.name, size: f.size, tableKey: f.tableKey, buffer: (f.tableKey === 'MSTLISBAN' && state.turboMode) ? null : f.buffer.slice(0) }));
+          const engine = createDaxStreamingEngine(window.fflate, onProg, () => new Promise((r) => setTimeout(r, 0)));
+          return await engine.runPipeline(fbPayload, state.turboMode);
+        }
+      }
+
       async function runStage2Process() {
         if (state.isUploading || state.isProcessing || !state.stagedFiles.length) return;
-        const hasCr = state.stagedFiles.some(f => f.tableKey === 'DSET_CRPARTIAL' && f.status === 'done');
-        const hasLkp = state.stagedFiles.some(f => f.tableKey === 'MSTLKP' && f.status === 'done');
-        if (!hasCr || !hasLkp) {
-          showToast('File wajib MSTLKP dan DSET_CRPARTIAL harus ada di antrean.', 'warning');
+        const groups = groupStagedByPeriod();
+        const readyGroups = groups.filter((g) => g.ready);
+        const skippedGroups = groups.filter((g) => !g.ready);
+        if (!readyGroups.length) {
+          showToast('Minimal satu bulan harus memiliki file wajib MSTLKP/DSET_LKP dan DSET_CRPARTIAL.', 'warning');
           return;
         }
 
@@ -2456,81 +2731,78 @@
         const t0 = performance.now();
         const timer = setInterval(() => { timerEl.textContent = formatStopwatch(performance.now() - t0); }, 50);
 
-        const onProg = (d) => {
-          barEl.style.width = `${d.pct}%`;
-          pctEl.textContent = `${d.pct}%`;
-          phaseEl.textContent = d.message;
-          if (d.type === 'log') { appendLog(d.message, d.pct); return; }
-          if (d.rowsPerSec > 0) spdEl.textContent = `Kecepatan: ${formatNumber(d.rowsPerSec)} baris/dtk`;
-          if (d.totalCols > 0) colEl.textContent = `Kolom dibaca: ${d.usedCols}/${d.totalCols}`;
-          if (d.grandRows > 0) rowEl.textContent = `Total baris: ${formatNumber(d.grandRows)}`;
-        };
+        for (const sg of skippedGroups) {
+          appendLog(`⚠ Bulan ${formatPeriodLabel(sg.period, true)} dilewati (file wajib belum lengkap).`, 0);
+        }
 
         try {
-          const payload = [];
-          const transfers = [];
-          for (const f of state.stagedFiles) {
-            if (f.tableKey === 'MSTLISBAN' && state.turboMode) {
-              payload.push({ name: f.name, size: f.size, tableKey: f.tableKey, buffer: null });
-              continue;
-            }
-            const u8 = new Uint8Array(f.buffer);
-            const isLegacyXls = f.name.toLowerCase().endsWith('.xls') && !(u8[0] === 0x50 && u8[1] === 0x4b);
-            let bufCopy, nameOut = f.name;
-            if (isLegacyXls) {
-              const wb = XLSX.read(f.buffer, { type: 'array' });
-              const sh = wb.SheetNames.find(s => s.toUpperCase() === f.tableKey) || wb.SheetNames[0];
-              bufCopy = new TextEncoder().encode(XLSX.utils.sheet_to_csv(wb.Sheets[sh])).buffer;
-              nameOut = f.name + '.csv';
-            } else {
-              bufCopy = f.buffer.slice(0);
-            }
-            payload.push({ name: nameOut, size: f.size, tableKey: f.tableKey, buffer: bufCopy });
-            transfers.push(bufCopy);
-          }
+          const mergeMode = document.getElementById('chkMergeMonths')?.checked !== false;
+          const isRealArchive = state.dataSource !== 'Data Simulasi';
+          const monthsMap = (mergeMode && isRealArchive) ? Object.assign({}, state.months) : {};
+          let lastMonthSnap = null;
+          let grandParsedRows = 0;
 
-          let result;
-          try {
-            result = await new Promise((resolve, reject) => {
-              const blob = new Blob([buildWorkerScript(createDaxStreamingEngine.toString(), FFLATE_CDN_URL)], { type: 'application/javascript' });
-              const url = URL.createObjectURL(blob);
-              const worker = new Worker(url);
-              worker.onmessage = (ev) => {
-                const d = ev.data;
-                if (d.type === 'progress' || d.type === 'log') onProg(d);
-                else if (d.type === 'done') { worker.terminate(); URL.revokeObjectURL(url); resolve(d.result); }
-                else if (d.type === 'error') { worker.terminate(); URL.revokeObjectURL(url); reject(new Error(d.message)); }
-              };
-              worker.onerror = (err) => { worker.terminate(); URL.revokeObjectURL(url); reject(err); };
-              worker.postMessage({ files: payload, turboMode: state.turboMode }, transfers);
-            });
-          } catch (_) {
-            appendLog('Web Worker diblokir — beralih ke Main-Thread Async Fallback...', 5);
-            const fbPayload = state.stagedFiles.map(f => ({ name: f.name, size: f.size, tableKey: f.tableKey, buffer: (f.tableKey === 'MSTLISBAN' && state.turboMode) ? null : f.buffer.slice(0) }));
-            const engine = createDaxStreamingEngine(window.fflate, onProg, () => new Promise(r => setTimeout(r, 0)));
-            result = await engine.runPipeline(fbPayload, state.turboMode);
+          for (let gi = 0; gi < readyGroups.length; gi++) {
+            const grp = readyGroups[gi];
+            const mLabel = formatPeriodLabel(grp.period, true);
+            const basePct = Math.round((gi / readyGroups.length) * 95);
+            const spanPct = Math.max(1, Math.round(95 / readyGroups.length));
+            appendLog(`▶ Memproses Bulan ${gi + 1}/${readyGroups.length}: ${mLabel} (${grp.doneFiles.length} file)...`, basePct);
+
+            const mStart = performance.now();
+            const onProg = (d) => {
+              const ovPct = Math.min(96, basePct + Math.round(((d.pct || 0) / 100) * spanPct));
+              barEl.style.width = `${ovPct}%`;
+              pctEl.textContent = `${ovPct}%`;
+              phaseEl.textContent = `[${mLabel}] ${d.message}`;
+              if (d.type === 'log') { appendLog(`[${periodCode(grp.period)}] ${d.message}`, ovPct); return; }
+              if (d.rowsPerSec > 0) spdEl.textContent = `Kecepatan: ${formatNumber(d.rowsPerSec)} baris/dtk`;
+              if (d.totalCols > 0) colEl.textContent = `Kolom dibaca: ${d.usedCols}/${d.totalCols}`;
+              if (d.grandRows > 0) rowEl.textContent = `Total baris: ${formatNumber(grandParsedRows + d.grandRows)}`;
+            };
+
+            const result = await runSingleMonthPipeline(grp.doneFiles, onProg);
+            const mSec = Number(((performance.now() - mStart) / 1000).toFixed(2));
+            result.meta.period = grp.period;
+            result.meta.uploadDurationSec = Number(state.lastUploadDurationSec.toFixed(2));
+            result.meta.processDurationSec = mSec;
+            grandParsedRows += (result.meta.totalRowsParsed || 0);
+
+            const mSnap = {
+              period: grp.period,
+              updatedAt: new Date().toISOString(),
+              meta: result.meta,
+              cubeRows: result.cubeRows,
+              picOverallBucket: result.picOverallBucket,
+              picOverallCnt: result.picOverallCnt,
+              picOutlet: result.picOutlet,
+              dendaByPic: result.dendaByPic,
+              contractsByPic: result.contractsByPic,
+            };
+            monthsMap[grp.period] = mSnap;
+            lastMonthSnap = mSnap;
           }
 
           const procMs = performance.now() - t0;
-          result.meta.uploadDurationSec = Number(state.lastUploadDurationSec.toFixed(2));
-          result.meta.processDurationSec = Number((procMs / 1000).toFixed(2));
-
-          const snapshot = {
-            version: 2,
+          const latestProcessed = readyGroups[readyGroups.length - 1].period;
+          const v3Snapshot = {
+            version: 3,
             updatedAt: new Date().toISOString(),
-            meta: result.meta,
-            cubeRows: result.cubeRows,
-            picOverallBucket: result.picOverallBucket,
-            picOverallCnt: result.picOverallCnt,
-            picOutlet: result.picOutlet,
-            dendaByPic: result.dendaByPic,
-            contractsByPic: result.contractsByPic
+            activePeriods: [latestProcessed],
+            months: monthsMap,
+            meta: Object.assign({}, lastMonthSnap.meta, { processDurationSec: Number((procMs / 1000).toFixed(2)), totalRowsParsed: grandParsedRows, monthsCount: Object.keys(monthsMap).length }),
+            cubeRows: lastMonthSnap.cubeRows,
+            picOverallBucket: lastMonthSnap.picOverallBucket,
+            picOverallCnt: lastMonthSnap.picOverallCnt,
+            picOutlet: lastMonthSnap.picOutlet,
+            dendaByPic: lastMonthSnap.dendaByPic,
+            contractsByPic: lastMonthSnap.contractsByPic,
           };
 
-          appendLog('Menyimpan hasil ke IndexedDB (DashboardInsentifPIC_DAX_DB)...', 97);
-          const savedOk = await saveSnapshotToIdb(snapshot);
+          appendLog(`Menyimpan ${Object.keys(monthsMap).length} bulan ke IndexedDB (DashboardInsentifPIC_DAX_DB)...`, 97);
+          const savedOk = await saveSnapshotToIdb(v3Snapshot);
 
-          applySnapshotToState(snapshot, 'Data Upload Terakhir');
+          applySnapshotToState(v3Snapshot, 'Data Upload Terakhir');
           populateSlicers(true);
           recomputeAndRender();
 
@@ -2538,11 +2810,11 @@
           timerEl.textContent = formatStopwatch(procMs);
           barEl.style.width = '100%';
           pctEl.textContent = '100%';
-          phaseEl.textContent = `Selesai dalam ${(procMs / 1000).toFixed(2)} detik!`;
-          appendLog('Selesai! Dashboard telah diperbarui.', 100);
+          phaseEl.textContent = `Selesai memproses ${readyGroups.length} bulan dalam ${(procMs / 1000).toFixed(2)} detik!`;
+          appendLog(`Selesai! ${readyGroups.length} bulan diproses (${Object.keys(monthsMap).length} bulan tersimpan).`, 100);
 
-          renderStage3Summary(snapshot, savedOk);
-          showToast('Proses selesai & tersimpan otomatis di IndexedDB!', 'success');
+          renderStage3Summary(v3Snapshot, savedOk);
+          showToast(`${readyGroups.length} bulan berhasil diproses & tersimpan di IndexedDB!`, 'success');
         } catch (err) {
           clearInterval(timer);
           appendLog(`ERROR: ${err.message}`, 0);
@@ -2678,7 +2950,7 @@
       }
 
       // Hitung satu skema untuk satu PIC (g = agregat PIC dari cube)
-      function calcScheme(g, P, legacyAc) {
+      function calcScheme(g, P, legacyAc, dendaMap = state.dendaByPic) {
         const ltAc = [0, 0, 0, 0, 0, 0], ltLt = [0, 0, 0, 0, 0];
         const regAc = [0, 0, 0, 0, 0], regLt = [0, 0, 0, 0, 0];
         const musAc = [0, 0, 0, 0, 0], musLt = [0, 0, 0, 0, 0];
@@ -2714,7 +2986,7 @@
         for (const t of tiers) { if (ach >= t.min) { pengali = t.pengali; garansi = t.garansi; break; } }
         const hitungan = ac * pengali * ach;
         const final = Math.max(hitungan, garansi);
-        const pd = state.dendaByPic[g.picId] || 0;
+        const pd = (dendaMap && dendaMap[g.picId]) || 0;
         const denda = calcDenda(P, pd);
         return { ac, ltAc, ltLt, regAc, regLt, musAc, musLt, target, ach, pengali, garansi, hitungan, final, pd, denda, all: final + denda };
       }
@@ -2779,20 +3051,144 @@
       // =======================================================================
       function rowOutlet(r) { return (r.length > 28 && r[28]) || (state.picOutlet && state.picOutlet[r[0]]) || '(Tanpa Outlet)'; }
 
+      function syncActiveMonthPointers() {
+        const act = getActivePeriods();
+        if (!act.length) {
+          state.cubeRows = []; state.picOverallBucket = {}; state.picOverallCnt = null;
+          state.picOutlet = {}; state.dendaByPic = {}; state.contractsByPic = {}; state.meta = null;
+          return;
+        }
+        if (act.length === 1) {
+          const m = state.months[act[0]];
+          state.updatedAt = m.updatedAt || state.updatedAt;
+          state.meta = m.meta || null;
+          state.cubeRows = m.cubeRows || [];
+          state.picOverallBucket = m.picOverallBucket || {};
+          state.picOverallCnt = m.picOverallCnt || null;
+          state.picOutlet = m.picOutlet || {};
+          state.dendaByPic = m.dendaByPic || {};
+          state.contractsByPic = m.contractsByPic || {};
+        } else {
+          const cubeRows = [], picOutlet = {}, dendaByPic = {}, contractsByPic = {};
+          let totalRowsParsed = 0;
+          for (const p of act) {
+            const m = state.months[p];
+            if (!m) continue;
+            if (m.cubeRows) for (let i = 0; i < m.cubeRows.length; i++) cubeRows.push(m.cubeRows[i]);
+            if (m.picOutlet) Object.assign(picOutlet, m.picOutlet);
+            if (m.dendaByPic) for (const k in m.dendaByPic) dendaByPic[k] = (dendaByPic[k] || 0) + m.dendaByPic[k];
+            if (m.contractsByPic) {
+              for (const k in m.contractsByPic) {
+                if (!contractsByPic[k]) contractsByPic[k] = [];
+                if (contractsByPic[k].length < 24) {
+                  for (const c of m.contractsByPic[k]) {
+                    if (contractsByPic[k].length >= 24) break;
+                    contractsByPic[k].push(Object.assign({ period: p }, c));
+                  }
+                }
+              }
+            }
+            if (m.meta && m.meta.totalRowsParsed) totalRowsParsed += m.meta.totalRowsParsed;
+          }
+          state.cubeRows = cubeRows;
+          state.picOverallBucket = {};
+          state.picOverallCnt = null;
+          state.picOutlet = picOutlet;
+          state.dendaByPic = dendaByPic;
+          state.contractsByPic = contractsByPic;
+          state.meta = { totalRowsParsed: totalRowsParsed || cubeRows.length, monthsCount: act.length };
+        }
+      }
+
+      function renderPeriodBar() {
+        const pillsEl = document.getElementById('periodPills');
+        const infoEl = document.getElementById('periodActiveInfo');
+        const multiEl = document.getElementById('chkPeriodMulti');
+        if (!pillsEl) return;
+        const all = getSortedPeriods();
+        const act = getActivePeriods();
+        const allSelected = all.length > 1 && act.length === all.length;
+
+        if (multiEl) multiEl.checked = state.periodMulti;
+
+        const html = [];
+        if (all.length > 1) {
+          html.push(`<button type="button" data-period="ALL" class="mpill ${allSelected ? 'on' : ''}"><span>Semua Bulan</span><span class="code">${all.length} bln</span></button>`);
+        }
+        all.forEach((p) => {
+          const on = !allSelected && state.selectedPeriods.has(p);
+          const lbl = formatPeriodLabel(p, true).replace(/\s*\([^)]+\)$/, '');
+          html.push(`<button type="button" data-period="${p}" class="mpill ${on ? 'on' : ''}"><span>${escapeHtml(lbl)}</span><span class="code">${periodCode(p)}</span></button>`);
+        });
+        pillsEl.innerHTML = html.join('');
+        if (infoEl) infoEl.textContent = all.length ? `Aktif: ${activePeriodsLabel(true)}` : '';
+        renderSavedMonths();
+      }
+
+      function applyPeriodSelection(newSet, saveToDb = false) {
+        const all = getSortedPeriods();
+        const clean = new Set(Array.from(newSet).filter((p) => state.months[p]));
+        if (!clean.size && all.length) clean.add(all[all.length - 1]);
+        state.selectedPeriods = clean;
+        syncActiveMonthPointers();
+        state.filters.xsel = null;
+        vsReset(state.mx);
+        Object.values(VIS).forEach((v) => { if (v.vs) vsReset(v.vs); });
+        renderViewSlicers();
+        renderPeriodBar();
+        updateStatusStrip();
+        recomputeAndRender();
+        if (isPageVisible('pageHousekeeping')) renderHousekeeping();
+        if (saveToDb && state.dataSource !== 'Data Simulasi') saveSnapshotToIdb(buildV3Snapshot());
+      }
+
+      async function deleteSavedMonth(period) {
+        const all = getSortedPeriods();
+        if (all.length <= 1 || !state.months[period]) return;
+        delete state.months[period];
+        state.selectedPeriods.delete(period);
+        const rem = getSortedPeriods();
+        if (!state.selectedPeriods.size && rem.length) state.selectedPeriods.add(rem[rem.length - 1]);
+        await saveSnapshotToIdb(buildV3Snapshot());
+        applyPeriodSelection(state.selectedPeriods, false);
+        showToast(`Data bulan ${formatPeriodLabel(period, true)} berhasil dihapus.`, 'info');
+      }
+
       function applySnapshotToState(snap, sourceLabel) {
         state.dataSource = sourceLabel;
         state.updatedAt = snap.updatedAt || new Date().toISOString();
-        state.meta = snap.meta || null;
-        state.cubeRows = snap.cubeRows || [];
-        state.picOverallBucket = snap.picOverallBucket || {};
-        state.picOverallCnt = snap.picOverallCnt || null;
-        state.picOutlet = snap.picOutlet || {};
-        state.dendaByPic = snap.dendaByPic || {};
-        state.contractsByPic = snap.contractsByPic || {};
+        const monthsMap = {};
+        if (snap.months && typeof snap.months === 'object' && Object.keys(snap.months).length > 0) {
+          for (const k of Object.keys(snap.months).sort()) {
+            const m = snap.months[k];
+            if (m && Array.isArray(m.cubeRows)) monthsMap[k] = Object.assign({ period: k }, m);
+          }
+        } else if (Array.isArray(snap.cubeRows)) {
+          const p = (snap.meta && isValidPeriod(snap.meta.period)) ? snap.meta.period : currentYearMonth();
+          monthsMap[p] = {
+            period: p,
+            updatedAt: snap.updatedAt || new Date().toISOString(),
+            meta: snap.meta || null,
+            cubeRows: snap.cubeRows || [],
+            picOverallBucket: snap.picOverallBucket || {},
+            picOverallCnt: snap.picOverallCnt || null,
+            picOutlet: snap.picOutlet || {},
+            dendaByPic: snap.dendaByPic || {},
+            contractsByPic: snap.contractsByPic || {},
+          };
+        }
+        state.months = monthsMap;
+        const allP = getSortedPeriods();
+        const initSel = Array.isArray(snap.activePeriods) ? snap.activePeriods.filter((p) => monthsMap[p]) : [];
+        state.selectedPeriods = new Set(initSel.length ? initSel : (allP.length ? [allP[allP.length - 1]] : []));
+        state.periodMulti = state.selectedPeriods.size > 1 && state.selectedPeriods.size < allP.length;
+
+        syncActiveMonthPointers();
         state.filters.xsel = null;
         vsReset(state.mx);
         Object.values(VIS).forEach((v) => { if (v.vs) vsReset(v.vs); });
         if (state.cmp) CMP_DIMS.forEach(([k]) => state.cmp.sel[k].clear());
+        renderPeriodBar();
         updateStatusStrip();
       }
 
@@ -2801,18 +3197,20 @@
         const dot = document.getElementById('viewStatusDot');
         const txt = document.getElementById('viewStatusText');
         const isSim = state.dataSource === 'Data Simulasi';
+        const pLbl = activePeriodsLabel(false);
+        const totalMonths = getSortedPeriods().length;
 
         if (isSim) {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEEE8] text-[#B94626] dark:bg-amber-900/40 dark:text-amber-300 border border-[#F2CFC2] dark:border-amber-700/40 whitespace-nowrap';
           badge.textContent = '● Data Simulasi';
           dot.className = 'w-2.5 h-2.5 rounded-full bg-[#D95D39] mt-1 sm:mt-0 shrink-0';
-          txt.innerHTML = '<strong>Data Simulasi</strong> — Belum ada data tersimpan. Buka halaman <strong>Upload &amp; Proses Data</strong> untuk mengunggah file Excel/CSV asli Anda.';
+          txt.innerHTML = `<strong>Data Simulasi</strong> • Periode aktif: <strong>${escapeHtml(pLbl)}</strong> (${totalMonths} bulan tersedia) — Buka <strong>Upload &amp; Proses Data</strong> untuk mengunggah file per bulan (mis. <code class="font-mono">DSET_LKP2608</code>, <code class="font-mono">DSET_CRPARTIAL_2608</code>).`;
         } else {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/50 whitespace-nowrap';
           badge.textContent = `● ${state.dataSource}`;
           dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 sm:mt-0 shrink-0';
           const m = state.meta || {};
-          txt.innerHTML = `Sumber: <strong>${escapeHtml(state.dataSource)}</strong> • Diperbarui: <strong>${getWibDateTime(state.updatedAt)}</strong> • Total Baris Diproses: <strong>${formatNumber(m.totalRowsParsed || state.cubeRows.length)}</strong>${m.processDurationSec ? ` • Proses: <strong>${m.processDurationSec} dtk</strong>` : ''}`;
+          txt.innerHTML = `Sumber: <strong>${escapeHtml(state.dataSource)}</strong> • Periode: <strong>${escapeHtml(pLbl)}</strong> (${totalMonths} bulan) • Diperbarui: <strong>${getWibDateTime(state.updatedAt)}</strong> • Total Baris: <strong>${formatNumber(m.totalRowsParsed || state.cubeRows.length)}</strong>`;
         }
       }
 
@@ -2965,19 +3363,20 @@
         saveSlicersToStorage();
       }
 
-      function recomputeAndRender() {
-        const f = state.filters;
+      function aggregateMonthPicRows(mSnap, period) {
+        const f = state.filters, rows = (mSnap && mSnap.cubeRows) || [];
         const picMap = new Map();
+        const outMap = (mSnap && mSnap.picOutlet) || state.picOutlet || {};
 
-        for (let i = 0; i < state.cubeRows.length; i++) {
-          const r = state.cubeRows[i];
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
           if (f.statusAssign.size && !f.statusAssign.has(r[2])) continue;
           if (f.cycleAwal.size && !f.cycleAwal.has(r[3])) continue;
           if (f.wilayah.size && !f.wilayah.has(r[4])) continue;
           if (f.validasiPic.size && !f.validasiPic.has(r[5])) continue;
           if (f.jabatan.size && !f.jabatan.has(r[6])) continue;
           if (f.cabang.size && !f.cabang.has(r[7])) continue;
-          const outlet = rowOutlet(r);
+          const outlet = (r.length > 28 && r[28]) || outMap[r[0]] || '(Tanpa Outlet)';
           if (f.outlet.size && !f.outlet.has(outlet)) continue;
 
           const picId = String(r[0]);
@@ -2998,17 +3397,22 @@
           g.bahanMusiman += (r[12] || 0);
         }
 
-        const picRows = [];
+        const out = [];
+        const dMap = (mSnap && mSnap.dendaByPic) || {};
+        const ovCnt = mSnap && mSnap.picOverallCnt;
+        const ovBkt = (mSnap && mSnap.picOverallBucket) || {};
+
         for (const g of picMap.values()) {
-          const A = calcScheme(g, params.A, g.legA);
-          const B = calcScheme(g, params.B, g.legB);
+          const A = calcScheme(g, params.A, g.legA, dMap);
+          const B = calcScheme(g, params.B, g.legB, dMap);
           const actSls = g.bebanAwal > 0 ? g.bbnSls / g.bebanAwal : 0;
-          const ov = state.picOverallCnt && state.picOverallCnt[g.picId];
+          const ov = ovCnt && ovCnt[g.picId];
           let bucket;
           if (ov) bucket = bucketOf(ov[0] > 0 ? (ov[1] / ov[0]) / A.target : 0);
-          else bucket = state.picOverallBucket[g.picId] || bucketOf(A.ach);
+          else bucket = ovBkt[g.picId] || bucketOf(A.ach);
 
-          picRows.push({
+          out.push({
+            period,
             picId: g.picId, namaPic: g.namaPic, wilayah: g.wilayah, cabang: g.cabang, outlet: g.outlet, jabatan: g.jabatan,
             bebanAwal: g.bebanAwal, bbnSls: g.bbnSls, bahanMusiman: g.bahanMusiman, actSls, bucket,
             // Skema A — Insentif ALL
@@ -3022,6 +3426,71 @@
             regAcB: B.regAc, regLtB: B.regLt, musAcB: B.musAc, musLtB: B.musLt,
             hasDays: g.hasDays, hasComp: g.hasComp,
           });
+        }
+        return out;
+      }
+
+      function recomputeAndRender() {
+        const act = getActivePeriods();
+        let picRows = [];
+
+        if (act.length <= 1) {
+          const p = act[0];
+          const mSnap = p ? state.months[p] : { cubeRows: state.cubeRows, dendaByPic: state.dendaByPic, picOverallCnt: state.picOverallCnt, picOverallBucket: state.picOverallBucket, picOutlet: state.picOutlet };
+          picRows = aggregateMonthPicRows(mSnap, p || '');
+        } else {
+          // Hitung insentif per bulan secara independen (Garansi, Pengali & Denda bulanan tetap akurat), lalu gabungkan per PIC
+          const merged = new Map();
+          const addArr = (dst, src) => { for (let i = 0; i < dst.length; i++) dst[i] += (src && src[i]) || 0; };
+          for (const p of act) {
+            const mSnap = state.months[p];
+            if (!mSnap) continue;
+            const mRows = aggregateMonthPicRows(mSnap, p);
+            for (const r of mRows) {
+              let o = merged.get(r.picId);
+              if (!o) {
+                o = {
+                  picId: r.picId, namaPic: r.namaPic, wilayah: r.wilayah, cabang: r.cabang, outlet: r.outlet, jabatan: r.jabatan,
+                  bebanAwal: 0, bbnSls: 0, bahanMusiman: 0, _btA: 0, _btB: 0, _pSumA: 0, _pSumB: 0, _mCnt: 0,
+                  totalAcLtPartial: 0, pengali: 0, garansi: 0, hitungan: 0, totalInsentifPartial: 0, pendapatanDenda: 0, insentifDenda: 0, insentifAll: 0,
+                  totalAcLtMus: 0, pengaliMus: 0, garansiMus: 0, hitunganMus: 0, totalInsentifMus: 0, insentifDendaMus: 0, insentifAllMus: 0, selisih: 0,
+                  ltAcA: [0, 0, 0, 0, 0, 0], ltLtA: [0, 0, 0, 0, 0], ltAcB: [0, 0, 0, 0, 0, 0], ltLtB: [0, 0, 0, 0, 0],
+                  regAcA: [0, 0, 0, 0, 0], regLtA: [0, 0, 0, 0, 0], musAcA: [0, 0, 0, 0, 0], musLtA: [0, 0, 0, 0, 0],
+                  regAcB: [0, 0, 0, 0, 0], regLtB: [0, 0, 0, 0, 0], musAcB: [0, 0, 0, 0, 0], musLtB: [0, 0, 0, 0, 0],
+                  hasDays: true, hasComp: true, byMonth: [],
+                };
+                merged.set(r.picId, o);
+              }
+              // Gunakan identitas bulan terbaru
+              o.namaPic = r.namaPic; o.wilayah = r.wilayah; o.cabang = r.cabang; o.outlet = r.outlet; o.jabatan = r.jabatan;
+              o.bebanAwal += r.bebanAwal; o.bbnSls += r.bbnSls; o.bahanMusiman += r.bahanMusiman;
+              o._btA += r.bebanAwal * r.target; o._btB += r.bebanAwal * r.targetMus;
+              o._pSumA += r.pengali; o._pSumB += r.pengaliMus; o._mCnt++;
+              o.totalAcLtPartial += r.totalAcLtPartial; o.garansi += r.garansi; o.hitungan += r.hitungan;
+              o.totalInsentifPartial += r.totalInsentifPartial; o.pendapatanDenda += r.pendapatanDenda;
+              o.insentifDenda += r.insentifDenda; o.insentifAll += r.insentifAll;
+              o.totalAcLtMus += r.totalAcLtMus; o.garansiMus += r.garansiMus; o.hitunganMus += r.hitunganMus;
+              o.totalInsentifMus += r.totalInsentifMus; o.insentifDendaMus += r.insentifDendaMus;
+              o.insentifAllMus += r.insentifAllMus; o.selisih += r.selisih;
+              addArr(o.ltAcA, r.ltAcA); addArr(o.ltLtA, r.ltLtA); addArr(o.ltAcB, r.ltAcB); addArr(o.ltLtB, r.ltLtB);
+              addArr(o.regAcA, r.regAcA); addArr(o.regLtA, r.regLtA); addArr(o.musAcA, r.musAcA); addArr(o.musLtA, r.musLtA);
+              addArr(o.regAcB, r.regAcB); addArr(o.regLtB, r.regLtB); addArr(o.musAcB, r.musAcB); addArr(o.musLtB, r.musLtB);
+              o.hasDays = o.hasDays && r.hasDays; o.hasComp = o.hasComp && r.hasComp;
+              o.byMonth.push({ period: p, bebanAwal: r.bebanAwal, bbnSls: r.bbnSls, bahanMusiman: r.bahanMusiman, achPerf: r.achPerf, achPerfMus: r.achPerfMus, insentifAll: r.insentifAll, insentifAllMus: r.insentifAllMus, selisih: r.selisih });
+            }
+          }
+          for (const o of merged.values()) {
+            o.actSls = o.bebanAwal > 0 ? o.bbnSls / o.bebanAwal : 0;
+            o.target = o.bebanAwal > 0 ? o._btA / o.bebanAwal : params.A.targetDefault;
+            o.targetMus = o.bebanAwal > 0 ? o._btB / o.bebanAwal : params.B.targetDefault;
+            o.achPerf = o._btA > 0 ? o.bbnSls / o._btA : 0;
+            o.achPerfMus = o._btB > 0 ? o.bbnSls / o._btB : 0;
+            o.pengali = o._mCnt > 0 ? o._pSumA / o._mCnt : 0;
+            o.pengaliMus = o._mCnt > 0 ? o._pSumB / o._mCnt : 0;
+            o.bucket = bucketOf(o.achPerf);
+            delete o._btA; delete o._btB; delete o._pSumA; delete o._pSumB; delete o._mCnt;
+            picRows.push(o);
+          }
         }
 
         state.picRows = picRows;
@@ -5010,6 +5479,36 @@
               <span class="text-base font-extrabold font-mono text-emerald-700 dark:text-emerald-300">Rp ${formatNumber(Math.round(insAll))}</span>
             </div>
           </div>
+          ${r.byMonth && r.byMonth.length > 1 ? `
+          <div class="space-y-1.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">📅 Rincian per Bulan (${r.byMonth.length} bulan dipilih)</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-[11px] border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white">
+                    <th class="py-1.5 px-2 text-left">BULAN</th>
+                    <th class="py-1.5 px-2 text-right">ASSIGN</th>
+                    <th class="py-1.5 px-2 text-right">MUSIMAN</th>
+                    <th class="py-1.5 px-2 text-right">ACH (${S})</th>
+                    <th class="py-1.5 px-2 text-right">A: ALL</th>
+                    <th class="py-1.5 px-2 text-right">B: MUS</th>
+                    <th class="py-1.5 px-2 text-right">SELISIH</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${r.byMonth.map((m) => `<tr class="border-b border-slate-200 dark:border-slate-700/70">
+                    <td class="py-1.5 px-2 font-bold whitespace-nowrap">${escapeHtml(formatPeriodLabel(m.period, true))}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(m.bebanAwal)}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(m.bahanMusiman)}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatPercent(isB ? m.achPerfMus : m.achPerf)}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(m.insentifAll))}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${formatNumber(Math.round(m.insentifAllMus))}</td>
+                    <td class="py-1.5 px-2 text-right font-mono font-bold ${signedCls(m.selisih)}">${signedNum(m.selisih)}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : ''}
         `;
       }
 
@@ -5373,20 +5872,16 @@
       }
 
       function downloadSnapshotJson() {
-        const snap = {
-          version: 2, updatedAt: state.updatedAt || new Date().toISOString(), meta: state.meta || {},
-          cubeRows: state.cubeRows, picOverallBucket: state.picOverallBucket, picOverallCnt: state.picOverallCnt,
-          picOutlet: state.picOutlet, dendaByPic: state.dendaByPic, contractsByPic: state.contractsByPic
-        };
+        const snap = buildV3Snapshot();
         downloadBlob('dashboard-data.json', new Blob([JSON.stringify(snap)], { type: 'application/json' }));
-        showToast('Snapshot dashboard-data.json berhasil diunduh!', 'success');
+        showToast(`Snapshot dashboard-data.json (${getSortedPeriods().length} bulan) berhasil diunduh!`, 'success');
       }
 
       // =======================================================================
-      // 15. REALISTIC BUILT-IN SIMULATED DATASET (~60 PICs, OUTLET + SELISIH HARI)
+      // 15. REALISTIC BUILT-IN SIMULATED DATASET (3 BULAN: 2608, 2609, 2610)
       // =======================================================================
-      function buildSimulatedSnapshot() {
-        let seed = 20261015;
+      function buildSimulatedMonth(period, seedInit, monthShift) {
+        let seed = seedInit;
         const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
         const regions = [
@@ -5405,7 +5900,7 @@
         ];
 
         const cubeRows = [], picOverallBucket = {}, picOverallCnt = {}, picOutlet = {}, dendaByPic = {}, contractsByPic = {};
-        let cSeq = 2026100001;
+        let cSeq = Number(periodCode(period)) * 100000 + 1;
 
         for (let p = 0; p < 60; p++) {
           const picId = String(10100 + p * 89);
@@ -5417,11 +5912,12 @@
           picOutlet[picId] = outlet;
           const isNtb = reg.wil.startsWith('LOMBOK') || reg.wil.startsWith('SUMBAWA');
 
-          const bebanAwal = 35 + Math.floor(rand() * 20);
-          let targetRate = 0.965 + rand() * 0.035;
-          if (p % 10 === 8) targetRate = 0.87 + rand() * 0.03;
-          else if (p % 12 === 5) targetRate = 0.905 + rand() * 0.015;
-          else if (p % 8 === 3) targetRate = 0.925 + rand() * 0.015;
+          const bebanAwal = Math.max(24, 34 + Math.floor(rand() * 20) + monthShift.assignDelta);
+          let targetRate = 0.96 + rand() * 0.04 + monthShift.rateDelta;
+          if ((p + monthShift.idx) % 10 === 8) targetRate = 0.86 + rand() * 0.035;
+          else if ((p + monthShift.idx) % 12 === 5) targetRate = 0.90 + rand() * 0.02;
+          else if ((p + monthShift.idx) % 8 === 3) targetRate = 0.925 + rand() * 0.018;
+          targetRate = Math.min(1, Math.max(0.82, targetRate));
 
           const bbnSls = Math.min(bebanAwal, Math.max(1, Math.round(bebanAwal * targetRate)));
           const achPerf = (bbnSls / bebanAwal) / 0.98;
@@ -5432,7 +5928,7 @@
           for (let c = 0; c < bebanAwal; c++) {
             const noKontrak = String(cSeq++);
             const tipe = (isNtb && c % 3 === 0) ? 'MUSIMAN' : 'REGULER';
-            const ambc = 1000000 + Math.floor(rand() * 2200000);
+            const ambc = Math.round((1000000 + Math.floor(rand() * 2200000)) * monthShift.acScale);
             const h = Math.round(ambc * (0.75 + rand() * 0.3));
             const kkh = rand() < 0.1 ? 300000 : 0;
             const acTot = Math.max(0, Math.min(h, ambc - kkh));
@@ -5467,7 +5963,21 @@
           if (rand() < 0.65) dendaByPic[picId] = Math.floor(rand() * 3400000);
         }
 
-        return { version: 2, updatedAt: new Date().toISOString(), meta: null, cubeRows, picOverallBucket, picOverallCnt, picOutlet, dendaByPic, contractsByPic };
+        return { period, updatedAt: new Date().toISOString(), meta: { period, totalRowsParsed: cubeRows.length * 42 }, cubeRows, picOverallBucket, picOverallCnt, picOutlet, dendaByPic, contractsByPic };
+      }
+
+      function buildSimulatedSnapshot() {
+        const m08 = buildSimulatedMonth('2026-08', 20260811, { idx: 0, assignDelta: -3, rateDelta: -0.012, acScale: 0.93 });
+        const m09 = buildSimulatedMonth('2026-09', 20260919, { idx: 1, assignDelta: 0,  rateDelta: 0.002,  acScale: 1.00 });
+        const m10 = buildSimulatedMonth('2026-10', 20261015, { idx: 2, assignDelta: 3,  rateDelta: 0.008,  acScale: 1.08 });
+        return {
+          version: 3,
+          updatedAt: new Date().toISOString(),
+          activePeriods: ['2026-10'],
+          months: { '2026-08': m08, '2026-09': m09, '2026-10': m10 },
+          meta: m10.meta, cubeRows: m10.cubeRows, picOverallBucket: m10.picOverallBucket,
+          picOverallCnt: m10.picOverallCnt, picOutlet: m10.picOutlet, dendaByPic: m10.dendaByPic, contractsByPic: m10.contractsByPic,
+        };
       }
 
       // =======================================================================
@@ -5511,6 +6021,8 @@
           document.getElementById('navBtnUpload').classList.add('hidden');
           document.getElementById('navBtnHousekeeping').classList.add('hidden');
           document.getElementById('btnGoUploadShortcut').classList.add('hidden');
+          const addM = document.getElementById('btnAddMonthShortcut');
+          if (addM) addM.classList.add('hidden');
           document.getElementById('readonlyBadge').classList.remove('hidden');
         }
         const hash = (window.location.hash || '').replace('#', '').toLowerCase();
@@ -5526,6 +6038,8 @@
         if (state.cmo.compare.fs) toggleCmoFullscreen('compare', true);
         closeCmoDrawer();
         state.currentPage = page;
+        const pBar = document.getElementById('periodBar');
+        if (pBar) pBar.classList.toggle('hidden', page === 'upload');
         document.getElementById('pageView').classList.toggle('hidden', page !== 'view');
         document.getElementById('pageCompare').classList.toggle('hidden', page !== 'compare');
         document.getElementById('pageHousekeeping').classList.toggle('hidden', page !== 'housekeeping');
@@ -5544,6 +6058,7 @@
         if (page === 'view') renderView();
         if (page === 'compare') renderCompare();
         if (page === 'housekeeping') renderHousekeeping();
+        if (page === 'upload') renderSavedMonths();
       }
 
       function applyTheme(theme) {
@@ -5562,6 +6077,60 @@
         bindHousekeeping();
         bindCompare();
         bindCmoViews();
+
+        // Global Month Selector Bar
+        document.getElementById('periodPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-period]');
+          if (!btn) return;
+          const p = btn.dataset.period, all = getSortedPeriods();
+          if (p === 'ALL') {
+            state.periodMulti = false;
+            applyPeriodSelection(new Set(all), true);
+            return;
+          }
+          if (state.periodMulti) {
+            const next = new Set(getActivePeriods());
+            if (next.size === all.length && all.length > 1) {
+              // Dari Semua Bulan -> mulai pilih bulan ini
+              applyPeriodSelection(new Set([p]), true);
+            } else if (next.has(p)) {
+              if (next.size > 1) { next.delete(p); applyPeriodSelection(next, true); }
+            } else {
+              next.add(p);
+              applyPeriodSelection(next, true);
+            }
+          } else {
+            applyPeriodSelection(new Set([p]), true);
+          }
+        });
+        document.getElementById('chkPeriodMulti').addEventListener('change', (e) => {
+          state.periodMulti = e.target.checked;
+          if (!state.periodMulti) {
+            const act = getActivePeriods();
+            if (act.length > 1 && act.length < getSortedPeriods().length) {
+              applyPeriodSelection(new Set([act[act.length - 1]]), true);
+              return;
+            }
+          }
+          renderPeriodBar();
+        });
+        document.getElementById('btnAddMonthShortcut').addEventListener('click', () => navigateToPage('upload'));
+
+        // Saved Months Archive Actions (Upload Page)
+        document.getElementById('savedMonthsGrid').addEventListener('click', (e) => {
+          const vBtn = e.target.closest('[data-sm-view]');
+          if (vBtn) {
+            state.periodMulti = false;
+            applyPeriodSelection(new Set([vBtn.dataset.smView]), true);
+            navigateToPage('view');
+            return;
+          }
+          const dBtn = e.target.closest('[data-sm-del]');
+          if (dBtn) {
+            const p = dBtn.dataset.smDel;
+            if (window.confirm(`Hapus data bulan ${formatPeriodLabel(p, false)} dari penyimpanan browser?`)) deleteSavedMonth(p);
+          }
+        });
 
         document.getElementById('navBtnView').addEventListener('click', () => navigateToPage('view'));
         document.getElementById('navBtnCompare').addEventListener('click', () => navigateToPage('compare'));
@@ -5736,17 +6305,24 @@
         });
       }
 
+      function hasValidSnapshotData(snap) {
+        return !!(snap && ((snap.months && typeof snap.months === 'object' && Object.keys(snap.months).length > 0) || (Array.isArray(snap.cubeRows) && snap.cubeRows.length > 0)));
+      }
+
       async function initApp() {
         let savedTheme = 'light';
         try { savedTheme = localStorage.getItem('dax_pic_theme_v1') || 'light'; } catch (_) {}
         applyTheme(savedTheme);
+
+        const defP = document.getElementById('uploadDefaultPeriod');
+        if (defP) defP.value = currentYearMonth();
 
         renderSlotCards();
         bindEvents();
         parseRouteAndMode();
 
         const cached = await loadSnapshotFromIdb();
-        if (cached && Array.isArray(cached.cubeRows) && cached.cubeRows.length > 0) {
+        if (hasValidSnapshotData(cached)) {
           applySnapshotToState(cached, 'Data Upload Terakhir');
           populateSlicers(true, true);
           recomputeAndRender();
@@ -5757,7 +6333,7 @@
           const resp = await fetch('./dashboard-data.json', { cache: 'no-store' });
           if (resp.ok) {
             const snap = await resp.json();
-            if (snap && Array.isArray(snap.cubeRows) && snap.cubeRows.length > 0) {
+            if (hasValidSnapshotData(snap)) {
               applySnapshotToState(snap, 'Snapshot JSON');
               populateSlicers(true, true);
               recomputeAndRender();
