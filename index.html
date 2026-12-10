@@ -842,6 +842,74 @@
       <div id="savedMonthsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
+    <!-- PUBLISH KE PUBLIK (GITHUB PAGES / ORANG LAIN / INCOGNITO) -->
+    <section id="publishSection" class="elevated-card rounded-2xl p-4 border-2 border-emerald-300/80 dark:border-emerald-700/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-0.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <span>🚀 Publish Data ke Publik (Agar Bisa Dilihat Orang Lain &amp; Incognito)</span>
+            <span id="ghStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">Lokal (IndexedDB)</span>
+          </h3>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            Hasil proses tersimpan di <strong>IndexedDB</strong> browser Anda sendiri. Agar orang lain / Incognito tidak melihat halaman Demo, publikasikan <code class="font-mono font-bold">dashboard-data.json</code> (termasuk semua bulan &amp; parameter Housekeeping) ke repositori GitHub Pages Anda.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnGhPublish" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition whitespace-nowrap">
+            <span>🚀 Publish ke GitHub</span>
+          </button>
+          <button id="btnDownloadJsonTop" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition whitespace-nowrap">
+            <span>⬇ Download dashboard-data.json</span>
+          </button>
+        </div>
+      </div>
+
+      <details id="ghPubDetails" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/70">
+        <summary id="ghPubSummary" class="px-3.5 py-2.5 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200 select-none flex items-center justify-between">
+          <span>⚙️ Pengaturan Auto-Publish GitHub (1-Klik tanpa upload manual)</span>
+        </summary>
+        <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <label class="block space-y-1">
+              <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Repository (owner/repo)</span>
+              <input id="ghRepo" type="text" autocomplete="off" placeholder="username/nama-repo"
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-mono" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Branch (opsional)</span>
+              <input id="ghBranch" type="text" autocomplete="off" placeholder="Kosong = branch default (main)"
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-mono" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">GitHub Fine-Grained Token</span>
+              <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..."
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E0D2C8] dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-mono" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
+                <input id="ghRemember" type="checkbox" checked class="accent-emerald-600" />
+                <span>Ingat token di browser ini</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
+                <input id="ghAutoPub" type="checkbox" class="accent-emerald-600" />
+                <span>Auto-publish otomatis setelah selesai Proses Data</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnGhTest" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 text-white text-xs font-bold transition">Simpan &amp; Test Koneksi</button>
+              <button id="btnGhClear" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-semibold hover:bg-slate-50 transition">Hapus Token</button>
+            </div>
+          </div>
+          <div id="ghMsg" class="text-[11px] font-semibold whitespace-pre-line"></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Cara buat token: GitHub → Settings → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong> → pilih hanya repo ini → beri izin <strong>Contents: Read and write</strong>. Token disimpan lokal di browser Anda dan hanya dipakai untuk menyimpan <code class="font-mono">dashboard-data.json</code> ke repo GitHub. Atau gunakan tombol <strong>Download dashboard-data.json</strong> lalu upload manual ke root repo (sejajar <code class="font-mono">index.html</code>).
+          </p>
+        </div>
+      </details>
+    </section>
+
     <!-- TAHAP 1 -->
     <section class="elevated-card rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -1028,6 +1096,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
         <div id="summaryPersistNote" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ Tersimpan otomatis di IndexedDB (aman di-refresh)</div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPublishFromSummary" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <span>🚀 Publish ke GitHub</span>
+          </button>
           <button id="btnDownloadJson" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition">
             <span>Download dashboard-data.json</span>
           </button>
@@ -1336,15 +1407,28 @@
         if (act.length === all.length) return `Semua Bulan (${act.length}: ${periodCode(act[0])}–${periodCode(act[act.length - 1])})`;
         return `${act.length} Bulan (${act.map(periodCode).join(', ')})`;
       }
-      function buildV3Snapshot() {
+      function buildV3Snapshot(compact = false) {
         const all = getSortedPeriods();
         const latestKey = all[all.length - 1];
-        const latest = latestKey ? state.months[latestKey] : null;
+        let monthsOut = state.months;
+        if (compact) {
+          monthsOut = {};
+          for (const k of all) {
+            const m = state.months[k];
+            const slimC = {};
+            if (m.contractsByPic) {
+              for (const pid in m.contractsByPic) slimC[pid] = (m.contractsByPic[pid] || []).slice(0, 3);
+            }
+            monthsOut[k] = Object.assign({}, m, { contractsByPic: slimC });
+          }
+        }
+        const latest = latestKey ? monthsOut[latestKey] : null;
         return {
           version: 3,
           updatedAt: state.updatedAt || new Date().toISOString(),
           activePeriods: getActivePeriods(),
-          months: state.months,
+          params: typeof params !== 'undefined' ? clone(params) : undefined,
+          months: monthsOut,
           // Kompatibilitas mundur dengan pembaca v2
           meta: latest ? latest.meta : (state.meta || {}),
           cubeRows: latest ? latest.cubeRows : (state.cubeRows || []),
@@ -2556,6 +2640,9 @@
           const snap = JSON.parse(await file.text());
           const ok = snap && ((snap.months && typeof snap.months === 'object' && Object.keys(snap.months).length > 0) || Array.isArray(snap.cubeRows));
           if (!ok) throw new Error('Format JSON tidak valid.');
+          if (snap.params) {
+            try { params = parseParamsObj(snap.params); saveParams(); } catch (_) {}
+          }
           applySnapshotToState(snap, 'Snapshot JSON');
           await saveSnapshotToIdb(buildV3Snapshot());
           populateSlicers(true);
@@ -2815,6 +2902,7 @@
 
           renderStage3Summary(v3Snapshot, savedOk);
           showToast(`${readyGroups.length} bulan berhasil diproses & tersimpan di IndexedDB!`, 'success');
+          if (typeof maybeAutoPublishToGithub === 'function') maybeAutoPublishToGithub();
         } catch (err) {
           clearInterval(timer);
           appendLog(`ERROR: ${err.message}`, 0);
@@ -3212,6 +3300,7 @@
           const m = state.meta || {};
           txt.innerHTML = `Sumber: <strong>${escapeHtml(state.dataSource)}</strong> • Periode: <strong>${escapeHtml(pLbl)}</strong> (${totalMonths} bulan) • Diperbarui: <strong>${getWibDateTime(state.updatedAt)}</strong> • Total Baris: <strong>${formatNumber(m.totalRowsParsed || state.cubeRows.length)}</strong>`;
         }
+        if (typeof syncGhUi === 'function') syncGhUi();
       }
 
       const VIEW_SLICERS = [
@@ -5878,6 +5967,218 @@
       }
 
       // =======================================================================
+      // 14B. GITHUB AUTO-PUBLISH ENGINE (PUBLISH dashboard-data.json KE PUBLIK)
+      // =======================================================================
+      const GH_PUB_KEY = 'dax_pic_gh_pub_v1';
+
+      function detectGhRepoFromUrl() {
+        try {
+          const h = (window.location.hostname || '').toLowerCase();
+          if (h.endsWith('.github.io')) {
+            const owner = h.replace(/\.github\.io$/, '');
+            const seg = (window.location.pathname || '').split('/').filter(Boolean)[0];
+            if (owner && seg) return `${owner}/${seg}`;
+            if (owner) return `${owner}/${owner}.github.io`;
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      function loadGhConfig() {
+        let cfg = { repo: detectGhRepoFromUrl(), branch: '', token: '', remember: true, autoPub: false };
+        try {
+          const raw = localStorage.getItem(GH_PUB_KEY);
+          if (raw) {
+            const o = JSON.parse(raw);
+            cfg = Object.assign(cfg, o);
+            if (!cfg.repo) cfg.repo = detectGhRepoFromUrl();
+          }
+        } catch (_) {}
+        return cfg;
+      }
+
+      let ghConfig = loadGhConfig();
+
+      function saveGhConfig() {
+        try {
+          const toSave = {
+            repo: ghConfig.repo,
+            branch: ghConfig.branch,
+            token: ghConfig.remember ? ghConfig.token : '',
+            remember: !!ghConfig.remember,
+            autoPub: !!ghConfig.autoPub,
+          };
+          localStorage.setItem(GH_PUB_KEY, JSON.stringify(toSave));
+        } catch (_) {}
+      }
+
+      function setGhMsg(msg, cls = 'text-slate-600 dark:text-slate-300') {
+        const el = document.getElementById('ghMsg');
+        if (!el) return;
+        el.className = `text-[11px] font-semibold whitespace-pre-line ${cls}`;
+        el.textContent = msg || '';
+      }
+
+      function syncGhUi() {
+        const r = document.getElementById('ghRepo');
+        const b = document.getElementById('ghBranch');
+        const t = document.getElementById('ghToken');
+        const rem = document.getElementById('ghRemember');
+        const ap = document.getElementById('ghAutoPub');
+        const sum = document.getElementById('ghPubSummary');
+        const pill = document.getElementById('ghStatusPill');
+        if (r && document.activeElement !== r) r.value = ghConfig.repo || '';
+        if (b && document.activeElement !== b) b.value = ghConfig.branch || '';
+        if (t && document.activeElement !== t) t.value = ghConfig.token || '';
+        if (rem) rem.checked = !!ghConfig.remember;
+        if (ap) ap.checked = !!ghConfig.autoPub;
+        const ready = !!(ghConfig.repo && ghConfig.token);
+        if (sum) {
+          sum.innerHTML = ready
+            ? `<span>⚙️ Auto-Publish GitHub: <strong class="text-emerald-700 dark:text-emerald-400">Terkonfigurasi (${escapeHtml(ghConfig.repo)}${ghConfig.autoPub ? ' · Auto ON' : ''})</strong></span>`
+            : `<span>⚙️ Pengaturan Auto-Publish GitHub (Belum dikonfigurasi — klik untuk isi token)</span>`;
+        }
+        if (pill) {
+          if (state.dataSource === 'Snapshot Publik') {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+            pill.textContent = '✓ Publik (GitHub)';
+          } else if (state.dataSource === 'Data Simulasi') {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+            pill.textContent = 'Demo / Simulasi';
+          } else {
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+            pill.textContent = 'Lokal (Belum Publish)';
+          }
+        }
+      }
+
+      function readGhInputs() {
+        ghConfig.repo = (document.getElementById('ghRepo')?.value || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        ghConfig.branch = (document.getElementById('ghBranch')?.value || '').trim();
+        ghConfig.token = (document.getElementById('ghToken')?.value || '').trim();
+        ghConfig.remember = !!document.getElementById('ghRemember')?.checked;
+        ghConfig.autoPub = !!document.getElementById('ghAutoPub')?.checked;
+        saveGhConfig();
+        syncGhUi();
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        const CHUNK = 0x8000;
+        const parts = [];
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+        }
+        return btoa(parts.join(''));
+      }
+
+      function ghHeaders(token) {
+        return {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'Content-Type': 'application/json',
+        };
+      }
+
+      async function testGhConnection() {
+        readGhInputs();
+        if (!ghConfig.repo || !ghConfig.repo.includes('/')) {
+          return setGhMsg('✗ Masukkan Repository format owner/repo (mis. afdhalilazmi94/Perbandingan-Insentif).', 'text-rose-600 dark:text-rose-400');
+        }
+        if (!ghConfig.token) {
+          return setGhMsg('✗ Masukkan GitHub Fine-Grained Token terlebih dahulu.', 'text-rose-600 dark:text-rose-400');
+        }
+        setGhMsg('Memeriksa koneksi ke GitHub...', 'text-sky-600 dark:text-sky-400');
+        try {
+          const resp = await fetch(`https://api.github.com/repos/${ghConfig.repo}`, { headers: ghHeaders(ghConfig.token) });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.message || `HTTP ${resp.status}`);
+          const canPush = !!(data.permissions && data.permissions.push);
+          if (!canPush) throw new Error('Token hanya punya akses baca (pastikan izin Contents: Read and write aktif).');
+          const br = ghConfig.branch || data.default_branch || 'main';
+          setGhMsg(`✓ Terhubung ke ${data.full_name} (branch: ${br}). Siap publish dashboard-data.json!`, 'text-emerald-700 dark:text-emerald-400');
+          showToast('Koneksi GitHub berhasil diverifikasi!', 'success');
+        } catch (err) {
+          setGhMsg(`✗ Gagal terhubung: ${err.message}`, 'text-rose-600 dark:text-rose-400');
+          showToast(`Test GitHub gagal: ${err.message}`, 'error');
+        }
+      }
+
+      async function publishSnapshotToGithub() {
+        readGhInputs();
+        if (state.dataSource === 'Data Simulasi') {
+          showToast('Upload & proses data Excel Anda terlebih dahulu sebelum publish ke publik.', 'warning');
+          return;
+        }
+        if (!ghConfig.repo || !ghConfig.token) {
+          const det = document.getElementById('ghPubDetails');
+          if (det) det.open = true;
+          setGhMsg('Isi Repository (owner/repo) & GitHub Token di bawah untuk publish 1-klik, atau klik "Download dashboard-data.json" lalu upload manual ke GitHub.', 'text-amber-700 dark:text-amber-300');
+          showToast('Lengkapi Repository & GitHub Token terlebih dahulu (atau gunakan Download JSON).', 'warning');
+          return;
+        }
+
+        const btn1 = document.getElementById('btnGhPublish');
+        const btn2 = document.getElementById('btnPublishFromSummary');
+        const setBusy = (b) => {
+          [btn1, btn2].forEach((x) => { if (x) { x.disabled = b; x.classList.toggle('opacity-60', b); } });
+        };
+        setBusy(true);
+        setGhMsg('Menyiapkan dashboard-data.json dan mengunggah ke GitHub...', 'text-sky-600 dark:text-sky-400');
+
+        try {
+          let snap = buildV3Snapshot(false);
+          let jsonStr = JSON.stringify(snap);
+          if (jsonStr.length > 18 * 1024 * 1024) {
+            snap = buildV3Snapshot(true);
+            jsonStr = JSON.stringify(snap);
+          }
+          const sizeLabel = formatBytes(jsonStr.length);
+          const apiBase = `https://api.github.com/repos/${ghConfig.repo}/contents/dashboard-data.json`;
+          const getUrl = ghConfig.branch ? `${apiBase}?ref=${encodeURIComponent(ghConfig.branch)}` : apiBase;
+
+          let sha = null;
+          const checkResp = await fetch(getUrl, { headers: ghHeaders(ghConfig.token) });
+          if (checkResp.ok) {
+            const existing = await checkResp.json();
+            sha = existing && existing.sha ? existing.sha : null;
+          } else if (checkResp.status !== 404) {
+            const errBody = await checkResp.json().catch(() => ({}));
+            throw new Error(errBody.message || `Gagal membaca repo (HTTP ${checkResp.status})`);
+          }
+
+          const body = {
+            message: `Update dashboard-data.json (${getSortedPeriods().map(periodCode).join(', ')}) — ${getWibDateTime()}`,
+            content: utf8ToBase64(jsonStr),
+          };
+          if (sha) body.sha = sha;
+          if (ghConfig.branch) body.branch = ghConfig.branch;
+
+          const putResp = await fetch(apiBase, { method: 'PUT', headers: ghHeaders(ghConfig.token), body: JSON.stringify(body) });
+          const putData = await putResp.json().catch(() => ({}));
+          if (!putResp.ok) throw new Error(putData.message || `HTTP ${putResp.status}`);
+
+          state.dataSource = 'Snapshot Publik';
+          updateStatusStrip();
+          syncGhUi();
+          setGhMsg(`✓ Berhasil publish dashboard-data.json (${sizeLabel}, ${getSortedPeriods().length} bulan) ke ${ghConfig.repo} pada ${getWibClock()}!\nTunggu ~1–2 menit hingga GitHub Pages selesai deploy, lalu orang lain / Incognito otomatis melihat data terbaru.`, 'text-emerald-700 dark:text-emerald-400');
+          showToast(`Berhasil publish dashboard-data.json (${sizeLabel}) ke GitHub!`, 'success');
+        } catch (err) {
+          setGhMsg(`✗ Gagal publish: ${err.message}`, 'text-rose-600 dark:text-rose-400');
+          showToast(`Publish GitHub gagal: ${err.message}`, 'error');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function maybeAutoPublishToGithub() {
+        if (ghConfig.autoPub && ghConfig.repo && ghConfig.token) {
+          await publishSnapshotToGithub();
+        }
+      }
+
+      // =======================================================================
       // 15. REALISTIC BUILT-IN SIMULATED DATASET (3 BULAN: 2608, 2609, 2610)
       // =======================================================================
       function buildSimulatedMonth(period, seedInit, monthShift) {
@@ -6058,7 +6359,7 @@
         if (page === 'view') renderView();
         if (page === 'compare') renderCompare();
         if (page === 'housekeeping') renderHousekeeping();
-        if (page === 'upload') renderSavedMonths();
+        if (page === 'upload') { renderSavedMonths(); syncGhUi(); }
       }
 
       function applyTheme(theme) {
@@ -6173,6 +6474,25 @@
         });
         document.getElementById('btnStartProcess').addEventListener('click', runStage2Process);
         document.getElementById('btnDownloadJson').addEventListener('click', downloadSnapshotJson);
+        document.getElementById('btnDownloadJsonTop')?.addEventListener('click', downloadSnapshotJson);
+        document.getElementById('btnGhPublish')?.addEventListener('click', publishSnapshotToGithub);
+        document.getElementById('btnPublishFromSummary')?.addEventListener('click', publishSnapshotToGithub);
+        document.getElementById('btnGhTest')?.addEventListener('click', testGhConnection);
+        document.getElementById('btnGhClear')?.addEventListener('click', () => {
+          ghConfig.token = '';
+          ghConfig.autoPub = false;
+          saveGhConfig();
+          const t = document.getElementById('ghToken');
+          if (t) t.value = '';
+          syncGhUi();
+          setGhMsg('Token GitHub telah dihapus dari browser ini.', 'text-slate-600 dark:text-slate-300');
+          showToast('Token GitHub dihapus dari browser ini.', 'info');
+        });
+        ['ghRepo', 'ghBranch', 'ghToken', 'ghRemember', 'ghAutoPub'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('change', readGhInputs);
+        });
+        syncGhUi();
         document.getElementById('btnExportExcel').addEventListener('click', exportExcel);
 
         // Slicers (View — Multi-Select + Select All) & Metric Filters (Bahan Assign, Bahan Musiman, Achievement)
@@ -6309,6 +6629,17 @@
         return !!(snap && ((snap.months && typeof snap.months === 'object' && Object.keys(snap.months).length > 0) || (Array.isArray(snap.cubeRows) && snap.cubeRows.length > 0)));
       }
 
+      async function fetchPublishedSnapshot() {
+        try {
+          const resp = await fetch(`./dashboard-data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) return null;
+          const snap = await resp.json();
+          return hasValidSnapshotData(snap) ? snap : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
       async function initApp() {
         let savedTheme = 'light';
         try { savedTheme = localStorage.getItem('dax_pic_theme_v1') || 'light'; } catch (_) {}
@@ -6321,30 +6652,65 @@
         bindEvents();
         parseRouteAndMode();
 
-        const cached = await loadSnapshotFromIdb();
-        if (hasValidSnapshotData(cached)) {
-          applySnapshotToState(cached, 'Data Upload Terakhir');
-          populateSlicers(true, true);
-          recomputeAndRender();
-          return;
+        const [cached, published] = await Promise.all([
+          loadSnapshotFromIdb(),
+          fetchPublishedSnapshot(),
+        ]);
+
+        const hasCached = hasValidSnapshotData(cached);
+        const hasPublished = hasValidSnapshotData(published);
+
+        let hasLocalParams = false;
+        try { hasLocalParams = !!localStorage.getItem(PARAMS_KEY); } catch (_) {}
+
+        let chosen = null;
+        let sourceLabel = 'Data Simulasi';
+        let restoreSlicers = false;
+
+        if (state.readonly && hasPublished) {
+          chosen = published;
+          sourceLabel = 'Snapshot Publik';
+          restoreSlicers = true;
+          if (published.params) {
+            try { params = parseParamsObj(published.params); } catch (_) {}
+          }
+        } else if (hasPublished && hasCached) {
+          const pubTs = Date.parse(published.updatedAt || '') || 0;
+          const cacheTs = Date.parse(cached.updatedAt || '') || 0;
+          if (pubTs >= cacheTs) {
+            chosen = published;
+            sourceLabel = 'Snapshot Publik';
+            restoreSlicers = true;
+            if (published.params && (!hasLocalParams || pubTs > cacheTs)) {
+              try { params = parseParamsObj(published.params); } catch (_) {}
+            }
+          } else {
+            chosen = cached;
+            sourceLabel = 'Data Upload Terakhir';
+            restoreSlicers = true;
+          }
+        } else if (hasPublished) {
+          chosen = published;
+          sourceLabel = 'Snapshot Publik';
+          restoreSlicers = true;
+          if (published.params && !hasLocalParams) {
+            try { params = parseParamsObj(published.params); } catch (_) {}
+          }
+        } else if (hasCached) {
+          chosen = cached;
+          sourceLabel = 'Data Upload Terakhir';
+          restoreSlicers = true;
+        } else {
+          chosen = buildSimulatedSnapshot();
+          sourceLabel = 'Data Simulasi';
+          restoreSlicers = false;
         }
 
-        try {
-          const resp = await fetch('./dashboard-data.json', { cache: 'no-store' });
-          if (resp.ok) {
-            const snap = await resp.json();
-            if (hasValidSnapshotData(snap)) {
-              applySnapshotToState(snap, 'Snapshot JSON');
-              populateSlicers(true, true);
-              recomputeAndRender();
-              return;
-            }
-          }
-        } catch (_) {}
-
-        applySnapshotToState(buildSimulatedSnapshot(), 'Data Simulasi');
-        populateSlicers(true, false);
+        applySnapshotToState(chosen, sourceLabel);
+        populateSlicers(true, restoreSlicers);
         recomputeAndRender();
+        if (state.currentPage === 'housekeeping') renderHousekeeping();
+        syncGhUi();
       }
 
       initApp();
